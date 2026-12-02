@@ -48,7 +48,7 @@ const NEED: Record<string, number> = {
 
 const swayShaders: { uniforms: { uTime: { value: number } } }[] = [];
 
-const gradient = new DataTexture(new Uint8Array([72, 72, 72, 255, 150, 150, 150, 255, 214, 214, 214, 255, 255, 255, 255, 255]), 4, 1);
+const gradient = new DataTexture(new Uint8Array([48, 58, 72, 255, 118, 124, 138, 255, 196, 188, 170, 255, 255, 244, 220, 255]), 4, 1);
 gradient.magFilter = NearestFilter;
 gradient.minFilter = NearestFilter;
 gradient.generateMipmaps = false;
@@ -158,39 +158,67 @@ function Pop({ children }: { children: ReactNode }) {
   return <group ref={ref}>{children}</group>;
 }
 
+const TUFT = [
+  [0, 0],
+  [0.16, 0.08],
+  [-0.14, 0.1],
+  [0.08, -0.15],
+  [-0.1, -0.12],
+];
+
 function WheatField({ grid, quality }: { grid: Tile[][]; quality: "full" | "low" }) {
-  const geometry = useMemo(() => {
-    const box = new BoxGeometry(0.18, 1, 0.18);
+  const stem = useMemo(() => {
+    const box = new BoxGeometry(0.055, 1, 0.055);
     box.translate(0, 0.5, 0);
     return box;
   }, []);
-  const material = useMemo(() => materialFor("#e2b34a", 0.34), []);
-  const count = quality === "full" ? 6 : 4;
+  const head = useMemo(() => {
+    const box = new BoxGeometry(0.13, 0.1, 0.08);
+    box.translate(0, 0.045, 0);
+    return box;
+  }, []);
+  const seed = useMemo(() => {
+    const box = new BoxGeometry(0.16, 0.07, 0.16);
+    box.translate(0, 0.035, 0);
+    return box;
+  }, []);
+  const green = useMemo(() => materialFor("#5a9a48", 0.07), []);
+  const gold = useMemo(() => materialFor("#e2b34a", 0.09), []);
+  const grain = useMemo(() => materialFor("#ffe7a0", 0.05), []);
+  const sprout = useMemo(() => materialFor("#6aaa44", 0.06), []);
+  const count = quality === "full" ? 5 : 3;
   const buckets = useMemo(() => {
-    const lists: { x: number; z: number; yaw: number; s: number }[][] = [[], [], []];
+    const seeds: { x: number; z: number; yaw: number; s: number }[] = [];
+    const stems: { x: number; z: number; yaw: number; s: number }[][] = [[], []];
+    const heads: { x: number; z: number; yaw: number; s: number }[] = [];
     grid.forEach((row, y) => {
       row.forEach((tile, x) => {
         if (tile.ground === "Soil") return;
         if (tile.entity && tile.entity !== "Grass") return;
         const stage = stageOf({ ...tile, entity: "Grass" });
-        const side = Math.ceil(Math.sqrt(count));
-        for (let i = 0; i < count; i += 1) {
-          const col = i % side;
-          const rowi = Math.floor(i / side);
-          const ox = (col / Math.max(1, side - 1) - 0.5) * 0.62;
-          const oz = (rowi / Math.max(1, side - 1) - 0.5) * 0.62;
-          const grow = Math.min(1, tile.growth / 200);
-          lists[stage].push({ x: x + ox, z: y + oz, yaw: ((x * 5 + y + i) % 8) * 0.4, s: 0.22 + grow * (0.18 + stage * 0.16) });
+        if (stage === 0) {
+          seeds.push({ x, z: y, yaw: 0, s: 1 });
+          return;
         }
+        TUFT.slice(0, count).forEach(([ox, oz], i) => {
+          const yaw = ((x + i) % 5) * 0.15;
+          if (stage === 1) stems[0].push({ x: x + ox, z: y + oz, yaw, s: 0.22 + (i % 2) * 0.04 });
+          else {
+            const height = 0.52 + (i % 3) * 0.06;
+            stems[1].push({ x: x + ox, z: y + oz, yaw, s: height });
+            heads.push({ x: x + ox, z: y + oz, yaw, s: height });
+          }
+        });
       });
     });
-    return lists;
+    return { seeds, stems, heads };
   }, [grid, count]);
   return (
     <>
-      {buckets.map((spots, stage) => (
-        <WheatInstances key={stage} geometry={geometry} material={material} spots={spots} />
-      ))}
+      <WheatInstances geometry={seed} material={sprout} spots={buckets.seeds} />
+      <WheatInstances geometry={stem} material={green} spots={buckets.stems[0]} />
+      <WheatInstances geometry={stem} material={gold} spots={buckets.stems[1]} />
+      <WheatInstances geometry={head} material={grain} spots={buckets.heads} head />
     </>
   );
 }
@@ -199,10 +227,12 @@ function WheatInstances({
   geometry,
   material,
   spots,
+  head = false,
 }: {
   geometry: BufferGeometry;
   material: MeshToonMaterial;
   spots: { x: number; z: number; yaw: number; s: number }[];
+  head?: boolean;
 }) {
   const ref = useRef<InstancedMesh>(null);
   const dummy = useMemo(() => new Object3D(), []);
@@ -211,16 +241,16 @@ function WheatInstances({
     const mesh = ref.current;
     if (!mesh) return;
     spots.forEach((spot, index) => {
-      dummy.position.set(spot.x, 0.08, spot.z);
+      dummy.position.set(spot.x, head ? 0.08 + spot.s : 0.1, spot.z);
       dummy.rotation.set(0, spot.yaw, 0);
-      dummy.scale.set(1, spot.s, 1);
+      dummy.scale.set(1, head ? 1 : spot.s, 1);
       dummy.updateMatrix();
       targets[index].copy(dummy.matrix);
       mesh.setMatrixAt(index, dummy.matrix);
     });
     mesh.count = spots.length;
     mesh.instanceMatrix.needsUpdate = true;
-  }, [spots, dummy, targets]);
+  }, [spots, dummy, targets, head]);
   useFrame((_, dt) => {
     const mesh = ref.current;
     if (!mesh || spots.length === 0) return;
@@ -411,7 +441,7 @@ function TileBatch({
     const wetColor = new Color(wet);
     const dryColor = new Color(dry);
     spots.forEach((spot, index) => {
-      dummy.position.set(spot.x, 0.08, spot.y);
+      dummy.position.set(spot.x, 0.06, spot.y);
       dummy.rotation.set(0, 0, 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
@@ -425,7 +455,7 @@ function TileBatch({
   if (!spots.length) return null;
   return (
     <instancedMesh ref={ref} args={[undefined, material, Math.max(spots.length, 1)]}>
-      <boxGeometry args={[0.92, 0.16, 0.92]} />
+      <boxGeometry args={[0.985, 0.1, 0.985]} />
     </instancedMesh>
   );
 }
@@ -433,16 +463,17 @@ function TileBatch({
 function Field({ frame, quality }: { frame: DroneFrame; quality: "full" | "low" }) {
   const maps = useMemo(
     () => ({
-      dirt: pixelTexture(16, (x, y) => {
-        const n = (x * 13 + y * 7) % 11;
-        if (n < 2) return "#6b4224";
-        if (n > 8) return "#c4894a";
-        return "#8a5a32";
+      dirt: pixelTexture(32, (x, y) => {
+        const furrow = y % 8 < 2;
+        const speck = (x * 5 + y * 3) % 17 === 0;
+        if (furrow) return "#6e4524";
+        if (speck) return "#c4894a";
+        return "#a56b3a";
       }),
       grass: pixelTexture(16, (x, y) => {
-        const n = (x * 5 + y * 9) % 7;
-        if (n === 0) return "#2d5a28";
-        if (n > 4) return "#8fce6a";
+        const n = (x * 3 + y * 5) % 5;
+        if (n === 0) return "#2f6a32";
+        if (n === 1) return "#8fce6a";
         return "#3f7a34";
       }),
     }),
@@ -467,18 +498,24 @@ function Field({ frame, quality }: { frame: DroneFrame; quality: "full" | "low" 
     // eslint-disable-next-line react-hooks/immutability -- shared water shimmer
     water.opacity = 0.28 + Math.sin(state.clock.elapsedTime * 3.1) * 0.14;
   });
-  const rocks = quality === "full" && size >= 3 ? Math.max(4, size) : 0;
+  const span = size + 0.72;
 
   return (
     <group>
-      <mesh position={[mid, -0.42, mid]} material={materialFor("#6b4224")}>
-        <boxGeometry args={[size + 1.05, 0.7, size + 1.05]} />
+      <mesh position={[mid, -0.72, mid]} material={materialFor("#6a6258")}>
+        <boxGeometry args={[span - 0.34, 0.24, span - 0.34]} />
       </mesh>
-      <mesh position={[mid, -0.08, mid]}>
-        <boxGeometry args={[size + 0.98, 0.12, size + 0.98]} />
-        <meshToonMaterial map={maps.dirt} color="#a56b3c" gradientMap={gradient} />
+      <mesh position={[mid, -0.48, mid]} material={materialFor("#8d5a32")}>
+        <boxGeometry args={[span - 0.12, 0.28, span - 0.12]} />
       </mesh>
-      <Tiles grid={frame.grid} dirt={maps.dirt} grass={maps.grass} />
+      <mesh position={[mid, -0.28, mid]}>
+        <boxGeometry args={[span + 0.08, 0.16, span + 0.08]} />
+        <meshToonMaterial map={maps.grass} color="#ffffff" gradientMap={gradient} />
+      </mesh>
+      <mesh position={[mid, -0.16, mid]} material={materialFor("#7a4e2c")}>
+        <boxGeometry args={[size - 0.04, 0.05, size - 0.04]} />
+      </mesh>
+      <Tiles grid={frame.grid} dirt={maps.dirt} grass={maps.dirt} />
       <WheatField grid={frame.grid} quality={quality} />
       {frame.grid.map((row, y) =>
         row.map((tile, x) => {
@@ -520,19 +557,6 @@ function Field({ frame, quality }: { frame: DroneFrame; quality: "full" | "low" 
           </group>
         );
       })}
-      {Array.from({ length: rocks }, (_, i) => {
-        const t = (i / Math.max(3, size - 1)) * (size - 1);
-        const edge = size / 2 + 0.55;
-        return [
-          [mid - edge, t],
-          [mid + edge, t],
-        ].map((spot, side) => (
-          <group key={`rock-${i}-${side}`} position={[spot[0], 0, spot[1]]}>
-            <Vox position={[0, 0.1, 0]} size={[0.22, 0.16, 0.18]} color="#8a93a3" />
-            <Vox position={[0.1, 0.2, 0.04]} size={[0.14, 0.12, 0.12]} color="#c5cedb" />
-          </group>
-        ));
-      })}
       {frame.apple ? (
         <group position={[frame.apple.x, 0, frame.apple.y]}>
           <Apple />
@@ -553,16 +577,19 @@ function Field({ frame, quality }: { frame: DroneFrame; quality: "full" | "low" 
 }
 
 function Rotor({ position }: { position: [number, number, number] }) {
-  const ref = useRef<Group>(null);
+  const spin = useRef<Group>(null);
   useFrame((_, dt) => {
-    if (ref.current) ref.current.rotation.y += dt * 16;
+    if (spin.current) spin.current.rotation.y += dt * 24;
   });
   return (
     <group position={position}>
-      <Vox position={[0, 0, 0]} size={[0.16, 0.1, 0.16]} color="#241c16" />
-      <group ref={ref} position={[0, 0.08, 0]}>
-        <Vox position={[0, 0, 0]} size={[0.52, 0.05, 0.12]} color="#1a1816" />
-        <Vox position={[0, 0.02, 0]} size={[0.12, 0.05, 0.52]} color="#2a241c" />
+      <Vox position={[0, 0, 0]} size={[0.1, 0.08, 0.1]} color="#a56b3a" />
+      <mesh position={[0, 0.07, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.2, 14]} />
+        <meshBasicMaterial color="#2c261f" transparent opacity={0.42} depthWrite={false} side={2} />
+      </mesh>
+      <group ref={spin} position={[0, 0.09, 0]}>
+        <Vox position={[0, 0, 0]} size={[0.34, 0.02, 0.05]} color="#4a4038" />
       </group>
     </group>
   );
@@ -590,7 +617,7 @@ function Drone({ x, y, action, hat }: { x: number; y: number; action: string; ha
     }
     group.position.x += dx * Math.min(1, dt * 6);
     group.position.z += dz * Math.min(1, dt * 6);
-    group.position.y = 0.78 + bob;
+    group.position.y = 1.05 + bob;
     group.rotation.z = Math.max(-0.38, Math.min(0.38, -dx * 1.5));
     group.rotation.x = Math.max(-0.38, Math.min(0.38, dz * 1.5));
     if (action === "flip") flip.current = Math.min(Math.PI * 2, flip.current + dt * 9);
@@ -609,29 +636,31 @@ function Drone({ x, y, action, hat }: { x: number; y: number; action: string; ha
   });
 
   return (
-    <group ref={body} position={[x, 0.78, y]}>
-      <Vox position={[0, 0, 0]} size={[0.42, 0.22, 0.42]} color="#c4893a" />
-      <Vox position={[0.34, 0, 0]} size={[0.36, 0.1, 0.14]} color="#e2b34a" />
-      <Vox position={[-0.34, 0, 0]} size={[0.36, 0.1, 0.14]} color="#e2b34a" />
-      <Vox position={[0, 0, 0.34]} size={[0.14, 0.1, 0.36]} color="#d7a24a" />
-      <Vox position={[0, 0, -0.34]} size={[0.14, 0.1, 0.36]} color="#d7a24a" />
-      <Vox position={[0.12, -0.16, 0.08]} size={[0.14, 0.1, 0.14]} color="#241c16" />
-      <Vox position={[0.12, -0.16, 0.08]} size={[0.06, 0.06, 0.04]} color="#7ec8e3" />
-      {hat === "Straw_Hat" || !hat ? (
-        <group position={[0, 0.2, 0]}>
-          <Vox position={[0, 0, 0]} size={[0.46, 0.05, 0.46]} color="#e2c27a" />
-          <Vox position={[0, 0.1, 0]} size={[0.22, 0.14, 0.22]} color="#c9a15a" />
-        </group>
-      ) : null}
-      <Rotor position={[0.5, 0.1, 0]} />
-      <Rotor position={[-0.5, 0.1, 0]} />
-      <Rotor position={[0, 0.1, 0.5]} />
-      <Rotor position={[0, 0.1, -0.5]} />
-      <mesh position={[0, -0.7, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[0.7, 0.7]} />
-        <meshBasicMaterial color="#1a120c" transparent opacity={0.35} depthWrite={false} />
+    <group ref={body} position={[x, 1.05, y]}>
+      <group scale={1.35}>
+        <Vox position={[0, 0, 0]} size={[0.46, 0.2, 0.32]} color="#e2a04a" />
+        <Vox position={[0.28, 0.02, 0]} size={[0.28, 0.08, 0.1]} color="#f0c36a" />
+        <Vox position={[-0.28, 0.02, 0]} size={[0.28, 0.08, 0.1]} color="#f0c36a" />
+        <Vox position={[0, 0.02, 0.28]} size={[0.1, 0.08, 0.28]} color="#d4923e" />
+        <Vox position={[0, 0.02, -0.28]} size={[0.1, 0.08, 0.28]} color="#d4923e" />
+        <Vox position={[0, -0.02, 0.2]} size={[0.16, 0.1, 0.08]} color="#2a241c" />
+        <Vox position={[0, -0.02, 0.25]} size={[0.08, 0.06, 0.03]} color="#7ec8e3" />
+        {hat === "Straw_Hat" || !hat ? (
+          <group position={[0, 0.16, 0]}>
+            <Vox position={[0, 0, 0]} size={[0.34, 0.04, 0.34]} color="#e2c27a" />
+            <Vox position={[0, 0.07, 0]} size={[0.16, 0.1, 0.16]} color="#c9a15a" />
+          </group>
+        ) : null}
+        <Rotor position={[0.46, 0.08, 0]} />
+        <Rotor position={[-0.46, 0.08, 0]} />
+        <Rotor position={[0, 0.08, 0.46]} />
+        <Rotor position={[0, 0.08, -0.46]} />
+      </group>
+      <mesh position={[0, -0.86, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.42, 16]} />
+        <meshBasicMaterial color="#1a120c" transparent opacity={0.32} depthWrite={false} />
       </mesh>
-      <group ref={dust} position={[0, -0.62, 0]} visible={false}>
+      <group ref={dust} position={[0, -0.84, 0]} visible={false}>
         {squares.map((index) => (
           <mesh key={index}>
             <planeGeometry args={[0.1, 0.1]} />
@@ -673,43 +702,45 @@ function HarvestDust({ frame }: { frame: DroneFrame }) {
 }
 
 function Sky() {
-  const material = useMemo(
+  const cloud = useMemo(
     () =>
-      new ShaderMaterial({
-        side: 1,
-        depthWrite: false,
-        uniforms: { uTime: { value: 0 } },
-        vertexShader: "varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-        fragmentShader: `
-          varying vec3 vPos;
-          uniform float uTime;
-          void main() {
-            float h = clamp(vPos.y / 30.0, 0.0, 1.0);
-            float shimmer = sin(uTime * 0.8 + vPos.x * 0.2 + vPos.z * 0.13) * 0.035;
-            vec3 top = vec3(0.05, 0.07, 0.14);
-            vec3 mid = vec3(0.16, 0.28, 0.52);
-            vec3 hor = vec3(0.35, 0.48, 0.72);
-            vec3 col = mix(hor, mix(mid, top, smoothstep(0.2, 0.85, h)), smoothstep(0.0, 0.4, h));
-            col += shimmer;
-            col = floor(col * 7.0 + 0.5) / 7.0;
-            gl_FragColor = vec4(col, 1.0);
-          }
-        `,
+      pixelTexture(16, (x, y) => {
+        const dx = x - 8;
+        const dy = y - 8;
+        const puff = dx * dx + dy * dy < 28 || (dx - 4) * (dx - 4) + (dy + 1) * (dy + 1) < 14;
+        return puff ? "#e7eef4" : "rgba(0,0,0,0)";
       }),
     [],
   );
-  const mesh = useRef<Mesh>(null);
+  const puff = useRef<Group>(null);
   useLayoutEffect(() => {
-    mesh.current?.layers.set(1);
+    puff.current?.traverse((obj) => obj.layers.set(1));
   }, []);
-  useFrame((_, dt) => {
-    // eslint-disable-next-line react-hooks/immutability -- sky shimmer uniform
-    material.uniforms.uTime.value += dt;
+  useFrame((state) => {
+    const group = puff.current;
+    if (!group) return;
+    const t = state.clock.elapsedTime;
+    group.children.forEach((child, index) => {
+      child.position.x = (index - 2.5) * 3.2 + Math.sin(t * 0.15 + index) * 0.35;
+      const mat = (child as Mesh).material as MeshBasicMaterial;
+      if (index > 4) mat.opacity = 0.35 + Math.sin(t * 1.4 + index) * 0.25;
+    });
   });
   return (
-    <mesh ref={mesh} material={material}>
-      <sphereGeometry args={[42, 32, 20]} />
-    </mesh>
+    <group ref={puff}>
+      {Array.from({ length: 5 }, (_, index) => (
+        <mesh key={`cloud-${index}`} position={[(index - 2) * 3, 3.2 + (index % 2), -4 - index]} rotation={[0, 0.2, 0]}>
+          <planeGeometry args={[1.6, 0.7]} />
+          <meshBasicMaterial map={cloud} transparent depthWrite={false} />
+        </mesh>
+      ))}
+      {Array.from({ length: 8 }, (_, index) => (
+        <mesh key={`star-${index}`} position={[((index * 3) % 7) - 3, 2.4 + (index % 3) * 0.4, -6]}>
+          <planeGeometry args={[0.06, 0.06]} />
+          <meshBasicMaterial color="#f4f7ff" transparent opacity={0.8} />
+        </mesh>
+      ))}
+    </group>
   );
 }
 
@@ -719,8 +750,8 @@ function Rig({ size, menu }: { size: number; menu: boolean }) {
     const mid = (size - 1) / 2;
     const dist = menu ? 4.2 : size * 1.85 + 3.1;
     if (menu) {
-      camera.position.set(2.35, 1.85, 3.35);
-      camera.lookAt(0.05, 0.55, 0);
+      camera.position.set(2.05, 1.72, 2.35);
+      camera.lookAt(0.05, 0.9, 0);
     } else {
       camera.position.set(mid + dist * 0.15, dist * 0.72, mid + dist * 0.95);
       camera.lookAt(mid, 0.15, mid);
@@ -737,7 +768,7 @@ function Rig({ size, menu }: { size: number; menu: boolean }) {
       maxPolarAngle={1.15}
       minDistance={menu ? 1.6 : 2.4}
       maxDistance={size * 4 + 6}
-      target={menu ? [0.05, 0.4, 0] : [mid, 0.05, mid]}
+      target={menu ? [0.05, 0.9, 0] : [mid, 0.25, mid]}
     />
   );
 }
@@ -769,10 +800,10 @@ const pixelShader = {
       edgeN += distance(n, texture2D(tNormal, vUv + vec2(texel.x, 0.0)).rgb);
       edgeN += distance(n, texture2D(tNormal, vUv + vec2(0.0, texel.y)).rgb);
       float sky = step(0.998, d);
-      float edge = clamp(smoothstep(0.006, 0.02, edgeD) + smoothstep(0.35, 0.7, edgeN), 0.0, 1.0);
+      float edge = clamp(smoothstep(0.018, 0.05, edgeD) + smoothstep(0.62, 0.95, edgeN) * 0.55, 0.0, 1.0);
       edge *= 1.0 - sky;
-      vec3 poster = floor(color * 6.0 + 0.5) / 6.0;
-      gl_FragColor = vec4(mix(poster, vec3(0.04, 0.05, 0.08), edge * 0.92), 1.0);
+      vec3 poster = floor(color * 8.0 + 0.5) / 8.0;
+      gl_FragColor = vec4(mix(poster, vec3(0.05, 0.06, 0.08), edge * 0.7), 1.0);
     }
   `,
 };
@@ -837,7 +868,7 @@ function PixelPass() {
   useFrame(() => {
     const bag = pass.current;
     if (!bag) return;
-    const scale = size.width < 800 ? 4 : 3;
+    const scale = size.width < 800 ? 3 : 2.5;
     const width = Math.max(112, Math.floor(size.width / scale));
     const height = Math.max(84, Math.floor(size.height / scale));
     if (!bag.color || bag.color.width !== width || bag.color.height !== height) {
@@ -879,10 +910,12 @@ function PixelPass() {
 function World({ frame, quality, menu }: { frame: DroneFrame; quality: "full" | "low"; menu: boolean }) {
   return (
     <>
+      <color attach="background" args={["#8aa0b0"]} />
       <Sky />
-      <hemisphereLight args={["#b7c6dc", "#6a4a32", 0.72]} />
-      <ambientLight intensity={0.28} />
-      <directionalLight position={[7, 12, 5]} intensity={1.7} color="#fff1d2" />
+      <hemisphereLight args={["#d5e2ee", "#8a6244", 0.4]} />
+      <ambientLight intensity={0.18} />
+      <directionalLight position={[8, 12, 4]} intensity={1.45} color="#ffd7a8" />
+      <directionalLight position={[-6, 5, -3]} intensity={0.55} color="#9eb4d4" />
       <SwayClock />
       <Field frame={frame} quality={quality} />
       <Drone x={frame.drone.x} y={frame.drone.y} action={frame.action} hat={frame.hat} />
