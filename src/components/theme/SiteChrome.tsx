@@ -5,6 +5,7 @@ import { useReducedMotion } from "framer-motion";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { FlightProvider } from "@/components/space/Flight";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -34,9 +35,9 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   }, [reduce]);
 
   return (
-    <>
+    <FlightProvider>
       {children}
       {reduce ? null : <div ref={dot} className="cursor-dot" aria-hidden />}
-    </>
+    </FlightProvider>
   );
 }

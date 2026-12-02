@@ -51,6 +51,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         cancelled = true;
       };
     }
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setSession(stored);
+      setReady(true);
+    });
     fetchMe(stored.token)
       .then((user) => {
         if (cancelled) return;
@@ -62,6 +67,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .catch(() => {
         if (cancelled) return;
         window.localStorage.removeItem(STORAGE_KEY);
+        window.sessionStorage.setItem("recruit.session.ended", "1");
         setSession(null);
         setReady(true);
       });

@@ -46,9 +46,9 @@ const highlight = HighlightStyle.define([
 ]);
 
 const editorTheme = EditorView.theme({
-  "&": { height: "100%", background: "#2b2b2b", color: "#e8e6e3", fontSize: "14px" },
+  "&": { height: "100%", background: "#10141c", color: "#e8eef8", fontSize: "14px" },
   ".cm-scroller": { fontFamily: '"IBM Plex Mono", ui-monospace, monospace', lineHeight: "1.45" },
-  ".cm-gutters": { background: "#2b2b2b", color: "#6d6d6d", border: "none" },
+  ".cm-gutters": { background: "#10141c", color: "#8ea0b8", border: "none" },
   ".cm-activeLine": { background: "rgba(255,255,255,0.06)" },
   ".cm-activeLineGutter": { background: "transparent" },
   "&.cm-focused": { outline: "none" },
@@ -341,6 +341,20 @@ export function FarmGame() {
     ]);
   }
 
+  useEffect(() => {
+    if (mode !== "play") return;
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+        event.preventDefault();
+        document.querySelector<HTMLButtonElement>("button[aria-label='Run'], button[aria-label='Stop']")?.click();
+      } else if (event.key === "Escape") {
+        document.querySelector<HTMLButtonElement>("button[aria-label='Stop']")?.click();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mode]);
+
   function startLevel(next: number, withTutorial = false) {
     setLevel(next);
     setTutorial(withTutorial);
@@ -503,13 +517,13 @@ function CodeWindow({
           drag.current = null;
         }}
       >
-        <button type="button" className={running || busy ? "is-hot" : ""} onClick={running ? onStop : onRun} aria-label={running ? "Stop" : "Run"}>
+        <button type="button" className={running || busy ? "is-hot" : ""} onPointerDown={(event) => event.stopPropagation()} onClick={running ? onStop : onRun} aria-label={running ? "Stop" : "Run"}>
           {running ? "■" : "▶"}
         </button>
-        <button type="button" onClick={onStep} aria-label="Step">▷</button>
+        <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={onStep} aria-label="Step">▷</button>
         <span>{win.name}</span>
-        <button type="button" onClick={onMin} aria-label="Minimise">–</button>
-        <button type="button" onClick={onClose} aria-label="Close">×</button>
+        <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={onMin} aria-label="Minimise">–</button>
+        <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={onClose} aria-label="Close">×</button>
       </header>
       {win.min ? null : <CodeSurface value={win.code} onChange={onChange} runningLine={runningLine} />}
       {win.min ? null : (
