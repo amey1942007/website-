@@ -53,12 +53,6 @@ export function SystemMap() {
       </div>
       <p className="px-kicker">1 of 3</p>
       <header className="px-hero-head">
-        <h1 className="px-brand">
-          <span>Robotics Club</span>
-          <span>
-            Recruitment <em>2027</em>
-          </span>
-        </h1>
         <div className="px-ruleline">
           <span />
           <h2>Select a destination</h2>

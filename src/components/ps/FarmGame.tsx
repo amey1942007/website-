@@ -8,7 +8,7 @@ import { defaultKeymap, indentWithTab } from "@codemirror/commands";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { python } from "@codemirror/lang-python";
 import { EditorState, type Extension } from "@codemirror/state";
-import { EditorView, highlightActiveLine, keymap, lineNumbers } from "@codemirror/view";
+import { EditorView, keymap } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 import { problems } from "@/content/problem-statements";
 import { Sprite } from "@/components/ps/sprites";
@@ -32,9 +32,9 @@ const WORDS = [
 ].map((label) => ({ label, type: "function" }));
 
 const highlight = HighlightStyle.define([
-  { tag: tags.keyword, color: "#e6c15a" },
-  { tag: tags.controlKeyword, color: "#e07a3d" },
-  { tag: tags.function(tags.variableName), color: "#e6c15a" },
+  { tag: tags.keyword, color: "#e39a3c" },
+  { tag: tags.controlKeyword, color: "#e39a3c" },
+  { tag: tags.function(tags.variableName), color: "#f0d080" },
   { tag: tags.standard(tags.name), color: "#e6c15a" },
   { tag: tags.className, color: "#c792ea" },
   { tag: tags.propertyName, color: "#c792ea" },
@@ -46,9 +46,10 @@ const highlight = HighlightStyle.define([
 ]);
 
 const editorTheme = EditorView.theme({
-  "&": { height: "100%", background: "#10141c", color: "#e8eef8", fontSize: "14px" },
+  "&": { height: "100%", background: "#3a3d40", color: "#f4f4f4", fontSize: "15px" },
   ".cm-scroller": { fontFamily: '"IBM Plex Mono", ui-monospace, monospace', lineHeight: "1.45" },
-  ".cm-gutters": { background: "#10141c", color: "#8ea0b8", border: "none" },
+  ".cm-content": { padding: "8px 12px" },
+  ".cm-gutters": { background: "#3a3d40", color: "#9aa0a6", border: "none" },
   ".cm-activeLine": { background: "rgba(255,255,255,0.06)" },
   ".cm-activeLineGutter": { background: "transparent" },
   "&.cm-focused": { outline: "none" },
@@ -57,8 +58,6 @@ const editorTheme = EditorView.theme({
 
 function editorExtensions(onChange: (value: string) => void): Extension[] {
   return [
-    lineNumbers(),
-    highlightActiveLine(),
     python(),
     syntaxHighlighting(highlight),
     keymap.of([...defaultKeymap, indentWithTab]),
@@ -150,6 +149,22 @@ const LINKS: [string, string][] = [
   ["Senses", "Watering"],
 ];
 
+function assemble(entryId: string, list: Win[]) {
+  const entry = list.find((win) => win.id === entryId) ?? list.find((win) => win.id === "main") ?? list[0];
+  const map: { id: string; start: number }[] = [];
+  if (!entry) return { code: "", map };
+  const soloClear = (win: Win) => /^clear\(\)\s*$/.test(win.code.trim());
+  const libs = list.filter((win) => win.id !== entry.id && !soloClear(win));
+  let line = 1;
+  const chunks: string[] = [];
+  [...libs, entry].forEach((win) => {
+    map.push({ id: win.id, start: line });
+    chunks.push(win.code);
+    line += win.code.split("\n").length;
+  });
+  return { code: chunks.join("\n"), map };
+}
+
 function menuFrame(): DroneFrame {
   return {
     action: "idle",
@@ -173,7 +188,8 @@ export function FarmGame() {
   const [level, setLevel] = useState(1);
   const [cleared, setCleared] = useState(0);
   const [wins, setWins] = useState<Win[]>([
-    { id: "main", name: "main", code: "while True:\n    if can_harvest():\n        harvest()\n    move(North)\n", x: 72, y: 120, w: 440, h: 300, min: false },
+    { id: "clear", name: "Clear", code: "clear()\n", x: 168, y: 72, w: 280, h: 108, min: false },
+    { id: "main", name: "main", code: "while True:\n    for i in range(get_world_size()):\n        move(North)\n        if can_harvest():\n            harvest()\n        if num_items(Items.Hay) < 500:\n            plant(Entities.Bush)\n        move(East)\n", x: 28, y: 188, w: 460, h: 300, min: false },
   ]);
   const [frame, setFrame] = useState<DroneFrame | null>(null);
   const [log, setLog] = useState<DroneFrame[]>([]);
@@ -183,6 +199,7 @@ export function FarmGame() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [brief, setBrief] = useState<string>(ps.levels[0].brief);
+  const [ranId, setRanId] = useState("main");
   const [unlocks, setUnlocks] = useState(false);
   const [itemTip, setItemTip] = useState<string | null>(null);
   const [tutorial, setTutorial] = useState(false);
@@ -265,18 +282,7 @@ export function FarmGame() {
   }, [playing, cursor, log, speed]);
 
   const shown = log[cursor] ?? frame ?? menuFrame();
-  const script = useMemo(() => {
-    const ordered = [...wins.filter((win) => win.id !== "main"), ...wins.filter((win) => win.id === "main")];
-    const map: { id: string; start: number }[] = [];
-    let line = 1;
-    const chunks: string[] = [];
-    ordered.forEach((win) => {
-      map.push({ id: win.id, start: line });
-      chunks.push(win.code);
-      line += win.code.split("\n").length;
-    });
-    return { code: chunks.join("\n"), map };
-  }, [wins]);
+  const script = useMemo(() => assemble(ranId, wins), [ranId, wins]);
 
   function localLine(fileId: string) {
     const global = shown.line;
@@ -289,7 +295,8 @@ export function FarmGame() {
     return global - start + 1;
   }
 
-  async function onRun() {
+  async function onRun(entryId = "main") {
+    setRanId(entryId);
     if (!session) {
       setError("Log in before running a sheet.");
       return;
@@ -299,7 +306,7 @@ export function FarmGame() {
     setDone(false);
     setPlaying(false);
     try {
-      const response = await run({ kind: "drone", levelId: level, code: script.code });
+      const response = await run({ kind: "drone", levelId: level, code: assemble(entryId, wins).code });
       const nextLog = (response.log as DroneFrame[]) || [];
       setLog(nextLog);
       setCursor(0);
@@ -315,12 +322,12 @@ export function FarmGame() {
           status: won && level === 5 ? "completed" : "in_progress",
           score: won ? level : null,
           level: won ? level : null,
-          code: script.code,
-          payload: {
-            levelCode: Object.fromEntries(wins.map((win) => [win.name, win.code])),
-            windows: wins,
-            engine: "farmer-1.0",
-          },
+        code: assemble(entryId, wins).code,
+        payload: {
+          levelCode: Object.fromEntries(wins.map((win) => [win.name, win.code])),
+          windows: wins,
+          engine: "farmer-1.0",
+        },
           attempt: true,
         });
       } catch (err) {
@@ -353,7 +360,7 @@ export function FarmGame() {
         const response = await run({
           kind: "drone",
           levelId: level,
-          code: script.code,
+          code: assemble("main", wins).code,
           seed: item.seed,
           size: item.size,
           startX: item.startX,
@@ -379,7 +386,7 @@ export function FarmGame() {
         testsPassed: grade.passed,
         testsTotal: grade.total,
         level: completed ? level : null,
-        code: script.code,
+        code: assemble("main", wins).code,
         payload: {
           levelCode: Object.fromEntries(wins.map((win) => [win.name, win.code])),
           windows: wins,
@@ -453,9 +460,9 @@ export function FarmGame() {
       {mode === "play" ? (
         <div className="gw-hud">
           {!unlocks ? <div className="gw-items">
-            {Object.entries(shown.inventory || {})
-              .filter(([, count]) => count > 0)
-              .map(([name, count]) => (
+            {(["Hay", "Wood", ...Object.keys(shown.inventory || {}).filter((name) => name !== "Hay" && name !== "Wood" && (shown.inventory?.[name] ?? 0) > 0)]).map((name) => {
+              const count = shown.inventory?.[name] ?? 0;
+              return (
                 <button
                   key={name}
                   type="button"
@@ -463,35 +470,36 @@ export function FarmGame() {
                   onMouseEnter={() => setItemTip(`${name}: ${count}`)}
                   onMouseLeave={() => setItemTip(null)}
                 >
-                  <Sprite name={name === "Cactus" ? "CactusItem" : name} />
+                  {name === "Hay" || name === "Wood" ? <img src={name === "Hay" ? "/farm/icon-hay.png" : "/farm/icon-wood.png"} alt="" /> : <Sprite name={name === "Cactus" ? "CactusItem" : name} />}
                   <b>{count >= 1000 ? `${(count / 1000).toFixed(count >= 10000 ? 1 : 2)}k` : count}</b>
                 </button>
-              ))}
+              );
+            })}
             {itemTip ? <div className="gw-tip">{itemTip}</div> : null}
           </div> : null}
           <div className="gw-top">
-            <label className="gw-speed">
-              Speed
-              <input type="range" min={1} max={12} value={speed} onChange={(event) => setSpeed(Number(event.target.value))} />
-            </label>
-            <button type="button" className="gw-olive" onClick={addWindow}>+</button>
-            <button type="button" className="gw-olive" onClick={() => void onSubmitHidden()} disabled={busy}>Submit</button>
+            <button type="button" className="gw-olive gw-plus" onClick={addWindow} aria-label="New window">+</button>
             <button type="button" className="gw-olive" onClick={() => setUnlocks(true)}>Unlocks</button>
           </div>
           {!unlocks ? <aside className="gw-objective">
             <h2>{ps.levels[level - 1]?.title}</h2>
             <p>{brief}</p>
             <p>{shown.ticks ?? 0} ticks</p>
-            {hiddenNote ? <p>{hiddenNote}</p> : <p>Submit runs the hidden checks.</p>}
+            {hiddenNote ? <p>{hiddenNote}</p> : null}
+            <label className="gw-speed">
+              Speed
+              <input type="range" min={1} max={12} value={speed} onChange={(event) => setSpeed(Number(event.target.value))} />
+            </label>
+            <button type="button" className="gw-olive" onClick={() => void onSubmitHidden()} disabled={busy}>Submit</button>
           </aside> : null}
           {!unlocks && wins.map((win) => (
             <CodeWindow
               key={win.id}
               win={win}
-              running={playing}
-              busy={busy}
+              running={playing && ranId === win.id}
+              busy={busy && ranId === win.id}
               runningLine={localLine(win.id)}
-              onRun={onRun}
+              onRun={() => onRun(win.id)}
               onStop={() => {
                 setPlaying(false);
                 if (busy) stop();
@@ -583,13 +591,13 @@ function CodeWindow({
           drag.current = null;
         }}
       >
-        <button type="button" className={running || busy ? "is-hot" : ""} onPointerDown={(event) => event.stopPropagation()} onClick={running ? onStop : onRun} aria-label={running ? "Stop" : "Run"}>
-          {running ? "■" : "▶"}
+        <button type="button" className={running || busy ? "is-stop" : "is-play"} onPointerDown={(event) => event.stopPropagation()} onClick={running ? onStop : onRun} aria-label={running ? "Stop" : "Run"}>
+          {running || busy ? "■" : "▶▶"}
         </button>
-        <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={onStep} aria-label="Step">▷</button>
+        {running ? <button type="button" className="is-pause" onPointerDown={(event) => event.stopPropagation()} onClick={onStep} aria-label="Step">❚❚</button> : null}
         <span>{win.name}</span>
-        <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={onMin} aria-label="Minimise">–</button>
-        <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={onClose} aria-label="Close">×</button>
+        <button type="button" className="is-olive" onPointerDown={(event) => event.stopPropagation()} onClick={onMin} aria-label="Minimise">–</button>
+        <button type="button" className="is-olive" onPointerDown={(event) => event.stopPropagation()} onClick={onClose} aria-label="Close">×</button>
       </header>
       {win.min ? null : <CodeSurface value={win.code} onChange={onChange} runningLine={runningLine} />}
       {win.min ? null : (

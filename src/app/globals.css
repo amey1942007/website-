@@ -517,8 +517,8 @@ tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--rule) 25%,
 }
 @keyframes sheet-in { from { opacity: 1; } to { opacity: 1; } }
 
-.gw-root { position: fixed; inset: 0; z-index: 40; background: #070910; color: #f4f6f8; font-family: var(--font-sans), "IBM Plex Sans", sans-serif; }
-.gw-stage, .gw-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.gw-root { position: fixed; inset: 0; z-index: 40; background: #9aa7ae; color: #f4f6f8; font-family: var(--font-sans), "IBM Plex Sans", sans-serif; }
+.gw-stage, .gw-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .gw-menu { position: absolute; left: 8vw; top: 50%; transform: translateY(-50%); display: grid; gap: 12px; width: min(280px, 70vw); }
 .gw-menu button, .gw-olive {
   position: relative;
@@ -541,16 +541,15 @@ tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--rule) 25%,
 .gw-hud button, .gw-hud label, .gw-hud .gw-win, .gw-hud .gw-doc, .gw-hud .gw-error, .gw-hud .gw-objective, .gw-hud .gw-item { pointer-events: auto; }
 .gw-items { position: absolute; top: 14px; left: 14px; display: flex; gap: 10px; align-items: center; }
 .gw-item {
-  display: flex; align-items: center; gap: 6px; color: #f4f6f8; font: inherit; cursor: pointer;
-  background: #10182a;
-  border: 3px solid #d7e7c8;
-  box-shadow: 3px 3px 0 #05070d;
-  padding: 4px 8px 4px 4px;
+  display: flex; align-items: center; gap: 6px; color: #2a2a2a; font: inherit; cursor: pointer;
+  background: transparent; border: 0; box-shadow: none; padding: 0 4px;
 }
+.gw-item img { width: 32px; height: 32px; image-rendering: pixelated; }
+.gw-item b { font-weight: 700; font-size: 20px; text-shadow: none; color: #2a2a2a; font-family: var(--font-sans), "IBM Plex Sans", sans-serif; }
 .gw-item .sprite { width: 28px; height: 28px; }
-.gw-item b { font-weight: 600; text-shadow: 0 1px 0 #000; }
 .gw-top { position: absolute; top: 14px; right: 14px; display: flex; gap: 8px; align-items: center; }
-.gw-olive { min-height: 40px; font-size: 16px; }
+.gw-top .gw-olive { min-height: 36px; min-width: 36px; padding: 0 12px; font-size: 16px; background: #6b7d3a; border: 2px solid #d7e3b0; color: #f4f6e8; box-shadow: none; text-transform: none; letter-spacing: 0; font-family: var(--font-sans), sans-serif; }
+.gw-top .gw-plus { width: 36px; padding: 0; font-size: 22px; }
 .gw-speed { display: flex; align-items: center; gap: 8px; color: #f4f6f8; background: #10182a; border: 3px solid #d7e7c8; box-shadow: 3px 3px 0 #05070d; padding: 6px 10px; font-size: 13px; }
 .gw-speed input { accent-color: #6b7f2a; }
 .gw-objective, .gw-doc, .gw-error, .gw-tip-card {
@@ -577,18 +576,22 @@ tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--rule) 25%,
 .gw-error { position: absolute; right: 24px; bottom: 24px; border: 2px solid #d4541c; width: min(340px, 86vw); z-index: 6; }
 .gw-error b { color: #e07040; }
 .gw-win {
-  position: absolute; background: #10141c; display: flex; flex-direction: column; z-index: 3;
-  border: 3px solid #d7e7c8;
-  box-shadow: 4px 4px 0 #05070d;
+  position: absolute; background: #3a3d40; display: flex; flex-direction: column; z-index: 3;
+  border: 2px solid #2a2c2e;
+  box-shadow: 0 8px 0 rgba(0,0,0,0.18);
+  color: #f4f4f4;
 }
 .gw-bar {
-  display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 8px; color: #f7f8f2; cursor: grab;
-  background: #172033;
-  border-bottom: 3px solid #d7e7c8;
+  display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 8px; color: #f7f8f2; cursor: grab;
+  background: #5c6166;
+  border-bottom: 0;
 }
-.gw-bar span { flex: 1; text-align: center; }
-.gw-bar button { width: 26px; height: 24px; border: 0; background: #2b2b2b; color: #f4f6f4; cursor: pointer; }
-.gw-bar button.is-hot { background: #d4541c; }
+.gw-bar span { flex: 1; text-align: center; text-transform: none; letter-spacing: 0; font-family: var(--font-sans), "IBM Plex Sans", sans-serif; font-weight: 600; font-size: 15px; }
+.gw-bar button { width: 22px; height: 22px; border: 0; background: transparent; color: #f4f6f4; cursor: pointer; font-size: 13px; padding: 0; }
+.gw-bar button.is-stop { background: #d4541c; color: #fff; width: 16px; height: 16px; }
+.gw-bar button.is-pause { color: #e07a1a; font-weight: 700; width: auto; }
+.gw-bar button.is-play { color: #7dce4a; letter-spacing: -1px; width: auto; font-size: 14px; }
+.gw-bar button.is-olive { background: #6b7d3a; color: #f4f6e8; border: 1px solid #d7e3b0; width: 22px; height: 20px; }
 .gw-code { flex: 1; min-height: 0; overflow: hidden; }
 .gw-code .cm-editor { height: 100%; }
 .gw-resize { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; border: 0; background: linear-gradient(135deg, transparent 50%, #6d8a2e 50%); cursor: nwse-resize; }
@@ -744,8 +747,19 @@ tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--rule) 25%,
 .px-flight-veil { position: fixed; inset: 0; z-index: 70; background: #070910; pointer-events: auto; opacity: 0; transition: opacity 240ms linear; }
 .px-flight-veil.is-dim { opacity: 0.35; }
 .px-flight-veil.is-solid { opacity: 1; }
+.px-flight-rays {
+  position: fixed; left: 50%; top: 50%; width: 150vmax; height: 150vmax;
+  transform: translate(-50%, -50%); z-index: 71; pointer-events: none;
+}
+.px-flight-label {
+  position: fixed; left: 50%; top: 78%; transform: translateX(-50%); z-index: 74;
+  margin: 0; color: #fff; font-family: var(--font-pixel), sans-serif;
+  font-size: clamp(16px, 1.7vw, 26px); letter-spacing: 0.18em; text-transform: uppercase;
+  text-shadow: 2px 2px 0 #000;
+}
 .px-flight-sprite {
-  position: fixed; z-index: 71; pointer-events: none; object-fit: contain;
+  position: fixed; z-index: 72; pointer-events: none; object-fit: contain;
+  max-width: none; max-height: none;
   image-rendering: pixelated;
   filter: drop-shadow(0 0 22px rgba(170, 206, 255, 0.45));
 }
@@ -804,10 +818,20 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
 .pixel-gate { background: #070b16 url("/space/01-login.webp") center/cover no-repeat; }
 .pixel-gate[data-mode="register"] { background-image: url("/space/01b-register.webp"); }
 .pixel-gate .gate-card {
-  margin: 12vh 8vw 0 auto; width: min(420px, 92vw); background: rgba(7, 12, 22, 0.78);
-  border: 3px solid #d5deea; box-shadow: 10px 10px 0 #16345f, inset 0 0 0 3px #070b16;
+  margin: 14vh 9vw 0 auto; width: min(380px, 92vw); background: rgba(8, 12, 20, 0.9);
+  border: 2px solid #d5deea; box-shadow: none; color: #f4f6f8;
 }
-.pixel-gate .btn.row { background: #e07a1a; color: #fff; border: 0; }
+.pixel-gate .gate-card h1 {
+  text-align: center; font-family: var(--font-pixel), sans-serif; letter-spacing: 0.18em;
+  text-transform: uppercase; font-size: 28px; font-weight: 500;
+}
+.pixel-gate .field span { color: #f4f6f8; }
+.pixel-gate .field input {
+  background: #10161f; color: #fff; border: 1px solid #9aabbd; min-height: 40px;
+}
+.pixel-gate .btn.row { background: #e07a1a; color: #fff; border: 0; letter-spacing: 0.12em; text-transform: uppercase; }
+.pixel-gate .gate-switch { text-align: center; margin: 0 0 16px; color: #f4f6f8; }
+.pixel-gate .gate-switch button { background: none; border: 0; color: #fff; cursor: pointer; font: inherit; text-decoration: underline; }
 .px-work { background: #070b16 url("/space/04-earth-surface.webp") center/cover no-repeat; }
 .px-work .page-wrap { background: rgba(7,12,22,0.88); border: 3px solid #d7e7c8; box-shadow: 8px 8px 0 #1d4e8f; }
 .react-flow__handle { width: 8px; height: 8px; opacity: 0; }
@@ -838,9 +862,8 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
 .gw-tip, .gw-tip-card { position: absolute; left: 18px; top: 52px; background: #2a2a2a; color: #eee; padding: 8px 10px; z-index: 4; }
 .gw-tip-card { left: 50%; top: 40%; transform: translate(-50%, -50%); }
 .gw-back {
-  position: absolute; left: 16px; top: 58px; pointer-events: auto; background: transparent; border: 0; color: #fff; cursor: pointer;
-  font-family: var(--font-pixel), var(--font-mono), sans-serif; font-size: 16px; letter-spacing: 0.06em; text-transform: uppercase;
-  text-shadow: 2px 2px 0 #000;
+  position: absolute; left: 16px; bottom: 16px; pointer-events: auto; background: transparent; border: 0; color: #2a2a2a; cursor: pointer;
+  font-family: var(--font-sans), sans-serif; font-size: 14px; letter-spacing: 0;
 }
 @media (max-width: 800px) {
   .gw-win { width: min(92vw, 440px) !important; left: 4vw !important; }

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { club } from "@/content/problem-statements";
 import { useAuth } from "@/lib/auth";
 
 const hostels = [
@@ -60,11 +59,7 @@ export function AuthScreen() {
   return (
     <main className="pixel-gate" data-mode={mode}>
       <section className="gate-card" data-accent="coding">
-        <h1 className="text-balance">{club.batch} {club.portal}</h1>
-        <div className="mode-switch" role="tablist" aria-label="Account">
-          <button type="button" role="tab" aria-selected={mode === "login"} onClick={() => setMode("login")}>Login</button>
-          <button type="button" role="tab" aria-selected={mode === "register"} onClick={() => setMode("register")}>Register</button>
-        </div>
+        <h1>{mode === "login" ? "Login" : "Register"}</h1>
         <form className="stack" onSubmit={onSubmit}>
           {mode === "register" && (
             <>
@@ -87,6 +82,11 @@ export function AuthScreen() {
           </label>
           {error && <p className="form-error" role="alert">{error}</p>}
           <button className="btn row" type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "login" ? "Login" : "Register"}</button>
+          {mode === "login" ? (
+            <p className="gate-switch">New here? <button type="button" onClick={() => setMode("register")}>Register</button></p>
+          ) : (
+            <p className="gate-switch">Have an account? <button type="button" onClick={() => setMode("login")}>Login</button></p>
+          )}
         </form>
       </section>
     </main>

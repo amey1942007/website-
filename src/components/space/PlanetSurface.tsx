@@ -67,7 +67,7 @@ export function PlanetSurface({ id }: { id: PlanetId }) {
             >
               <b>{site.kind}</b>
               <span className="px-ps">{site.name}</span>
-              <em>{mark}</em>
+              {mark === "Open" ? null : <em>{mark}</em>}
             </Link>
           );
         })}
