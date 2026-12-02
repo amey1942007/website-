@@ -1,0 +1,92 @@
+import { rpc, getSupabase } from "@/lib/supabase";
+import type { AdminUser, ProgressRow, SaveProgressInput, Session, SessionUser, StoredFile } from "@/lib/types";
+
+const MAX_BYTES = 50 * 1024 * 1024;
+
+export async function registerAccount(input: {
+  name: string;
+  mobile: string;
+  entryNumber: string;
+  hostel: string;
+  password: string;
+}): Promise<Session> {
+  return rpc<Session>("recruit_register", {
+    p_name: input.name,
+    p_mobile: input.mobile,
+    p_entry_number: input.entryNumber,
+    p_hostel: input.hostel,
+    p_password: input.password,
+  });
+}
+
+export async function loginAccount(entryNumber: string, password: string): Promise<Session> {
+  return rpc<Session>("recruit_login", {
+    p_entry_number: entryNumber,
+    p_password: password,
+  });
+}
+
+export async function logoutAccount(token: string): Promise<void> {
+  await rpc("recruit_logout", { p_token: token });
+}
+
+export async function fetchMe(token: string): Promise<SessionUser> {
+  return rpc<SessionUser>("recruit_me", { p_token: token });
+}
+
+export async function fetchMyProgress(token: string): Promise<ProgressRow[]> {
+  const rows = await rpc<ProgressRow[]>("recruit_my_progress", { p_token: token });
+  return Array.isArray(rows) ? rows : [];
+}
+
+export async function saveProgress(token: string, input: SaveProgressInput): Promise<ProgressRow> {
+  return rpc<ProgressRow>("recruit_save_progress", {
+    p_token: token,
+    p_ps_slug: input.psSlug,
+    p_status: input.status,
+    p_score: input.score ?? null,
+    p_tests_passed: input.testsPassed ?? null,
+    p_tests_total: input.testsTotal ?? null,
+    p_level: input.level ?? null,
+    p_code: input.code ?? null,
+    p_text: input.text ?? null,
+    p_links: input.links ?? null,
+    p_files: input.files ?? null,
+    p_payload: input.payload ?? null,
+    p_attempt: Boolean(input.attempt),
+  });
+}
+
+export async function fetchAdminOverview(token: string): Promise<AdminUser[]> {
+  const data = await rpc<{ users: AdminUser[] }>("recruit_admin_overview", { p_token: token });
+  return data?.users ?? [];
+}
+
+export async function uploadSubmissionFile(userId: string, psSlug: string, file: File): Promise<StoredFile> {
+  if (file.size > MAX_BYTES) {
+    throw new Error(`${file.name} is larger than 50 MB`);
+  }
+  const supabase = getSupabase();
+  if (!supabase) throw new Error("Supabase is not configured.");
+  const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 80) || "file";
+  const path = `${userId}/${psSlug}/${crypto.randomUUID()}-${safe}`;
+  const { error } = await supabase.storage.from("recruit-submissions").upload(path, file, {
+    contentType: file.type || "application/octet-stream",
+    upsert: false,
+  });
+  if (error) throw new Error(error.message);
+  return { path, name: file.name, size: file.size, mime: file.type || "application/octet-stream" };
+}
+
+export async function downloadSubmissionFile(path: string, name: string): Promise<void> {
+  const supabase = getSupabase();
+  if (!supabase) throw new Error("Supabase is not configured.");
+  const { data, error } = await supabase.storage.from("recruit-submissions").download(path);
+  if (error || !data) throw new Error(error?.message || "Download failed");
+  const url = URL.createObjectURL(data);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = name || "submission";
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
