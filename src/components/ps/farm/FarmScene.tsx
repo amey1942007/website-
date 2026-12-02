@@ -282,9 +282,9 @@ function Island({ frame }: { frame: DroneFrame }) {
   );
 }
 
-const BODY_R = 0.2;
+const BODY_R = 0.25;
 const ROTOR_D = BODY_R * 2 * 0.3;
-const ARM_REACH = 0.27;
+const ARM_REACH = 0.3;
 
 function Rotor({ position }: { position: [number, number, number] }) {
   const spin = useRef<Group>(null);
@@ -297,8 +297,8 @@ function Rotor({ position }: { position: [number, number, number] }) {
         <circleGeometry args={[ROTOR_D / 2, 14]} />
         <meshBasicMaterial color="#1a1612" />
       </mesh>
-      <mesh position={[0, 0.008, 0]}>
-        <cylinderGeometry args={[0.016, 0.016, 0.018, 8]} />
+      <mesh position={[0, 0.01, 0]}>
+        <cylinderGeometry args={[0.022, 0.022, 0.02, 8]} />
         <meshLambertMaterial color="#c9963c" />
       </mesh>
       <group ref={spin} position={[0, 0.03, 0]}>
@@ -334,8 +334,10 @@ function hoverHeight(grid: DroneFrame["grid"], x: number, y: number) {
   const size = grid.length;
   const tx = Math.max(0, Math.min(size - 1, Math.round(x)));
   const ty = Math.max(0, Math.min(size - 1, Math.round(y)));
-  // Sprite top is cropHeight + 0.16. Keep the dome in the ears.
-  return cropHeight(grid[ty]?.[tx]) + 0.1;
+  // Sit the dome on the ears: most of the body and the arms clear the sprite.
+  const h = cropHeight(grid[ty]?.[tx]);
+  const earTop = h + 0.1;
+  return earTop + BODY_R * 0.55;
 }
 
 function softShadow() {
@@ -362,6 +364,22 @@ function Drone({ x, y, hover, action, hat, size }: { x: number; y: number; hover
   const shadow = useRef<Mesh>(null);
   const flip = useRef(0);
   const shade = useMemo(() => softShadow(), []);
+  useLayoutEffect(() => {
+    const head = face.current;
+    if (!head) return;
+    head.traverse((obj) => {
+      const mesh = obj as Mesh;
+      if (!mesh.isMesh) return;
+      mesh.renderOrder = 8;
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      mats.forEach((mat) => {
+        mat.polygonOffset = true;
+        mat.polygonOffsetFactor = -3;
+        mat.polygonOffsetUnits = -3;
+        mat.needsUpdate = true;
+      });
+    });
+  }, []);
   useFrame((state, dt) => {
     const group = rig.current;
     const head = face.current;
@@ -405,24 +423,24 @@ function Drone({ x, y, hover, action, hat, size }: { x: number; y: number; hover
   return (
     <group ref={rig} position={[x, hover, y]}>
       <mesh ref={shadow} position={[0, 0.205 - hover, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={2}>
-        <circleGeometry args={[0.3, 24]} />
+        <circleGeometry args={[0.5, 24]} />
         <meshBasicMaterial map={shade ?? undefined} transparent depthWrite={false} color={shade ? "#ffffff" : "#2a2e28"} opacity={shade ? 1 : 0.35} />
       </mesh>
-      <group ref={face}>
+      <group ref={face} scale={1.25}>
         <mesh>
           <sphereGeometry args={[BODY_R, 24, 18]} />
           <meshLambertMaterial color="#e6c15a" />
         </mesh>
-        <mesh position={[0, 0.06, 0]} scale={[0.78, 0.55, 0.78]}>
-          <sphereGeometry args={[0.16, 16, 12]} />
+        <mesh position={[0, 0.08, 0]} scale={[0.78, 0.55, 0.78]}>
+          <sphereGeometry args={[0.2, 16, 12]} />
           <meshLambertMaterial color="#f4e2a0" />
         </mesh>
-        <mesh position={[0, -0.03, 0.16]}>
-          <boxGeometry args={[0.13, 0.09, 0.06]} />
+        <mesh position={[0, -0.02, BODY_R * 0.78]}>
+          <boxGeometry args={[0.18, 0.12, 0.07]} />
           <meshLambertMaterial color="#14110e" />
         </mesh>
-        <mesh position={[0, -0.03, 0.192]}>
-          <boxGeometry args={[0.08, 0.05, 0.016]} />
+        <mesh position={[0, -0.02, BODY_R * 0.96]}>
+          <boxGeometry args={[0.11, 0.07, 0.02]} />
           <meshBasicMaterial color="#1c2830" />
         </mesh>
         {[
@@ -431,8 +449,8 @@ function Drone({ x, y, hover, action, hat, size }: { x: number; y: number; hover
           [1, -1],
           [-1, -1],
         ].map(([sx, sz]) => (
-          <mesh key={`${sx}-${sz}`} position={[(sx * ARM_REACH) / 2, 0.02, (sz * ARM_REACH) / 2]} rotation={[0, Math.atan2(sx, sz), 0]}>
-            <boxGeometry args={[0.036, 0.024, Math.hypot(ARM_REACH, ARM_REACH)]} />
+          <mesh key={`${sx}-${sz}`} position={[(sx * ARM_REACH) / 2, 0.03, (sz * ARM_REACH) / 2]} rotation={[0, Math.atan2(sx, sz), 0]}>
+            <boxGeometry args={[0.05, 0.032, Math.hypot(ARM_REACH, ARM_REACH)]} />
             <meshLambertMaterial color="#d7a44a" />
           </mesh>
         ))}
