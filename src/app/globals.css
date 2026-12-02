@@ -872,11 +872,12 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
 .gw-tip, .gw-tip-card { position: absolute; left: 18px; top: 52px; background: #2a2a2a; color: #eee; padding: 8px 10px; z-index: 4; }
 .gw-tip-card { left: 50%; top: 40%; transform: translate(-50%, -50%); }
 .gw-back {
-  position: absolute; left: 16px; bottom: 16px; pointer-events: auto; background: transparent; border: 0; color: #2a2a2a; cursor: pointer;
+  position: absolute; left: 16px; top: 56px; bottom: auto; pointer-events: auto; background: transparent; border: 0; color: #2a2a2a; cursor: pointer;
   font-family: var(--font-sans), sans-serif; font-size: 14px; letter-spacing: 0;
 }
 @media (max-width: 800px) {
   .gw-win { width: min(88vw, 340px) !important; left: 8px !important; max-height: 22vh; }
   .gw-objective { left: 8px; right: auto; bottom: 8px; width: min(200px, 70vw); }
+  .gw-back { top: auto; bottom: 8px; left: auto; right: 8px; }
   .gw-menu button { font-size: 18px; }
 }
