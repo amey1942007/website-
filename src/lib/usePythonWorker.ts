@@ -9,10 +9,15 @@ export type DroneFrame = {
   detail: string;
   ok: boolean;
   drone: { x: number; y: number };
-  grid: { ground: string; entity: string | null; growth: number }[][];
+  grid: { ground: string; entity: string | null; growth: number; extra?: number; water?: number }[][];
   inventory: Record<string, number>;
   actions: number;
+  ticks?: number;
   won: boolean;
+  line?: number;
+  hat?: string;
+  tail?: { x: number; y: number }[];
+  apple?: { x: number; y: number } | null;
 };
 
 type Job = {

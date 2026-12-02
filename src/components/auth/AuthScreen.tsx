@@ -51,7 +51,7 @@ export function AuthScreen() {
   }
 
   return (
-    <main className="gate">
+    <main className="pixel-gate" data-mode={mode}>
       <section className="gate-card" data-accent="coding">
         <h1 className="text-balance">{club.batch} {club.portal}</h1>
         <div className="mode-switch" role="tablist" aria-label="Account">
@@ -81,11 +81,6 @@ export function AuthScreen() {
           {error && <p className="form-error" role="alert">{error}</p>}
           <button className="btn row" type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "login" ? "Login" : "Register"}</button>
         </form>
-        <footer className="title-block">
-          <span>{club.name}</span>
-          <span>AUTH-01</span>
-          <span>Rev A</span>
-        </footer>
       </section>
     </main>
   );

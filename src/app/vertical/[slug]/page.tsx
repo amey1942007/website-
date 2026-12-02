@@ -7,7 +7,7 @@ import { problemList, verticals, type VerticalId } from "@/content/problem-state
 import { ThemeCanvas } from "@/components/three/ThemeCanvas";
 import { VideoSlot } from "@/components/theme/VideoSlot";
 import { RequireUser, useAuth } from "@/lib/auth";
-import { sheetNumbers, themeStyle } from "@/lib/themes";
+import { themeStyle } from "@/lib/themes";
 import { useMyProgress } from "@/lib/useProgress";
 import type { ProgressRow } from "@/lib/types";
 
@@ -40,7 +40,6 @@ function VerticalBody({ slug }: { slug: string }) {
       <div className="page-wrap">
         <div className="section-head">
           <h1>{vertical.name}</h1>
-          <span>{sheetNumbers[slug]}</span>
         </div>
         <VideoSlot vertical={slug} />
         <div className="scene-band" aria-hidden>

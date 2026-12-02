@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { problemBySlug, verticals } from "@/content/problem-statements";
 import { KinematicsLab } from "@/components/ps/KinematicsLab";
-import { DroneFarm } from "@/components/ps/DroneFarm";
+import { FarmGame } from "@/components/ps/FarmGame";
 import { FilterLab } from "@/components/ps/FilterLab";
 import { SubmissionForm } from "@/components/ps/SubmissionForm";
 import { useAuth } from "@/lib/auth";
@@ -18,10 +18,12 @@ export function PsWorkbench({ slug }: { slug: string }) {
     return <p className="gate-status">That problem does not exist.</p>;
   }
   const vertical = verticals[problem.vertical];
+  const world = problem.vertical === "coding" ? "earth" : problem.vertical === "mechanical" ? "mars" : "neptune";
+  if (problem.slug === "coding-drone-farm") return <FarmGame />;
   return (
-    <div className="theme-root" data-accent={problem.vertical} style={themeStyle(problem.vertical)}>
+    <div className="theme-root px-work" data-accent={problem.vertical} style={themeStyle(problem.vertical)}>
       <header className="chrome">
-        <Link href={`/vertical/${problem.vertical}`}>{vertical.name}</Link>
+        <Link href={`/planet/${world}`}>{vertical.name}</Link>
         <button
           type="button"
           className="text-btn"
@@ -36,7 +38,6 @@ export function PsWorkbench({ slug }: { slug: string }) {
       <div className="page-wrap">
         <section className="workbench">
           {problem.slug === "coding-kinematics" && <KinematicsLab />}
-          {problem.slug === "coding-drone-farm" && <DroneFarm />}
           {problem.slug === "elec-filter" && <FilterLab />}
           {problem.slug === "mech-basketball" && (
             <>
