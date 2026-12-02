@@ -519,3 +519,51 @@ tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--rule) 25%,
   .sheet-enter { animation: sheet-in 180ms ease-out; }
 }
 @keyframes sheet-in { from { opacity: 0; } to { opacity: 1; } }
+
+.gw-root { position: fixed; inset: 0; z-index: 40; background: #8a9fad; color: #f4f6f4; font-family: var(--font-sans), "IBM Plex Sans", sans-serif; }
+.gw-stage, .gw-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.gw-menu { position: absolute; left: 8vw; top: 50%; transform: translateY(-50%); display: grid; gap: 12px; width: min(280px, 70vw); }
+.gw-menu button, .gw-olive {
+  background: #6d8a2e; color: #f7f8f2; border: 0; min-height: 48px; padding: 0 18px; font: inherit; font-size: 20px; cursor: pointer;
+}
+.gw-menu button:disabled { opacity: 0.45; }
+.gw-hud { position: absolute; inset: 0; pointer-events: none; }
+.gw-hud button, .gw-hud label, .gw-hud .gw-win, .gw-hud .gw-doc, .gw-hud .gw-error, .gw-hud .gw-objective, .gw-hud .gw-item { pointer-events: auto; }
+.gw-items { position: absolute; top: 14px; left: 14px; display: flex; gap: 10px; align-items: center; }
+.gw-item { display: flex; align-items: center; gap: 4px; background: transparent; border: 0; color: #f4f4f4; font: inherit; }
+.gw-item .sprite { width: 28px; height: 28px; }
+.gw-item b { font-weight: 600; text-shadow: 0 1px 0 #000; }
+.gw-top { position: absolute; top: 14px; right: 14px; display: flex; gap: 8px; align-items: center; }
+.gw-olive { min-height: 40px; font-size: 16px; }
+.gw-speed { display: flex; align-items: center; gap: 8px; color: #1c1c1c; background: rgba(255,255,255,0.7); padding: 6px 10px; font-size: 13px; }
+.gw-objective, .gw-doc, .gw-error, .gw-tip-card {
+  background: #2b2b2b; color: #eceae6; border: 1px solid #1a1a1a; padding: 14px 16px; width: min(320px, 80vw);
+}
+.gw-objective { position: absolute; left: 16px; bottom: 16px; }
+.gw-objective h2, .gw-doc h2, .gw-tip-card h3 { margin: 0 0 8px; font-size: 18px; font-weight: 600; text-align: center; }
+.gw-doc { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); width: min(460px, 90vw); z-index: 5; }
+.gw-doc pre { background: #1e1e1e; color: #e6c15a; padding: 10px; overflow: auto; }
+.gw-error { position: absolute; right: 24px; bottom: 24px; border: 2px solid #d4541c; width: min(340px, 86vw); z-index: 6; }
+.gw-error b { color: #e07040; }
+.gw-win { position: absolute; background: #2b2b2b; border: 1px solid #111; display: flex; flex-direction: column; box-shadow: 0 10px 24px rgba(0,0,0,0.25); z-index: 3; }
+.gw-bar { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 8px; background: #5e6368; color: #f3f3f3; cursor: grab; }
+.gw-bar span { flex: 1; text-align: center; }
+.gw-bar button { width: 26px; height: 24px; border: 0; background: #6d8a2e; color: #fff; cursor: pointer; }
+.gw-bar button.is-hot { background: #d4541c; }
+.gw-code { flex: 1; min-height: 0; overflow: hidden; }
+.gw-code .cm-editor { height: 100%; }
+.gw-resize { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; border: 0; background: linear-gradient(135deg, transparent 50%, #6d8a2e 50%); cursor: nwse-resize; }
+.gw-unlocks { position: absolute; inset: 0; background: rgba(88, 88, 88, 0.94); pointer-events: auto; }
+.gw-links { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gw-node { position: absolute; width: 120px; min-height: 58px; transform: translate(-50%, 0); border: 0; color: #f4f4f4; display: grid; place-items: center; padding: 8px; cursor: pointer; }
+.gw-node strong, .gw-node span { display: block; }
+.gw-node.grey { background: #3a3a3a; }
+.gw-node.brown { background: #8a6232; }
+.gw-node.green { background: #6d8a2e; }
+.gw-tip, .gw-tip-card { position: absolute; left: 18px; top: 52px; background: #2a2a2a; color: #eee; padding: 8px 10px; z-index: 4; }
+.gw-tip-card { left: 50%; top: 40%; transform: translate(-50%, -50%); }
+.gw-back { position: absolute; left: 16px; top: 58px; pointer-events: auto; background: transparent; border: 0; color: #1d1d1d; font: inherit; cursor: pointer; }
+@media (max-width: 800px) {
+  .gw-win { width: min(92vw, 440px) !important; left: 4vw !important; }
+  .gw-menu button { font-size: 18px; }
+}

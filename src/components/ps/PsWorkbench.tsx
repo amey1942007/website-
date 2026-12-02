@@ -18,6 +18,7 @@ export function PsWorkbench({ slug }: { slug: string }) {
     return <p className="gate-status">That problem does not exist.</p>;
   }
   const vertical = verticals[problem.vertical];
+  if (problem.slug === "coding-drone-farm") return <FarmGame />;
   return (
     <div className="theme-root" data-accent={problem.vertical} style={themeStyle(problem.vertical)}>
       <header className="chrome">
@@ -36,7 +37,6 @@ export function PsWorkbench({ slug }: { slug: string }) {
       <div className="page-wrap">
         <section className="workbench">
           {problem.slug === "coding-kinematics" && <KinematicsLab />}
-          {problem.slug === "coding-drone-farm" && <FarmGame />}
           {problem.slug === "elec-filter" && <FilterLab />}
           {problem.slug === "mech-basketball" && (
             <>

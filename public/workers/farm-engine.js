@@ -142,6 +142,7 @@
       error: null,
       goal: options.goal || null,
       won: false,
+      line: 0,
       seed: options.seed || 1,
       pumpkinSeq: 1,
     };
@@ -225,6 +226,7 @@
         ticks: state.ticks,
         won: state.won,
         hat: state.hat,
+        line: state.line || 0,
         tail: state.tail.map(function (part) { return { x: part.x, y: part.y }; }),
         apple: state.apple ? { x: state.apple.x, y: state.apple.y } : null,
         maze: state.maze ? { treasure: state.maze.treasure, walls: state.maze.walls } : null,
@@ -485,6 +487,7 @@
 
     return {
       meta: { size: size, goal: state.goal, unlocks: state.unlocks },
+      setLine: function (n) { state.line = n || 0; },
       snapshot: function () {
         return {
           action: "idle",
@@ -495,6 +498,7 @@
           ticks: state.ticks,
           won: state.won,
           hat: state.hat,
+          line: state.line || 0,
           tail: state.tail.map(function (part) { return { x: part.x, y: part.y }; }),
           apple: state.apple ? { x: state.apple.x, y: state.apple.y } : null,
           maze: null,

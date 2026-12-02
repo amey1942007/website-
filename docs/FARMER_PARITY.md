@@ -29,7 +29,7 @@ Graded sheets: 1 hay on 3×3, 2 carrots and trees, 3 a merged pumpkin worth at l
 
 ## 3D view
 
-`src/components/ps/FarmWorld.tsx` draws the live frame with react-three-fiber. Tiles are instanced boxes. Crops, hedges, treasure, the dinosaur tail, and the apple are procedural meshes. The drone bobs, spins its rotors, and rolls on `do_a_flip`. Orbit controls zoom and pan. Narrow screens cap pixel ratio and turn antialiasing off. Inventory icons stay the original 2D marks. Credits: `docs/CREDITS.md`.
+The playable sheet is a full-viewport game on the blue-grey field (`#8A9FAD`). The farm is a floating dirt block. Crops, hedges, the chest, trees, and the brass quadcopter are CC0 glTF models listed in `docs/CREDITS.md`. Code windows, the unlock graph, and the olive menu follow the reference layout. Narrow screens and reduced motion drop shadows and wheat density.
 
 ## Original asset list
 

@@ -238,17 +238,20 @@ class Hats:
     Dinosaur_Hat = "Dinosaur_Hat"
 
 steps = 0
+user_obj = compile(user_code, "<user>", "exec")
 def trace(frame, event, arg):
     global steps
     if event == "line":
         steps += 1
         if steps > 250000:
             raise RuntimeError("Program took too many steps. Check for an infinite loop.")
+        if frame.f_code is user_obj:
+            _api.set_line(frame.f_lineno)
     return trace
 
 sys.settrace(trace)
 try:
-    exec(user_code, globals())
+    exec(user_obj, globals())
 finally:
     sys.settrace(None)
 `;
@@ -315,6 +318,7 @@ self.onmessage = async (event) => {
         },
         print: (text) => sim.print(text),
         quick_print: (text) => sim.quickPrint(text),
+        set_line: (n) => sim.setLine(Number(n) || 0),
       });
       py.globals.set("user_code", String(msg.code || ""));
       let error = null;

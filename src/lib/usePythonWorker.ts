@@ -14,6 +14,7 @@ export type DroneFrame = {
   actions: number;
   ticks?: number;
   won: boolean;
+  line?: number;
   hat?: string;
   tail?: { x: number; y: number }[];
   apple?: { x: number; y: number } | null;
