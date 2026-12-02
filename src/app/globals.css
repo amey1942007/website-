@@ -612,10 +612,7 @@ tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--rule) 25%,
 
 .px-sky {
   min-height: 100dvh;
-  background:
-    radial-gradient(circle at 20% 10%, #1a2744 0 2px, transparent 3px) 0 0 / 28px 28px,
-    radial-gradient(circle at 70% 40%, #f4f6f8 0 1px, transparent 2px) 0 0 / 18px 22px,
-    #070b16;
+  background: #070910;
   color: #f4f6f8;
   font-family: var(--font-sans), "IBM Plex Sans", sans-serif;
   padding: 28px 20px 48px;
@@ -664,52 +661,126 @@ tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--rule) 25%,
 
 .px-sky {
   min-height: 100dvh;
-  background:
-    radial-gradient(circle at 20% 30%, #f4f7ff 0 1px, transparent 1.5px) 0 0 / 46px 52px,
-    radial-gradient(circle at 70% 60%, #9eb6d8 0 1px, transparent 1.6px) 12px 20px / 28px 34px,
-    #070b16;
-  color: #f4f6f8;
-  padding: 28px 6vw 48px;
+  background: #070910;
+  color: #f7f8fb;
+  padding: 18px 4vw 16px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
-.px-kicker, .px-title, .px-world b, .px-name h1, .px-beacon b, .px-back {
+.px-stars { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.px-star, .px-spark {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  animation: px-twinkle var(--dur, 2.4s) ease-in-out var(--delay, 0s) infinite;
+}
+.px-star { width: 2px; height: 2px; background: #f4f7ff; }
+.px-spark {
+  width: 2px; height: 2px; background: #fff;
+  box-shadow:
+    0 -6px 0 #fff, 0 -3px 0 #fff,
+    0 6px 0 #fff, 0 3px 0 #fff,
+    -6px 0 0 #fff, -3px 0 0 #fff,
+    6px 0 0 #fff, 3px 0 0 #fff;
+}
+.px-spark.is-mark { position: relative; left: auto; top: auto; transform: none; flex: none; }
+@keyframes px-twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+.px-kicker, .px-brand, .px-ruleline h2, .px-world b, .px-name h1, .px-beacon b, .px-back {
   font-family: var(--font-pixel), var(--font-mono), sans-serif;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.px-title { font-size: clamp(28px, 4vw, 52px); text-align: center; margin: 12px 0 8px; }
-.px-kicker { opacity: 0.8; }
-.px-orbit { display: flex; justify-content: center; align-items: flex-end; gap: 4vw; margin-top: 4vh; }
+.px-kicker { position: relative; z-index: 1; margin: 0; font-size: 15px; opacity: 0.92; }
+.px-hero-head { position: relative; z-index: 1; text-align: center; margin-top: 4px; }
+.px-brand {
+  margin: 4px auto 8px;
+  font-size: clamp(48px, 6.2vw, 96px);
+  font-weight: 700;
+  line-height: 0.92;
+  text-shadow: 4px 4px 0 #05070d, 0 0 22px rgba(176, 206, 255, 0.4);
+}
+.px-brand span { display: block; }
+.px-brand em {
+  font-style: normal;
+  color: #ffb03a;
+  text-shadow: 4px 4px 0 #3a2208, 0 0 18px rgba(255, 176, 58, 0.6);
+}
+.px-ruleline { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.px-ruleline span, .px-footer-rule span { height: 2px; background: rgba(214, 222, 234, 0.55); }
+.px-ruleline span { width: min(18vw, 220px); }
+.px-ruleline h2 { margin: 0; font-size: clamp(16px, 1.8vw, 26px); font-weight: 500; letter-spacing: 0.14em; }
+.px-orbit {
+  position: relative; z-index: 1; flex: 1;
+  display: flex; justify-content: center; align-items: center; gap: clamp(12px, 2vw, 36px);
+}
 .px-world {
-  background: none; border: 0; color: inherit; cursor: pointer; display: grid; justify-items: center; gap: 8px;
+  background: none; border: 0; color: inherit; cursor: pointer; display: grid; justify-items: center; gap: 6px;
   font: inherit;
 }
-.px-world img { width: min(28vw, 280px); height: auto; filter: drop-shadow(0 0 18px rgba(120,180,255,0.25)); transition: transform 180ms ease, filter 180ms ease; }
-.px-world:hover img, .px-world.is-zooming img { transform: scale(1.06); filter: drop-shadow(0 0 28px rgba(180,220,255,0.7)); }
-.px-world b { font-size: clamp(22px, 3vw, 36px); }
-.px-world small { font-family: var(--font-sans), "IBM Plex Sans", sans-serif; letter-spacing: 0; text-transform: none; color: #d5deea; font-size: 16px; }
-.px-fly { position: fixed; inset: 0; z-index: 50; background: #070b16 center/cover no-repeat; animation: px-zoom 720ms ease-in forwards; }
+.px-world img {
+  width: clamp(210px, 27vw, 420px); height: auto;
+  filter: drop-shadow(0 0 18px rgba(120,180,255,0.28));
+  transition: transform 180ms ease, filter 180ms ease;
+}
+.px-world:hover img, .px-world.is-zooming img { transform: scale(1.06); filter: drop-shadow(0 0 28px rgba(180,220,255,0.75)); }
+.px-world b { font-size: clamp(36px, 3.4vw, 58px); line-height: 1; }
+.px-world small {
+  font-family: var(--font-sans), "IBM Plex Sans", sans-serif;
+  letter-spacing: 0; text-transform: none; color: #e7eef8; font-size: 16px; font-weight: 500;
+}
+.px-footer-rule {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; gap: 14px; margin-top: 8px;
+}
+.px-footer-rule span { flex: 1; }
+.px-fly { position: fixed; inset: 0; z-index: 50; background: #070910 center/cover no-repeat; animation: px-zoom 720ms ease-in forwards; }
 @keyframes px-zoom { from { transform: scale(1); opacity: 0.4; } to { transform: scale(1.35); opacity: 1; } }
-.px-surface { min-height: 100dvh; background: #071018 center/cover no-repeat; position: relative; color: #f7f8f8; }
+.px-surface { min-height: 100dvh; background: #070910; position: relative; color: #f7f8f8; overflow: hidden; }
+.px-art {
+  position: absolute; left: 50%; top: 50%;
+  width: max(100%, calc(100dvh * 16 / 9));
+  height: max(100dvh, calc(100vw * 9 / 16));
+  transform: translate(-50%, -50%);
+}
+.px-art img { width: 100%; height: 100%; display: block; object-fit: fill; }
 .px-back, .px-out {
-  position: absolute; top: 22px; background: none; border: 0; color: #fff; cursor: pointer;
-  font-size: 18px; text-shadow: 0 2px 0 #000;
+  position: fixed; top: 18px; z-index: 6;
+  display: inline-flex; align-items: center; gap: 8px;
+  background: none; border: 0; color: #fff; cursor: pointer;
+  font-size: 16px; text-shadow: 2px 2px 0 #000;
 }
-.px-back { left: 28px; }
-.px-out { right: 28px; font-family: var(--font-sans), sans-serif; letter-spacing: 0; text-transform: none; }
-.px-name { position: absolute; left: 48px; top: 78px; text-shadow: 0 3px 0 #000; }
-.px-name h1 { margin: 0; font-size: clamp(36px, 5vw, 64px); }
-.px-name p { margin: 4px 0 0; font-family: var(--font-sans), sans-serif; font-size: 20px; }
+.px-back { left: 22px; }
+.px-out { right: 22px; font-family: var(--font-sans), sans-serif; letter-spacing: 0; text-transform: none; }
+.px-arrow { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; }
+.px-name { position: fixed; left: 28px; top: 58px; z-index: 6; text-shadow: 3px 3px 0 #000; }
+.px-name h1 { margin: 0; font-size: clamp(40px, 4.6vw, 68px); }
+.px-name p { margin: 6px 0 0; font-family: var(--font-sans), sans-serif; font-size: clamp(18px, 2vw, 26px); }
 .px-beacon {
-  position: absolute; color: #fff; text-decoration: none; text-shadow: 0 2px 0 #000;
-  display: grid; gap: 2px; min-width: 180px;
+  position: absolute; z-index: 2; color: #fff; text-decoration: none;
+  display: flex; flex-direction: column; gap: 2px; max-width: 280px;
 }
-.px-beacon b { font-size: 28px; }
-.px-beacon span, .px-beacon em { font-family: var(--font-sans), sans-serif; font-style: normal; font-size: 18px; }
-.px-beacon.left { left: 26%; top: 34%; }
-.px-beacon.right { left: 74%; top: 36%; }
-.px-beacon.done b { color: #d7e38a; }
+.px-beacon.beside { transform: translate(12px, -50%); align-items: flex-start; text-align: left; }
+.px-beacon.above { transform: translate(-50%, calc(-100% - 10px)); align-items: center; text-align: center; }
+.px-beacon b { font-size: clamp(28px, 2.6vw, 42px); line-height: 1; text-shadow: 3px 3px 0 #000; }
+.px-beacon .px-ps { font-family: var(--font-sans), sans-serif; font-size: 16px; text-shadow: 2px 2px 0 #000; }
+.px-beacon em {
+  margin-top: 4px; font-family: var(--font-sans), sans-serif; font-style: normal; font-size: 12px;
+  letter-spacing: 0.08em; text-transform: uppercase; text-shadow: none;
+  padding: 2px 8px; border: 2px solid rgba(255,255,255,0.85); background: rgba(4, 8, 16, 0.55);
+  box-shadow: 2px 2px 0 #000;
+}
+.px-beacon.done b, .px-beacon.done em { color: #d7e38a; }
+.px-beacon.done em { border-color: #d7e38a; }
+.px-beacon.work em { color: #ffb03a; border-color: #ffb03a; }
 .px-beacon b { animation: px-pulse 1.6s ease-in-out infinite; }
 @keyframes px-pulse { 50% { opacity: 0.72; } }
+.px-beacon.beside::before {
+  content: ""; position: absolute; right: 100%; top: 50%; width: 76px; height: 76px; transform: translateY(-50%);
+}
+.px-beacon.above::before {
+  content: ""; position: absolute; left: 50%; top: 100%; width: 64px; height: 140px; transform: translateX(-50%);
+}
 .pixel-gate { background: #070b16 url("/space/01-login.webp") center/cover no-repeat; }
 .pixel-gate[data-mode="register"] { background-image: url("/space/01b-register.webp"); }
 .pixel-gate .gate-card {
@@ -722,10 +793,21 @@ tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--rule) 25%,
 .react-flow__handle { width: 8px; height: 8px; opacity: 0; }
 .react-flow__controls, .react-flow__attribution, .react-flow__panel { display: none; }
 @media (max-width: 800px) {
-  .px-orbit { flex-direction: column; align-items: center; }
-  .px-world img { width: min(64vw, 240px); }
-  .px-beacon.left, .px-beacon.right { position: static; margin: 18px; }
-  .px-surface { display: flex; flex-direction: column; padding-top: 160px; }
+  .px-sky { height: auto; min-height: 100dvh; overflow: visible; }
+  .px-orbit { flex: none; flex-direction: column; align-items: center; gap: 18px; padding-bottom: 12px; }
+  .px-world { flex: none; }
+  .px-world img { width: min(62vw, 250px); }
+  .px-world b { font-size: 34px; }
+  .px-brand { font-size: clamp(36px, 9.4vw, 52px); }
+  .px-ruleline span { width: 28px; }
+  .px-surface { overflow-x: auto; overflow-y: hidden; }
+  .px-art {
+    position: relative; left: auto; top: auto; transform: none;
+    width: calc(100dvh * 16 / 9); height: 100dvh; min-width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .px-star, .px-spark, .px-beacon b { animation: none; }
 }
 .gw-links { position: absolute; inset: 0; width: 100%; height: 100%; }
 .gw-node { position: absolute; width: 120px; min-height: 58px; transform: translate(-50%, 0); border: 0; color: #f4f4f4; display: grid; place-items: center; padding: 8px; cursor: pointer; }
