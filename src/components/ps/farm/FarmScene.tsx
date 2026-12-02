@@ -28,7 +28,7 @@ const NEED: Record<string, number> = {
 };
 
 const TINTS = ["#ffffff", "#f7ffe8", "#fff8e4", "#f3fff6"];
-const PEBBLES = ["#6e5b4c", "#c4b19a", "#8a7360", "#4c4038", "#ddd0bc", "#7a5a40"];
+const PEBBLES = ["#8d847c", "#b7b0a6", "#6e6760", "#d5cfc4", "#4e4944", "#9a9186"];
 
 function crisp(texture: Texture) {
   texture.magFilter = NearestFilter;
@@ -102,11 +102,11 @@ function CropField({ frame }: { frame: DroneFrame }) {
         const entity = tile.entity;
         if (merged.giant.has(`${x},${y}`)) return;
         if (!entity || entity === "Grass") {
-          const h = stage === 0 ? 0.46 : stage === 1 ? 0.74 : 1.08;
-          lists[`w${stage}`].push({ x, z: y, h, w: h * 0.78 });
+          const h = stage === 0 ? 0.5 : stage === 1 ? 0.78 : 0.98;
+          lists[`w${stage}`].push({ x, z: y, h, w: 1.02 });
           return;
         }
-        if (entity === "Bush") lists.bush.push({ x, z: y, h: 0.42 + stage * 0.08, w: 0.5 + stage * 0.08 });
+        if (entity === "Bush") lists.bush.push({ x, z: y, h: 0.62 + stage * 0.1, w: 0.78 + stage * 0.08 });
         if (entity === "Pumpkin") lists.pumpkin.push({ x, z: y, h: 0.48 + stage * 0.16, w: 0.55 + stage * 0.16 });
         if (entity === "Dead_Pumpkin") lists.dead.push({ x, z: y, h: 0.5, w: 0.58 });
         if (entity === "Carrot") lists.carrot.push({ x, z: y, h: 0.55 + stage * 0.2, w: 0.38 });
@@ -187,34 +187,27 @@ function Island({ frame }: { frame: DroneFrame }) {
   }, [grass]);
   const size = frame.grid.length;
   const mid = (size - 1) / 2;
-  const span = size + 0.42;
+  const span = size + 0.55;
   const pebbles = useMemo(() => {
     const list: { x: number; y: number; z: number; r: number; color: string }[] = [];
-    const count = Math.max(8, size * 5);
+    const count = Math.max(10, size * 6);
     for (let i = 0; i < count; i += 1) {
-      const along = -span / 2 + ((i + 0.45) / count) * span;
-      const y = -0.18 - (i % 4) * 0.09;
-      const r = 0.055 + (i % 5) * 0.02;
-      list.push({ x: mid + along, y, z: mid + span / 2 - r * 0.25, r, color: PEBBLES[i % PEBBLES.length] });
-      list.push({
-        x: mid + span / 2 - r * 0.25,
-        y: y - 0.03,
-        z: mid + along * 0.96,
-        r: r * 0.92,
-        color: PEBBLES[(i + 2) % PEBBLES.length],
-      });
+      const along = -span / 2 + ((i + 0.35) / count) * span;
+      const y = -0.12 - (i % 3) * 0.13;
+      const r = 0.07 + (i % 4) * 0.028;
+      list.push({ x: mid + along, y, z: mid + span / 2 - r * 0.15, r, color: PEBBLES[i % PEBBLES.length] });
     }
     return list;
   }, [mid, size, span]);
   return (
     <group>
-      <mesh position={[mid, -0.26, mid]}>
-        <boxGeometry args={[span, 0.52, span]} />
-        <meshLambertMaterial color="#a56b3c" />
+      <mesh position={[mid, -0.34, mid]}>
+        <boxGeometry args={[span, 0.68, span]} />
+        <meshLambertMaterial color="#9a6840" />
       </mesh>
-      <mesh position={[mid, 0.02, mid]}>
-        <boxGeometry args={[size - 0.04, 0.08, size - 0.04]} />
-        <meshLambertMaterial color="#3c7428" />
+      <mesh position={[mid, 0.015, mid]}>
+        <boxGeometry args={[size - 0.02, 0.08, size - 0.02]} />
+        <meshLambertMaterial color="#2a5c1c" />
       </mesh>
       {frame.grid.map((row, y) =>
         row.map((tile, x) => {
@@ -223,7 +216,7 @@ function Island({ frame }: { frame: DroneFrame }) {
           return (
             <group key={`${x}-${y}`}>
               <mesh position={[x, 0.1, y]}>
-                <boxGeometry args={[0.94, 0.16, 0.94]} />
+                <boxGeometry args={[0.84, 0.2, 0.84]} />
                 <meshLambertMaterial color={soil ? "#b08958" : "#4f8a34"} />
                 <meshLambertMaterial color={soil ? "#b08958" : "#4f8a34"} />
                 <meshLambertMaterial map={soil ? undefined : grass} color={soil ? "#d7b27a" : tint} />
@@ -325,7 +318,7 @@ function Drone({ x, y, action, hat }: { x: number; y: number; action: string; ha
     const dz = y - group.position.z;
     group.position.x += dx * Math.min(1, dt * 6);
     group.position.z += dz * Math.min(1, dt * 6);
-    group.position.y = 1.05 + bob;
+    group.position.y = 1.08 + bob;
     const cam = state.camera.position;
     if (action === "flip") flip.current = Math.min(Math.PI * 2, flip.current + dt * 10);
     else flip.current *= 0.82;
@@ -337,7 +330,7 @@ function Drone({ x, y, action, hat }: { x: number; y: number; action: string; ha
     );
   });
   return (
-    <group ref={body} position={[x, 1.05, y]}>
+    <group ref={body} position={[x, 1.08, y]}>
       <mesh scale={[1.05, 0.82, 1.05]}>
         <sphereGeometry args={[0.2, 22, 16]} />
         <meshLambertMaterial color="#e7c56a" />
@@ -357,13 +350,13 @@ function Drone({ x, y, action, hat }: { x: number; y: number; action: string; ha
           <meshLambertMaterial color="#d7a44a" />
         </mesh>
       ))}
-      <mesh position={[0, -0.02, 0.18]}>
-        <boxGeometry args={[0.13, 0.08, 0.045]} />
+      <mesh position={[0, -0.04, 0.2]}>
+        <boxGeometry args={[0.16, 0.1, 0.05]} />
         <meshLambertMaterial color="#1c1612" />
       </mesh>
-      <mesh position={[0, -0.02, 0.205]}>
-        <boxGeometry args={[0.07, 0.045, 0.02]} />
-        <meshBasicMaterial color="#8fd4ee" />
+      <mesh position={[0, -0.04, 0.23]}>
+        <boxGeometry args={[0.09, 0.055, 0.02]} />
+        <meshBasicMaterial color="#7ec8e3" />
       </mesh>
       {hat === "Dinosaur_Hat" ? (
         <mesh position={[0, 0.18, 0.02]}>
@@ -385,17 +378,17 @@ function HarvestDust({ frame }: { frame: DroneFrame }) {
   const seen = useRef(-1);
   const specks = useMemo(
     () =>
-      Array.from({ length: 22 }, (_, index) => ({
-        ang: (index / 22) * Math.PI * 2 + (index % 3) * 0.22,
-        speed: 0.85 + (index % 5) * 0.22,
-        spread: 0.12 + (index % 4) * 0.09,
-        color: ["#fff3b0", "#f6c84a", "#ffe08a", "#e89a22", "#fff6c8"][index % 5],
+      Array.from({ length: 36 }, (_, index) => ({
+        ang: (index / 36) * Math.PI * 2 + (index % 5) * 0.15,
+        speed: 0.7 + (index % 6) * 0.16,
+        spread: 0.08 + (index % 4) * 0.07,
+        color: ["#fff6c0", "#ffe08a", "#f6c84a", "#ffd56a", "#e8a020"][index % 5],
       })),
     [],
   );
   useFrame((state) => {
     const ageNow = burst.current ? state.clock.elapsedTime - burst.current.start : 9;
-    if (frame.action === "harvest" && (frame.ticks ?? 0) !== seen.current && ageNow > 0.35) {
+    if (frame.action === "harvest" && (frame.ticks ?? 0) !== seen.current && ageNow > 0.2) {
       burst.current = { x: frame.drone.x, z: frame.drone.y, start: state.clock.elapsedTime };
       seen.current = frame.ticks ?? 0;
     } else if (frame.action === "harvest") {
@@ -418,7 +411,7 @@ function HarvestDust({ frame }: { frame: DroneFrame }) {
     <group ref={group} visible={false}>
       {specks.map((speck, index) => (
         <mesh key={index}>
-          <sphereGeometry args={[index % 4 === 0 ? 0.075 : 0.05, 6, 6]} />
+          <sphereGeometry args={[index % 5 === 0 ? 0.055 : 0.035, 6, 6]} />
           <meshBasicMaterial color={speck.color} />
         </mesh>
       ))}
@@ -431,10 +424,20 @@ function Rig({ size, menu }: { size: number; menu: boolean }) {
   const view = useThree((state) => state.size);
   useLayoutEffect(() => {
     const mid = (size - 1) / 2;
-    const dist = menu ? 6.2 : 4.8 + size * 0.7;
-    camera.position.set(mid + dist * 0.38, dist * 1.12, mid + dist * 0.58);
-    const shift = menu ? 0 : Math.min(size * 0.85, (view.width / Math.max(view.height, 1)) * size * 0.34);
-    camera.lookAt(mid - shift, 0.1, mid);
+    const aspect = view.width / Math.max(view.height, 1);
+    const fov = 20 * (Math.PI / 180);
+    const hFov = 2 * Math.atan(Math.tan(fov / 2) * aspect);
+    const contentH = 3.4;
+    const contentW = size + 1.6;
+    const widthShare = menu ? 0.34 : aspect > 1.15 ? 0.4 : 0.62;
+    const distH = contentH / 0.52 / (2 * Math.tan(fov / 2));
+    const distW = contentW / widthShare / (2 * Math.tan(hFov / 2));
+    const dist = Math.max(distH, distW);
+    const elev = 42 * (Math.PI / 180);
+    camera.position.set(mid, Math.sin(elev) * dist * 0.92, mid + Math.cos(elev) * dist);
+    const shift = menu || aspect < 1.05 ? 0 : contentW * 0.38;
+    const lookY = aspect < 1.05 ? 1.7 : 0.15;
+    camera.lookAt(mid - shift, lookY, mid);
     camera.updateProjectionMatrix();
   }, [camera, menu, size, view.height, view.width]);
   return null;
@@ -459,7 +462,7 @@ function World({ frame, menu }: { frame: DroneFrame; menu: boolean }) {
 export function FarmWorld({ frame, menu = false }: { frame: DroneFrame; menu?: boolean }) {
   return (
     <Canvas
-      camera={{ fov: 28, near: 0.1, far: 80, position: [4, 6, 8] }}
+      camera={{ fov: 20, near: 0.1, far: 200, position: [2, 8, 16] }}
       gl={{ antialias: true, toneMapping: NoToneMapping }}
       dpr={[1, 2]}
     >

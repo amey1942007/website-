@@ -46,7 +46,7 @@ const highlight = HighlightStyle.define([
 ]);
 
 const editorTheme = EditorView.theme({
-  "&": { height: "100%", background: "#3a3d40", color: "#f4f4f4", fontSize: "15px" },
+  "&": { height: "100%", background: "#3a3d40", color: "#f4f4f4", fontSize: "16px" },
   ".cm-scroller": { fontFamily: '"IBM Plex Mono", ui-monospace, monospace', lineHeight: "1.45" },
   ".cm-content": { padding: "8px 12px" },
   ".cm-gutters": { background: "#3a3d40", color: "#9aa0a6", border: "none" },
@@ -188,8 +188,8 @@ export function FarmGame() {
   const [level, setLevel] = useState(1);
   const [cleared, setCleared] = useState(0);
   const [wins, setWins] = useState<Win[]>([
-    { id: "clear", name: "Clear", code: "clear()\n", x: 168, y: 72, w: 280, h: 108, min: false },
-    { id: "main", name: "main", code: "while True:\n    for i in range(get_world_size()):\n        move(North)\n        if can_harvest():\n            harvest()\n        if num_items(Items.Hay) < 500:\n            plant(Entities.Bush)\n        move(East)\n", x: 28, y: 188, w: 460, h: 300, min: false },
+    { id: "clear", name: "Clear", code: "clear()\n", x: 200, y: 56, w: 420, h: 132, min: false },
+    { id: "main", name: "main", code: "while True:\n    for i in range(get_world_size()):\n        move(North)\n        if can_harvest():\n            harvest()\n        if num_items(Items.Hay) < 500:\n            plant(Entities.Bush)\n        move(East)\n", x: 24, y: 188, w: 540, h: 300, min: false },
   ]);
   const [frame, setFrame] = useState<DroneFrame | null>(null);
   const [log, setLog] = useState<DroneFrame[]>([]);
@@ -218,7 +218,11 @@ export function FarmGame() {
         setCleared(Math.max(0, row.currentLevel || 0));
         const payload = (row.payload ?? {}) as { windows?: Win[]; levelCode?: Record<string, string> };
         if (Array.isArray(payload.windows) && payload.windows.length > 0) {
-          setWins(payload.windows);
+          setWins(payload.windows.map((win) => {
+            if (win.name === "main" || win.id === "main") return { ...win, x: 24, y: 188, w: Math.max(win.w, 540), h: 300 };
+            if (win.name === "Clear" || win.id === "clear") return { ...win, x: 200, y: 56, w: Math.max(win.w, 420), h: Math.max(win.h, 132) };
+            return win;
+          }));
           seq.current = payload.windows.length;
           return;
         }

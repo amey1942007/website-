@@ -544,13 +544,13 @@ tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--rule) 25%,
   display: flex; align-items: center; gap: 6px; color: #2a2a2a; font: inherit; cursor: pointer;
   background: transparent; border: 0; box-shadow: none; padding: 0 4px;
 }
-.gw-item img { width: 32px; height: 32px; image-rendering: pixelated; }
-.gw-item b { font-weight: 700; font-size: 20px; text-shadow: none; color: #2a2a2a; font-family: var(--font-sans), "IBM Plex Sans", sans-serif; }
+.gw-item img { width: 28px; height: 28px; image-rendering: pixelated; }
+.gw-item b { font-weight: 700; font-size: 18px; text-shadow: none; color: #2a2a2a; font-family: var(--font-sans), "IBM Plex Sans", sans-serif; }
 .gw-item .sprite { width: 28px; height: 28px; }
 .gw-top { position: absolute; top: 14px; right: 14px; display: flex; gap: 8px; align-items: center; }
 .gw-top .gw-olive { min-height: 36px; min-width: 36px; padding: 0 12px; font-size: 16px; background: #6b7d3a; border: 2px solid #d7e3b0; color: #f4f6e8; box-shadow: none; text-transform: none; letter-spacing: 0; font-family: var(--font-sans), sans-serif; }
 .gw-top .gw-plus { width: 36px; padding: 0; font-size: 22px; }
-.gw-speed { display: flex; align-items: center; gap: 8px; color: #f4f6f8; background: #10182a; border: 3px solid #d7e7c8; box-shadow: 3px 3px 0 #05070d; padding: 6px 10px; font-size: 13px; }
+.gw-speed { display: flex; align-items: center; gap: 8px; color: #f4f4f4; background: transparent; border: 0; box-shadow: none; padding: 0 0 6px; font-size: 12px; }
 .gw-speed input { accent-color: #6b7f2a; }
 .gw-objective, .gw-doc, .gw-error, .gw-tip-card {
   background: #10182a;
@@ -560,7 +560,17 @@ tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--rule) 25%,
   width: min(340px, 80vw);
   box-shadow: 4px 4px 0 #05070d;
 }
-.gw-objective { position: absolute; left: 16px; bottom: 16px; }
+.gw-objective {
+  position: absolute; left: 16px; bottom: 12px; right: auto;
+  width: min(240px, 42vw);
+  background: #3a3d40; color: #f4f4f4;
+  border: 2px solid #2a2c2e;
+  box-shadow: 0 6px 0 rgba(0,0,0,0.18);
+  padding: 8px 10px;
+}
+.gw-objective h2 { margin: 0 0 4px; font-size: 14px; text-transform: none; letter-spacing: 0; font-family: var(--font-sans), sans-serif; text-align: left; }
+.gw-objective p { margin: 0 0 6px; font-size: 12px; }
+.gw-objective .gw-olive { min-height: 28px; font-size: 13px; padding: 0 10px; background: #6b7d3a; border: 1px solid #d7e3b0; box-shadow: none; text-transform: none; letter-spacing: 0; font-family: var(--font-sans), sans-serif; }
 .gw-objective h2, .gw-doc h2, .gw-tip-card h3, .gw-bar span {
   margin: 0 0 8px;
   font-family: var(--font-pixel), var(--font-mono), sans-serif;
@@ -582,7 +592,7 @@ tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--rule) 25%,
   color: #f4f4f4;
 }
 .gw-bar {
-  display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 8px; color: #f7f8f2; cursor: grab;
+  display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; color: #f7f8f2; cursor: grab;
   background: #5c6166;
   border-bottom: 0;
 }
@@ -866,6 +876,7 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
   font-family: var(--font-sans), sans-serif; font-size: 14px; letter-spacing: 0;
 }
 @media (max-width: 800px) {
-  .gw-win { width: min(92vw, 440px) !important; left: 4vw !important; }
+  .gw-win { width: min(88vw, 340px) !important; left: 8px !important; max-height: 22vh; }
+  .gw-objective { left: 8px; right: auto; bottom: 8px; width: min(200px, 70vw); }
   .gw-menu button { font-size: 18px; }
 }
