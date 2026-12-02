@@ -51,7 +51,7 @@ export function AuthScreen() {
   }
 
   return (
-    <main className="gate">
+    <main className="pixel-gate">
       <section className="gate-card" data-accent="coding">
         <h1 className="text-balance">{club.batch} {club.portal}</h1>
         <div className="mode-switch" role="tablist" aria-label="Account">

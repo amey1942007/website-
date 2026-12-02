@@ -1,12 +1,12 @@
 "use client";
 
-import { HeroStage } from "@/components/hero/HeroStage";
+import { SystemMap } from "@/components/space/SystemMap";
 import { RequireUser } from "@/lib/auth";
 
 export default function HomePage() {
   return (
     <RequireUser>
-      <HeroStage />
+      <SystemMap />
     </RequireUser>
   );
 }

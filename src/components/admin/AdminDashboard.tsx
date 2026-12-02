@@ -99,7 +99,7 @@ export function AdminDashboard() {
   }
 
   return (
-    <main className="page-wrap" style={{ width: "min(1200px, calc(100% - 24px))" }}>
+    <main className="pixel-desk page-wrap" style={{ width: "min(1200px, calc(100% - 24px))" }}>
       <header className="admin-bar">
         <h1>Admin</h1>
         <button

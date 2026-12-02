@@ -18,11 +18,12 @@ export function PsWorkbench({ slug }: { slug: string }) {
     return <p className="gate-status">That problem does not exist.</p>;
   }
   const vertical = verticals[problem.vertical];
+  const world = problem.vertical === "coding" ? "earth" : problem.vertical === "mechanical" ? "mars" : "neptune";
   if (problem.slug === "coding-drone-farm") return <FarmGame />;
   return (
     <div className="theme-root" data-accent={problem.vertical} style={themeStyle(problem.vertical)}>
       <header className="chrome">
-        <Link href={`/vertical/${problem.vertical}`}>{vertical.name}</Link>
+        <Link href={`/planet/${world}`}>{vertical.name}</Link>
         <button
           type="button"
           className="text-btn"

@@ -7,18 +7,60 @@ import { SkeletonUtils } from "three-stdlib";
 import {
   Box3,
   Color,
+  CircleGeometry,
+  DoubleSide,
+  Matrix4,
+  Mesh,
+  MeshBasicMaterial,
   MeshLambertMaterial,
+  MeshStandardMaterial,
+  Object3D,
   RepeatWrapping,
   SRGBColorSpace,
   Vector3,
   type Group,
-  type Mesh,
-  type Object3D,
+  type InstancedMesh,
+  type Object3D as Obj3,
   type Points,
 } from "three";
 import type { DroneFrame } from "@/lib/usePythonWorker";
 
 type Tile = DroneFrame["grid"][number][number];
+
+const swayShaders: { uniforms: { uTime: { value: number } } }[] = [];
+
+function attachSway(material: MeshLambertMaterial, strength = 0.16) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = { value: 0 };
+    shader.uniforms.uStrength = { value: strength };
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nuniform float uTime;\nuniform float uStrength;")
+      .replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+        float tip = smoothstep(0.02, 0.9, transformed.y);
+        float phase = transformed.x * 2.0;
+        #ifdef USE_INSTANCING
+          phase += instanceMatrix[3].x * 1.7 + instanceMatrix[3].z * 2.1;
+        #else
+          phase += modelMatrix[3].x * 1.7 + modelMatrix[3].z * 2.1;
+        #endif
+        transformed.x += sin(uTime * 1.7 + phase) * tip * tip * uStrength;
+        transformed.z += cos(uTime * 1.25 + phase) * tip * tip * uStrength * 0.45;`,
+      );
+    swayShaders.push(shader as unknown as { uniforms: { uTime: { value: number } } });
+  };
+  return material;
+}
+
+function SwayClock() {
+  useFrame((_, dt) => {
+    swayShaders.forEach((shader) => {
+      shader.uniforms.uTime.value += dt;
+    });
+  });
+  return null;
+}
 
 const NEED: Record<string, number> = {
   Grass: 200,
@@ -75,15 +117,25 @@ function Model({
       mesh.frustumCulled = false;
       const source = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as MeshLambertMaterial;
       const color = source?.color ? source.color.clone() : new Color("#d8d2c4");
-      if (color.r + color.g + color.b < 0.45) color.multiplyScalar(2.6);
+      if (url.includes("Chest")) color.set("#f2c14b");
+      else if (color.r + color.g + color.b < 0.45) color.multiplyScalar(2.6);
       if (gold) color.lerp(new Color("#e2b34a"), 0.72);
       if (tint) color.multiply(new Color(tint));
-      mesh.material = new MeshLambertMaterial({ color });
+      mesh.material = attachSway(new MeshLambertMaterial({ color }), gold ? 0.22 : 0.1);
     });
     return { rotX: upright ? -Math.PI / 2 : 0, scale: s, widen, clone };
-  }, [gltf, height, minWidth, gold, tint]);
+  }, [gltf, height, minWidth, gold, tint, url]);
+  const grow = useRef<Group>(null);
+  const grown = useRef(0.35);
+  useFrame((state, dt) => {
+    grown.current += (1 - grown.current) * Math.min(1, dt * 3.2);
+    if (grow.current) {
+      grow.current.scale.setScalar(grown.current);
+      if (url.includes("flower")) grow.current.rotation.y = yaw + Math.sin(state.clock.elapsedTime * 0.6 + position[0]) * 0.45;
+    }
+  });
   return (
-    <group position={position} rotation={[0, yaw, 0]} scale={[scaleXZ * spec.widen, 1, scaleXZ * spec.widen]}>
+    <group ref={grow} position={position} rotation={[0, url.includes("flower") ? 0 : yaw, 0]} scale={[scaleXZ * spec.widen, 1, scaleXZ * spec.widen]}>
       <group rotation={[spec.rotX, 0, 0]} scale={spec.scale}>
         <Clone object={spec.clone} />
       </group>
@@ -100,10 +152,87 @@ function Sway({ children, seed, amount = 0.045 }: { children: ReactNode; seed: n
   return <group ref={ref}>{children}</group>;
 }
 
-function wheatUrl(stage: number) {
-  if (stage <= 0) return "/models/q/Wheat_1.glb";
-  if (stage === 1) return "/models/q/Wheat_2.glb";
-  return "/models/q/Wheat_4.glb";
+function WheatField({ grid, quality }: { grid: Tile[][]; quality: "full" | "low" }) {
+  const short = useGLTF("/models/q/Wheat_1.glb");
+  const mid = useGLTF("/models/q/Wheat_2.glb");
+  const tall = useGLTF("/models/q/Wheat_4.glb");
+  const geos = [short, mid, tall].map((gltf) => {
+    let found: Mesh | null = null;
+    gltf.scene.traverse((obj) => {
+      if (!found && (obj as Mesh).isMesh) found = obj as Mesh;
+    });
+    return (found as Mesh | null)?.geometry;
+  });
+  const material = useMemo(() => attachSway(new MeshLambertMaterial({ color: "#e2b34a" }), 0.28), []);
+  const count = quality === "full" ? 20 : 8;
+  const buckets = useMemo(() => {
+    const lists: { x: number; z: number; yaw: number; s: number }[][] = [[], [], []];
+    grid.forEach((row, y) => {
+      row.forEach((tile, x) => {
+        if (tile.entity && tile.entity !== "Grass") return;
+        const stage = stageOf({ ...tile, entity: "Grass" });
+        const side = Math.ceil(Math.sqrt(count));
+        for (let i = 0; i < count; i += 1) {
+          const col = i % side;
+          const rowi = Math.floor(i / side);
+          const ox = (col / Math.max(1, side - 1) - 0.5) * 0.82;
+          const oz = (rowi / Math.max(1, side - 1) - 0.5) * 0.82;
+          const grow = Math.min(1, tile.growth / 200);
+          lists[stage].push({ x: x + ox, z: y + oz, yaw: ((x * 5 + y + i) % 12) * 0.45, s: 0.45 + grow * 0.7 });
+        }
+      });
+    });
+    return lists;
+  }, [grid, count]);
+  return (
+    <>
+      {geos.map((geometry, stage) =>
+        geometry ? <WheatInstances key={stage} geometry={geometry} material={material} spots={buckets[stage]} /> : null,
+      )}
+    </>
+  );
+}
+
+function WheatInstances({
+  geometry,
+  material,
+  spots,
+}: {
+  geometry: Mesh["geometry"];
+  material: MeshLambertMaterial;
+  spots: { x: number; z: number; yaw: number; s: number }[];
+}) {
+  const ref = useRef<InstancedMesh>(null);
+  const dummy = useMemo(() => new Object3D(), []);
+  const targets = useMemo(() => spots.map(() => new Matrix4()), [spots]);
+  useLayoutEffect(() => {
+    const mesh = ref.current;
+    if (!mesh) return;
+    spots.forEach((spot, index) => {
+      dummy.position.set(spot.x, 0.06, spot.z);
+      dummy.rotation.set(0, spot.yaw, 0);
+      dummy.scale.set(0.42, spot.s, 0.42);
+      dummy.updateMatrix();
+      targets[index].copy(dummy.matrix);
+      mesh.setMatrixAt(index, dummy.matrix);
+    });
+    mesh.count = spots.length;
+    mesh.instanceMatrix.needsUpdate = true;
+  }, [spots, dummy, targets]);
+  useFrame((_, dt) => {
+    const mesh = ref.current;
+    if (!mesh) return;
+    const k = 1 - Math.exp(-dt * 4);
+    for (let i = 0; i < spots.length; i += 1) {
+      const el = mesh.instanceMatrix.array as Float32Array;
+      const base = i * 16;
+      const goal = targets[i].elements;
+      for (let n = 0; n < 16; n += 1) el[base + n] += (goal[n] - el[base + n]) * k;
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  });
+  if (!spots.length) return null;
+  return <instancedMesh ref={ref} args={[geometry, material, Math.max(spots.length, 1)]} castShadow />;
 }
 
 function cropSpec(tile: Tile, giant: boolean): { url: string; height: number; yaw?: number; tint?: string; scaleXZ?: number } | null {
@@ -136,25 +265,10 @@ function cropSpec(tile: Tile, giant: boolean): { url: string; height: number; ya
     const url = extra < 3 ? "/models/q/Cactus_1.glb" : extra < 6 ? "/models/q/Cactus_2.glb" : "/models/q/Cactus_4.glb";
     return { url, height: 0.28 + Math.min(9, extra) * 0.045 };
   }
-  if (entity === "Hedge") return { url: "/models/q/Bush_2.glb", height: 0.82, scaleXZ: 1.45 };
-  if (entity === "Treasure") return { url: "/models/q/Chest_Closed.glb", height: 0.28 };
+  if (entity === "Hedge") return null;
+  if (entity === "Treasure") return { url: "/models/q/Chest_Closed.glb", height: 0.7 };
   if (entity === "Apple") return { url: "/models/kenney/apple.glb", height: 0.16 };
   return null;
-}
-
-function clumps(x: number, y: number, count: number) {
-  const spots: [number, number, number][] = [];
-  const side = Math.max(2, Math.round(Math.sqrt(count)));
-  let i = 0;
-  for (let row = 0; row < side; row += 1) {
-    for (let col = 0; col < side && i < count; col += 1) {
-      const ox = (col / (side - 1) - 0.5) * 0.72;
-      const oz = (row / (side - 1) - 0.5) * 0.72;
-      spots.push([ox, oz, ((x * 5 + y * 3 + i) % 12) * 0.4]);
-      i += 1;
-    }
-  }
-  return spots;
 }
 
 function mergedPumpkins(grid: Tile[][]) {
@@ -204,7 +318,8 @@ function Field({ frame, quality }: { frame: DroneFrame; quality: "full" | "low" 
   const size = frame.grid.length;
   const mid = (size - 1) / 2;
   const { giant, groups } = useMemo(() => mergedPumpkins(frame.grid), [frame.grid]);
-  const tufts = quality === "full" ? 9 : 4;
+  const hedgeSide = useMemo(() => new MeshStandardMaterial({ map: grass, color: "#1e5a30", roughness: 1 }), [grass]);
+  const hedgeTop = useMemo(() => new MeshStandardMaterial({ map: grass, color: "#8fce6a", roughness: 1 }), [grass]);
 
   return (
     <group>
@@ -212,13 +327,12 @@ function Field({ frame, quality }: { frame: DroneFrame; quality: "full" | "low" 
         <boxGeometry args={[size + 0.92, 0.74, size + 0.92]} />
         <meshStandardMaterial map={dirt} roughness={1} metalness={0} color="#e0b07a" />
       </mesh>
+      <WheatField grid={frame.grid} quality={quality} />
       {frame.grid.map((row, y) =>
         row.map((tile, x) => {
           const wet = (tile.water ?? 0) > 0.2;
           const soil = tile.ground === "Soil";
           const spec = cropSpec(tile, giant.has(`${x},${y}`));
-          const wheat = !tile.entity || tile.entity === "Grass";
-          const wheatStage = stageOf({ ...tile, entity: "Grass" });
           return (
             <group key={`${x}-${y}-${tile.entity ?? "g"}-${stageOf(tile)}`}>
               <mesh position={[x, 0.02, y]} receiveShadow>
@@ -230,23 +344,14 @@ function Field({ frame, quality }: { frame: DroneFrame; quality: "full" | "low" 
                   metalness={0}
                 />
               </mesh>
-              {wheat
-                ? clumps(x, y, tufts).map((spot, index) => (
-                    <Sway key={index} seed={x * 3 + y + index} amount={0.05}>
-                      <Model
-                        url={wheatUrl(wheatStage)}
-                        height={0.46 + wheatStage * 0.12}
-                        minWidth={0.18}
-                        gold
-                        position={[x + spot[0], 0.07, y + spot[1]]}
-                        yaw={spot[2]}
-                      />
-                    </Sway>
-                  ))
-                : null}
+              {tile.entity === "Hedge" ? (
+                <mesh position={[x, 0.81, y]} castShadow receiveShadow material={[hedgeSide, hedgeSide, hedgeTop, hedgeSide, hedgeSide, hedgeSide]}>
+                  <boxGeometry args={[0.98, 1.5, 0.98]} />
+                </mesh>
+              ) : null}
               {spec ? (
                 <Sway seed={x + y * 5} amount={tile.entity === "Hedge" || tile.entity === "Tree" ? 0.015 : 0.04}>
-                  <Model url={spec.url} height={spec.height} position={[x, 0.06, y]} yaw={(x * 5 + y) * 0.4} tint={spec.tint} scaleXZ={spec.scaleXZ} />
+                  <Model url={spec.url} height={spec.height} position={[x, tile.entity === "Treasure" ? 0.45 : 0.06, y]} yaw={(x * 5 + y) * 0.4} tint={spec.tint} scaleXZ={spec.scaleXZ} />
                 </Sway>
               ) : null}
             </group>
@@ -301,12 +406,21 @@ function Drone({ x, y, action }: { x: number; y: number; action: string }) {
   }, [gltf]);
   const rotors = useRef<Object3D[]>([]);
   useLayoutEffect(() => {
-    const found: Object3D[] = [];
+    const found: Obj3[] = [];
     craft.current?.traverse((obj) => {
-      if (obj.name.startsWith("rotor")) found.push(obj);
+      if (!obj.name.startsWith("rotor") || obj.userData.blur) return;
+      found.push(obj);
+      const disc = new Mesh(
+        new CircleGeometry(0.42, 16),
+        new MeshBasicMaterial({ color: "#1c1a18", transparent: true, opacity: 0.35, depthWrite: false, side: DoubleSide }),
+      );
+      disc.rotation.x = -Math.PI / 2;
+      disc.position.y = 0.04;
+      obj.add(disc);
+      obj.userData.blur = true;
     });
     rotors.current = found;
-  }, [gltf]);
+  }, [craftModel]);
   const flip = useRef(0);
 
   useFrame((state, dt) => {
@@ -330,7 +444,7 @@ function Drone({ x, y, action }: { x: number; y: number; action: string }) {
 
   return (
     <group ref={body} position={[x, 0.78, y]}>
-      <group ref={craft} scale={0.22}>
+      <group ref={craft} scale={0.4}>
         <primitive object={craftModel} />
       </group>
       <mesh position={[0, 0.16, 0]} castShadow>
@@ -347,7 +461,8 @@ function Drone({ x, y, action }: { x: number; y: number; action: string }) {
 
 function HarvestDust({ frame }: { frame: DroneFrame }) {
   const ref = useRef<Points>(null);
-  const active = frame.action === "harvest" || frame.action === "till" || frame.action === "plant";
+  const active = frame.action === "harvest" || frame.action === "till" || frame.action === "plant" || frame.action === "use";
+  const color = frame.action === "harvest" ? "#e6c36a" : frame.action === "use" ? "#7ec8e3" : "#c4a574";
   const positions = useMemo(() => {
     const arr = new Float32Array(18 * 3);
     for (let i = 0; i < 18; i += 1) {
@@ -372,7 +487,7 @@ function HarvestDust({ frame }: { frame: DroneFrame }) {
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
-      <pointsMaterial color="#e6c36a" size={0.045} />
+      <pointsMaterial color={color} size={frame.action === "harvest" ? 0.06 : 0.04} />
     </points>
   );
 }
@@ -411,6 +526,7 @@ function Scene({ frame, quality, menu }: { frame: DroneFrame; quality: "full" | 
     <>
       <color attach="background" args={["#8A9FAD"]} />
       <hemisphereLight args={["#d5e2ee", "#8a6244", 0.85]} />
+      <SwayClock />
       <ambientLight intensity={0.35} />
       <directionalLight
         position={[6, 11, 4]}

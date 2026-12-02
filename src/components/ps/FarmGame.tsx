@@ -17,6 +17,7 @@ import { useAuth } from "@/lib/auth";
 import { usePythonWorker, type DroneFrame } from "@/lib/usePythonWorker";
 
 const FarmWorld = dynamic(() => import("./farm/FarmScene").then((mod) => mod.FarmWorld), { ssr: false });
+const UnlockBoard = dynamic(() => import("./farm/UnlockBoard").then((mod) => mod.UnlockBoard), { ssr: false });
 
 const ps = problems["coding-drone-farm"];
 
@@ -183,7 +184,6 @@ export function FarmGame() {
   const [error, setError] = useState<string | null>(null);
   const [brief, setBrief] = useState<string>(ps.levels[0].brief);
   const [unlocks, setUnlocks] = useState(false);
-  const [tip, setTip] = useState<string | null>(null);
   const [itemTip, setItemTip] = useState<string | null>(null);
   const [tutorial, setTutorial] = useState(false);
   const [done, setDone] = useState(false);
@@ -359,7 +359,7 @@ export function FarmGame() {
           <button type="button" onClick={() => startLevel(Math.max(1, cleared || 1))}>Play</button>
           <button type="button" onClick={() => startLevel(1, true)}>Tutorial</button>
           <button type="button" onClick={() => setMode("levels")}>Levels</button>
-          <button type="button" onClick={() => router.push("/home")}>Back</button>
+          <button type="button" onClick={() => router.push("/planet/earth")}>Back</button>
         </div>
       ) : null}
       {mode === "levels" ? (
@@ -404,7 +404,7 @@ export function FarmGame() {
             <p>{brief}</p>
             <p>{shown.ticks ?? 0} ticks</p>
           </aside>
-          {wins.map((win) => (
+          {!unlocks && wins.map((win) => (
             <CodeWindow
               key={win.id}
               win={win}
@@ -450,42 +450,7 @@ export function FarmGame() {
               </button>
             </div>
           ) : null}
-          {unlocks ? (
-            <div className="gw-unlocks">
-              <svg className="gw-links" viewBox="0 0 100 100" preserveAspectRatio="none">
-                {LINKS.map(([a, b]) => {
-                  const from = UNLOCKS.find((node) => node.id === a);
-                  const to = UNLOCKS.find((node) => node.id === b);
-                  if (!from || !to) return null;
-                  return <line key={`${a}-${b}`} x1={from.x + 6} y1={from.y + 3} x2={to.x + 6} y2={to.y} stroke="#1b1b1b" strokeWidth="0.4" />;
-                })}
-              </svg>
-              {UNLOCKS.map((node) => (
-                <button
-                  key={node.id}
-                  type="button"
-                  className={`gw-node ${node.tone}`}
-                  style={{ left: `${node.x}%`, top: `${node.y}%` }}
-                  onMouseEnter={() => setTip(node.id)}
-                  onMouseLeave={() => setTip(null)}
-                >
-                  <strong>{node.id}</strong>
-                  <span>{node.label}</span>
-                </button>
-              ))}
-              {tip ? (
-                <div className="gw-tip gw-tip-card">
-                  <h3>{tip}</h3>
-                  <p>{UNLOCKS.find((node) => node.id === tip)?.blurb}</p>
-                  <p>Cost: {UNLOCKS.find((node) => node.id === tip)?.cost}</p>
-                </div>
-              ) : null}
-              <div className="gw-top">
-                <button type="button" className="gw-olive" onClick={addWindow}>+</button>
-                <button type="button" className="gw-olive" onClick={() => setUnlocks(false)}>Farm</button>
-              </div>
-            </div>
-          ) : null}
+          {unlocks ? <UnlockBoard nodes={UNLOCKS} links={LINKS} onClose={() => setUnlocks(false)} /> : null}
           <button type="button" className="gw-back" onClick={() => { setPlaying(false); setMode("menu"); }}>Menu</button>
         </div>
       ) : null}
