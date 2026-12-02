@@ -217,12 +217,12 @@ function Island({ frame }: { frame: DroneFrame }) {
             <group key={`${x}-${y}`}>
               <mesh position={[x, 0.1, y]}>
                 <boxGeometry args={[0.84, 0.2, 0.84]} />
-                <meshLambertMaterial color={soil ? "#b08958" : "#4f8a34"} />
-                <meshLambertMaterial color={soil ? "#b08958" : "#4f8a34"} />
-                <meshLambertMaterial map={soil ? undefined : grass} color={soil ? "#d7b27a" : tint} />
-                <meshLambertMaterial color={soil ? "#8d6844" : "#3c7428"} />
-                <meshLambertMaterial color={soil ? "#b08958" : "#4f8a34"} />
-                <meshLambertMaterial color={soil ? "#b08958" : "#4f8a34"} />
+                <meshLambertMaterial attach="material-0" color={soil ? "#b08958" : "#4f8a34"} />
+                <meshLambertMaterial attach="material-1" color={soil ? "#b08958" : "#4f8a34"} />
+                <meshLambertMaterial attach="material-2" map={soil ? undefined : grass} color={soil ? "#d7b27a" : tint} />
+                <meshLambertMaterial attach="material-3" color={soil ? "#8d6844" : "#3c7428"} />
+                <meshLambertMaterial attach="material-4" color={soil ? "#b08958" : "#4f8a34"} />
+                <meshLambertMaterial attach="material-5" color={soil ? "#b08958" : "#4f8a34"} />
               </mesh>
               {(tile.water ?? 0) > 0.2 ? (
                 <mesh position={[x, 0.2, y]} rotation={[-Math.PI / 2, 0, 0]}>

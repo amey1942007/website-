@@ -154,6 +154,7 @@ function assemble(entryId: string, list: Win[]) {
   const map: { id: string; start: number }[] = [];
   if (!entry) return { code: "", map };
   const soloClear = (win: Win) => /^clear\(\)\s*$/.test(win.code.trim());
+  if (soloClear(entry)) return { code: entry.code, map: [{ id: entry.id, start: 1 }] };
   const libs = list.filter((win) => win.id !== entry.id && !soloClear(win));
   let line = 1;
   const chunks: string[] = [];
