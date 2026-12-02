@@ -38,105 +38,85 @@ def leaf(px, w, h, x0, y0, x1, y1, color, thick):
         blob(px, w, h, x, y, max(1.1, rad), max(0.8, rad * 0.55), color)
 
 
-def stalk(px, w, h, cx, foot, head_cy, hw, hh, lean, palette, grains=7):
-    top = head_cy + hh * 0.15
-    steps = max(1, int(foot - top))
-    for i in range(steps):
+INK = (48, 36, 18, 255)
+GOLD = (228, 176, 42, 255)
+GOLD_DARK = (168, 112, 24, 255)
+GOLD_LIGHT = (248, 214, 96, 255)
+STEM = (62, 122, 40, 255)
+LEAF = (48, 132, 44, 255)
+LEAF_LIGHT = (96, 168, 58, 255)
+
+
+def vline(px, w, h, x, y0, y1, color, thick=1):
+    for y in range(int(y0), int(y1)):
+        for dx in range(-thick, thick + 1):
+            xx = int(x) + dx
+            if 0 <= xx < w and 0 <= y < h:
+                px[xx, y] = color
+
+
+def ear(px, w, h, cx, top, length, half):
+    """Upright segmented wheat ear with a one-pixel dark outline."""
+    bot = int(top + length)
+    top = int(top)
+    for y in range(top, bot):
+        t = (y - top) / max(1, bot - top)
+        width = half * (0.42 + 0.58 * math.sin(math.pi * t) ** 0.85)
+        for x in range(int(cx - width - 1), int(cx + width + 2)):
+            if not (0 <= x < w):
+                continue
+            edge = abs(x - cx) >= width - 0.6
+            band = ((y - top) // 3) % 2 == 0
+            if edge:
+                px[x, y] = INK
+            elif band:
+                px[x, y] = GOLD_DARK if (x + y) % 2 == 0 else GOLD
+            else:
+                px[x, y] = GOLD_LIGHT if abs(x - cx) < width * 0.35 else GOLD
+    for k, lean in ((-1.2, -0.35), (0, 0), (1.2, 0.35)):
+        for step in range(6):
+            xx = int(cx + k + lean * step)
+            yy = top - 1 - step
+            if 0 <= xx < w and 0 <= yy < h:
+                px[xx, yy] = INK if step > 3 else GOLD_LIGHT
+
+
+def sheaf_leaf(px, w, h, x0, y0, x1, y1):
+    steps = int(max(abs(x1 - x0), abs(y1 - y0), 1))
+    for i in range(steps + 1):
         t = i / steps
-        x = cx + lean * (1 - t) * hh * 0.15
-        y = foot - i
-        stem = palette["stem"] if i % 3 else palette["stem_dark"]
-        blob(px, w, h, x, y, 1.35, 1.05, stem)
-    blob(px, w, h, cx + lean * 2, head_cy, hw, hh, palette["head"])
-    blob(px, w, h, cx + lean * 2 - hw * 0.38, head_cy + hh * 0.08, hw * 0.42, hh * 0.82, palette["head_dark"])
-    blob(px, w, h, cx + lean * 2 + hw * 0.28, head_cy - hh * 0.18, hw * 0.28, hh * 0.42, palette["head_light"])
-    for k in range(grains):
-        col = k % 3
-        row = k // 3
-        gx = cx + lean * 2 + (col - 1) * hw * 0.42
-        gy = head_cy - hh * 0.45 + row * hh * 0.32 + (col % 2) * 1.5
-        blob(px, w, h, gx, gy, max(0.8, hw * 0.1), max(0.9, hh * 0.055), palette["grain"])
-    for k in range(5):
-        ax = cx + lean * 2 + (k - 2) * hw * 0.38
-        for t in range(int(hh * 0.45)):
-            yy = head_cy - hh - t
-            xx = ax + (k - 2) * 0.35 * t * 0.15
-            if 0 <= int(xx) < w and 0 <= int(yy) < h:
-                px[int(xx), int(yy)] = palette["awn"]
+        x = x0 + (x1 - x0) * t
+        y = y0 + (y1 - y0) * t + math.sin(t * math.pi) * 3
+        rad = 2.4 * math.sin(t * math.pi)
+        blob(px, w, h, x, y, rad + 1.1, rad * 0.55 + 0.8, INK)
+        blob(px, w, h, x, y, max(0.8, rad), max(0.6, rad * 0.4), LEAF_LIGHT if t < 0.45 else LEAF)
 
 
 def wheat(stage):
-    w, h = 128, 176
+    w, h = 80, 96
     im, px = canvas(w, h)
+    foot = 92
     if stage == 0:
-        palette = {
-            "stem": (78, 150, 52, 255),
-            "stem_dark": (52, 112, 40, 255),
-            "head": (118, 176, 62, 255),
-            "head_dark": (72, 132, 44, 255),
-            "head_light": (168, 210, 96, 255),
-            "grain": (90, 140, 48, 255),
-            "awn": (186, 214, 110, 255),
-            "leaf": (64, 148, 48, 255),
-            "leaf_dark": (42, 108, 36, 255),
-            "leaf_light": (132, 190, 78, 255),
-        }
-        specs = [
-            (64, 168, 118, 7, 16, 0.1),
-            (50, 166, 128, 6, 13, -0.3),
-            (78, 166, 132, 6, 12, 0.35),
-        ]
+        ears = [(40, 58, 22, 3.2), (32, 64, 16, 2.6), (48, 66, 15, 2.6)]
     elif stage == 1:
-        palette = {
-            "stem": (96, 154, 52, 255),
-            "stem_dark": (64, 118, 40, 255),
-            "head": (214, 186, 72, 255),
-            "head_dark": (168, 132, 42, 255),
-            "head_light": (240, 220, 120, 255),
-            "grain": (140, 96, 36, 255),
-            "awn": (232, 206, 110, 255),
-            "leaf": (58, 142, 46, 255),
-            "leaf_dark": (40, 104, 34, 255),
-            "leaf_light": (122, 184, 70, 255),
-        }
-        specs = [
-            (64, 170, 78, 11, 28, 0.05),
-            (46, 168, 96, 9, 22, -0.35),
-            (84, 168, 100, 9, 22, 0.4),
-            (56, 168, 112, 8, 18, -0.1),
-        ]
+        ears = [(40, 28, 40, 3.6), (30, 38, 32, 3.1), (50, 36, 34, 3.1), (22, 48, 24, 2.6)]
     else:
-        palette = {
-            "stem": (92, 148, 48, 255),
-            "stem_dark": (58, 110, 36, 255),
-            "head": (242, 196, 58, 255),
-            "head_dark": (196, 132, 32, 255),
-            "head_light": (255, 230, 120, 255),
-            "grain": (214, 156, 48, 255),
-            "awn": (255, 220, 110, 255),
-            "leaf": (54, 138, 44, 255),
-            "leaf_dark": (36, 98, 32, 255),
-            "leaf_light": (118, 182, 66, 255),
-        }
-        specs = [
-            (64, 172, 46, 18, 46, 0.0),
-            (40, 170, 62, 15, 40, -0.28),
-            (90, 170, 58, 16, 42, 0.26),
-            (28, 168, 84, 13, 32, -0.45),
-            (102, 168, 80, 13, 32, 0.42),
-            (52, 170, 78, 14, 34, -0.12),
-            (78, 170, 86, 13, 30, 0.14),
-            (64, 170, 100, 12, 24, 0.02),
+        ears = [
+            (40, 8, 58, 4.0),
+            (28, 16, 50, 3.4),
+            (52, 14, 52, 3.4),
+            (18, 26, 40, 2.8),
+            (62, 24, 42, 2.8),
         ]
-    foot = 168
-    for cx, foot_y, head_cy, hw, hh, lean in specs:
-        stalk(px, w, h, cx, foot_y, head_cy, hw, hh, lean, palette, grains=8 if stage == 2 else 5)
-    leaf(px, w, h, 64, foot - 6, 14, foot - 22, palette["leaf_dark"], 11)
-    leaf(px, w, h, 64, foot - 4, 116, foot - 20, palette["leaf"], 11)
-    leaf(px, w, h, 58, foot - 2, 6, foot - 12, palette["leaf_light"], 8)
-    leaf(px, w, h, 70, foot - 2, 122, foot - 10, palette["leaf"], 8)
-    leaf(px, w, h, 46, foot - 10, 24, foot - 32, palette["leaf_light"], 7)
-    leaf(px, w, h, 82, foot - 10, 110, foot - 30, palette["leaf_dark"], 7)
+    for cx, top, length, half in ears:
+        vline(px, w, h, cx, top + length - 2, foot, INK, 1)
+        vline(px, w, h, cx, top + length - 1, foot - 1, STEM, 0)
+        ear(px, w, h, cx, top, length, half)
+    sheaf_leaf(px, w, h, 40, foot - 4, 6, foot - 16)
+    sheaf_leaf(px, w, h, 40, foot - 4, 74, foot - 14)
+    if stage > 0:
+        sheaf_leaf(px, w, h, 36, foot - 6, 14, foot - 28)
+        sheaf_leaf(px, w, h, 44, foot - 6, 68, foot - 26)
     im.save(OUT / f"wheat-{stage}.png")
 
 
@@ -279,18 +259,11 @@ def soil():
 def icon_hay():
     w, h = 48, 48
     im, px = canvas(w, h)
-    palette = {
-        "stem": (214, 170, 54, 255),
-        "stem_dark": (168, 120, 36, 255),
-        "head": (236, 196, 72, 255),
-        "head_dark": (190, 140, 42, 255),
-        "head_light": (255, 232, 150, 255),
-        "grain": (210, 160, 60, 255),
-        "awn": (250, 220, 120, 255),
-    }
-    for cx, foot, head, hw, hh, lean in ((24, 44, 16, 7, 14, 0), (15, 42, 20, 5, 11, -0.2), (33, 42, 21, 5, 11, 0.2)):
-        stalk(px, w, h, cx, foot, head, hw, hh, lean, palette, grains=3)
-    blob(px, w, h, 24, 40, 10, 3, (196, 150, 48, 255))
+    for cx, top, length, half in ((24, 6, 28, 3.2), (16, 12, 20, 2.4), (32, 12, 20, 2.4)):
+        vline(px, w, h, cx, top + length, 44, STEM, 0)
+        ear(px, w, h, cx, top, length, half)
+    sheaf_leaf(px, w, h, 24, 42, 6, 34)
+    sheaf_leaf(px, w, h, 24, 42, 42, 34)
     im.save(OUT / "icon-hay.png")
 
 
