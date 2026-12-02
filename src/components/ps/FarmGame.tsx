@@ -440,7 +440,7 @@ export function FarmGame() {
   }
 
   return (
-    <div className="gw-root" data-screen={mode} data-level={level} data-ticks={shown.ticks ?? 0} data-won={shown.won ? "yes" : "no"}>
+    <div className="gw-root" data-screen={mode} data-level={level} data-ticks={shown.ticks ?? 0} data-won={shown.won ? "yes" : "no"} data-drone={`${shown.drone.x},${shown.drone.y}`}>
       <div className="gw-stage">
         <FarmWorld frame={shown} menu={mode !== "play"} />
       </div>

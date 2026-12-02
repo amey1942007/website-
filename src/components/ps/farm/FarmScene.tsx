@@ -102,8 +102,8 @@ function CropField({ frame }: { frame: DroneFrame }) {
         const entity = tile.entity;
         if (merged.giant.has(`${x},${y}`)) return;
         if (!entity || entity === "Grass") {
-          const h = stage === 0 ? 0.5 : stage === 1 ? 0.78 : 0.98;
-          lists[`w${stage}`].push({ x, z: y, h, w: 1.02 });
+          const h = stage === 0 ? 0.92 : stage === 1 ? 1.12 : 1.28;
+          lists[`w${stage}`].push({ x, z: y, h, w: 1.16 });
           return;
         }
         if (entity === "Bush") lists.bush.push({ x, z: y, h: 0.62 + stage * 0.1, w: 0.78 + stage * 0.08 });
@@ -307,18 +307,31 @@ function Rotor({ position }: { position: [number, number, number] }) {
   );
 }
 
-function Drone({ x, y, action, hat }: { x: number; y: number; action: string; hat?: string }) {
+function hoverHeight(grid: DroneFrame["grid"], x: number, y: number) {
+  const size = grid.length;
+  const tx = Math.max(0, Math.min(size - 1, Math.round(x)));
+  const ty = Math.max(0, Math.min(size - 1, Math.round(y)));
+  const tile = grid[ty]?.[tx];
+  const stage = tile ? stageOf(tile) : 2;
+  const entity = tile?.entity;
+  const h = !entity || entity === "Grass" ? (stage === 0 ? 0.92 : stage === 1 ? 1.12 : 1.28) : 1.05;
+  return h * 0.62 + 0.28;
+}
+
+function Drone({ x, y, hover, action, hat }: { x: number; y: number; hover: number; action: string; hat?: string }) {
   const body = useRef<Group>(null);
   const flip = useRef(0);
   useFrame((state, dt) => {
     const group = body.current;
     if (!group) return;
-    const bob = Math.sin(state.clock.elapsedTime * 3) * 0.035;
+    const bob = Math.sin(state.clock.elapsedTime * 3) * 0.03;
     const dx = x - group.position.x;
     const dz = y - group.position.z;
-    group.position.x += dx * Math.min(1, dt * 6);
-    group.position.z += dz * Math.min(1, dt * 6);
-    group.position.y = 1.08 + bob;
+    const step = Math.min(1, dt * 8);
+    group.position.x += dx * step;
+    group.position.z += dz * step;
+    const dy = hover + bob - group.position.y;
+    group.position.y += dy * Math.min(1, dt * 8);
     const cam = state.camera.position;
     if (action === "flip") flip.current = Math.min(Math.PI * 2, flip.current + dt * 10);
     else flip.current *= 0.82;
@@ -330,7 +343,7 @@ function Drone({ x, y, action, hat }: { x: number; y: number; action: string; ha
     );
   });
   return (
-    <group ref={body} position={[x, 1.08, y]}>
+    <group ref={body} position={[x, hover, y]}>
       <mesh scale={[1.05, 0.82, 1.05]}>
         <sphereGeometry args={[0.2, 22, 16]} />
         <meshLambertMaterial color="#e7c56a" />
@@ -427,16 +440,13 @@ function Rig({ size, menu }: { size: number; menu: boolean }) {
     const aspect = view.width / Math.max(view.height, 1);
     const fov = 20 * (Math.PI / 180);
     const hFov = 2 * Math.atan(Math.tan(fov / 2) * aspect);
-    const contentH = 3.4;
-    const contentW = size + 1.6;
-    const widthShare = menu ? 0.34 : aspect > 1.15 ? 0.4 : 0.62;
-    const distH = contentH / 0.52 / (2 * Math.tan(fov / 2));
-    const distW = contentW / widthShare / (2 * Math.tan(hFov / 2));
-    const dist = Math.max(distH, distW);
-    const elev = 42 * (Math.PI / 180);
-    camera.position.set(mid, Math.sin(elev) * dist * 0.92, mid + Math.cos(elev) * dist);
-    const shift = menu || aspect < 1.05 ? 0 : contentW * 0.38;
-    const lookY = aspect < 1.05 ? 1.7 : 0.15;
+    const slab = size + 0.55;
+    const share = menu ? 0.32 : aspect > 1.15 ? 0.4 : 0.78;
+    const dist = slab / share / (2 * Math.tan(hFov / 2));
+    const elev = 40 * (Math.PI / 180);
+    camera.position.set(mid, Math.sin(elev) * dist, mid + Math.cos(elev) * dist);
+    const shift = menu || aspect < 1.05 ? 0 : (slab / share) * 0.1;
+    const lookY = aspect < 1.05 ? 1.35 : 0.12;
     camera.lookAt(mid - shift, lookY, mid);
     camera.updateProjectionMatrix();
   }, [camera, menu, size, view.height, view.width]);
@@ -452,7 +462,7 @@ function World({ frame, menu }: { frame: DroneFrame; menu: boolean }) {
       <directionalLight position={[4, 10, 6]} intensity={0.85} color="#fff8ee" />
       <Island frame={frame} />
       <CropField frame={frame} />
-      <Drone x={frame.drone.x} y={frame.drone.y} action={frame.action} hat={frame.hat} />
+      <Drone x={frame.drone.x} y={frame.drone.y} hover={hoverHeight(frame.grid, frame.drone.x, frame.drone.y)} action={frame.action} hat={frame.hat} />
       <HarvestDust frame={frame} />
       <Rig size={frame.grid.length} menu={menu} />
     </>
