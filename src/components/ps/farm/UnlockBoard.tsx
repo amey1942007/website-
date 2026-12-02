@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import dagre from "@dagrejs/dagre";
-import { Background, Controls, ReactFlow, type Edge, type Node } from "@xyflow/react";
+import { Background, Handle, Position, ReactFlow, type Edge, type Node } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 
 type Unlock = { id: string; tone: "green" | "brown" | "grey"; label: string; cost: string; blurb: string };
@@ -31,10 +31,12 @@ function Badge({ data }: { data: Unlock & { icon: string } }) {
   const locked = data.tone === "grey" && data.label === "Locked";
   return (
     <div className={`gw-badge ${data.tone}`} title={data.blurb}>
+      <Handle type="target" position={Position.Top} />
       <i>{data.icon}</i>
       <strong>{data.id}</strong>
       <em>{locked ? "Locked" : data.label}</em>
       <span>{locked ? "⊘" : ""} {data.cost}</span>
+      <Handle type="source" position={Position.Bottom} />
     </div>
   );
 }
@@ -71,7 +73,14 @@ export function UnlockBoard({
     const edges: Edge[] = links.map(([from, to]) => {
       const target = source.find((node) => node.id === to);
       const live = target?.tone === "green" || target?.tone === "brown";
-      return { id: `${from}-${to}`, source: from, target: to, type: "step", className: live ? "is-live" : "" };
+      return {
+        id: `${from}-${to}`,
+        source: from,
+        target: to,
+        type: "step",
+        className: live ? "is-live" : "",
+        style: { stroke: live ? "#d7e38a" : "#c5cbb8", strokeWidth: 2 },
+      };
     });
     return { nodes, edges };
   }, [source, links]);
@@ -92,7 +101,6 @@ export function UnlockBoard({
         proOptions={{ hideAttribution: true }}
       >
         <Background color="#9aa08a" gap={22} />
-        <Controls showInteractive={false} />
       </ReactFlow>
       {active ? (
         <div className="gw-tip gw-tip-card">

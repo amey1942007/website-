@@ -21,7 +21,7 @@ export function PsWorkbench({ slug }: { slug: string }) {
   const world = problem.vertical === "coding" ? "earth" : problem.vertical === "mechanical" ? "mars" : "neptune";
   if (problem.slug === "coding-drone-farm") return <FarmGame />;
   return (
-    <div className="theme-root" data-accent={problem.vertical} style={themeStyle(problem.vertical)}>
+    <div className="theme-root px-work" data-accent={problem.vertical} style={themeStyle(problem.vertical)}>
       <header className="chrome">
         <Link href={`/planet/${world}`}>{vertical.name}</Link>
         <button

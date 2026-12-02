@@ -374,7 +374,7 @@ export function FarmGame() {
       ) : null}
       {mode === "play" ? (
         <div className="gw-hud">
-          <div className="gw-items">
+          {!unlocks ? <div className="gw-items">
             {Object.entries(shown.inventory || {})
               .filter(([, count]) => count > 0)
               .map(([name, count]) => (
@@ -390,7 +390,7 @@ export function FarmGame() {
                 </button>
               ))}
             {itemTip ? <div className="gw-tip">{itemTip}</div> : null}
-          </div>
+          </div> : null}
           <div className="gw-top">
             <label className="gw-speed">
               Speed
@@ -399,11 +399,11 @@ export function FarmGame() {
             <button type="button" className="gw-olive" onClick={addWindow}>+</button>
             <button type="button" className="gw-olive" onClick={() => setUnlocks(true)}>Unlocks</button>
           </div>
-          <aside className="gw-objective">
+          {!unlocks ? <aside className="gw-objective">
             <h2>{ps.levels[level - 1]?.title}</h2>
             <p>{brief}</p>
             <p>{shown.ticks ?? 0} ticks</p>
-          </aside>
+          </aside> : null}
           {!unlocks && wins.map((win) => (
             <CodeWindow
               key={win.id}
