@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { fetchMe, loginAccount, logoutAccount, registerAccount } from "@/lib/api";
 import type { Session, SessionUser } from "@/lib/types";
@@ -39,33 +39,37 @@ function readStored(): Session | null {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
+  const generation = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
+    const started = generation.current;
+    const current = () => !cancelled && started === generation.current;
     const stored = readStored();
     if (!stored) {
       queueMicrotask(() => {
-        if (!cancelled) setReady(true);
+        if (current()) setReady(true);
       });
       return () => {
         cancelled = true;
       };
     }
     queueMicrotask(() => {
-      if (cancelled) return;
+      if (!current()) return;
       setSession(stored);
       setReady(true);
     });
     fetchMe(stored.token)
       .then((user) => {
-        if (cancelled) return;
+        if (!current()) return;
+        if (window.localStorage.getItem(STORAGE_KEY) == null) return;
         const next = { token: stored.token, user };
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
         setSession(next);
         setReady(true);
       })
       .catch((err: unknown) => {
-        if (cancelled) return;
+        if (!current()) return;
         const message = err instanceof Error ? err.message : "";
         if (!/not signed in/i.test(message)) return;
         window.localStorage.removeItem(STORAGE_KEY);
@@ -109,6 +113,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     const token = session?.token;
+    generation.current += 1;
     setSession(null);
     window.localStorage.removeItem(STORAGE_KEY);
     if (token) {
