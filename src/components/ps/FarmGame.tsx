@@ -12,7 +12,7 @@ import { EditorView, highlightActiveLine, keymap, lineNumbers } from "@codemirro
 import { tags } from "@lezer/highlight";
 import { problems } from "@/content/problem-statements";
 import { Sprite } from "@/components/ps/sprites";
-import { saveProgress } from "@/lib/api";
+import { fetchMyProgress, saveProgress } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { usePythonWorker, type DroneFrame } from "@/lib/usePythonWorker";
 
@@ -190,6 +190,47 @@ export function FarmGame() {
   const seq = useRef(1);
 
   useEffect(() => {
+    if (!session) return;
+    let cancelled = false;
+    fetchMyProgress(session.token)
+      .then((rows) => {
+        if (cancelled) return;
+        const row = rows.find((item) => item.psSlug === ps.slug);
+        if (!row) return;
+        setCleared(Math.max(0, row.currentLevel || 0));
+        const payload = (row.payload ?? {}) as { windows?: Win[]; levelCode?: Record<string, string> };
+        if (Array.isArray(payload.windows) && payload.windows.length > 0) {
+          setWins(payload.windows);
+          seq.current = payload.windows.length;
+          return;
+        }
+        const saved = payload.levelCode;
+        if (saved && Object.keys(saved).length > 0) {
+          setWins(
+            Object.entries(saved).map(([name, code], index) => ({
+              id: name,
+              name,
+              code,
+              x: 72 + index * 28,
+              y: 120 + index * 24,
+              w: 440,
+              h: 300,
+              min: false,
+            })),
+          );
+          return;
+        }
+        if (row.code) {
+          setWins((current) => current.map((win) => (win.id === "main" ? { ...win, code: row.code as string } : win)));
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [session]);
+
+  useEffect(() => {
     if (mode !== "play") return;
     let cancelled = false;
     run({ kind: "preview", levelId: level }).then((response) => {
@@ -265,15 +306,20 @@ export function FarmGame() {
       setPlaying(nextLog.length > 0);
       const won = Boolean(response.won);
       if (!won) setError(response.error ? String(response.error) : null);
-      if (won) setCleared((current) => Math.max(current, level));
+      const clearedNow = Math.max(cleared, won ? level : 0);
+      if (won) setCleared(clearedNow);
       try {
         await saveProgress(session.token, {
           psSlug: ps.slug,
           status: won && level === 5 ? "completed" : "in_progress",
           score: won ? level : null,
           level: won ? level : null,
-          code: wins.find((win) => win.id === "main")?.code ?? "",
-          payload: { levelCode: Object.fromEntries(wins.map((win) => [win.name, win.code])), engine: "farmer-1.0" },
+          code: script.code,
+          payload: {
+            levelCode: Object.fromEntries(wins.map((win) => [win.name, win.code])),
+            windows: wins,
+            engine: "farmer-1.0",
+          },
           attempt: true,
         });
       } catch (err) {
