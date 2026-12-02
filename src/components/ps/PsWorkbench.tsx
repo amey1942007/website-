@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { problemBySlug, verticals } from "@/content/problem-statements";
 import { KinematicsLab } from "@/components/ps/KinematicsLab";
-import { DroneFarm } from "@/components/ps/DroneFarm";
+import { FarmGame } from "@/components/ps/FarmGame";
 import { FilterLab } from "@/components/ps/FilterLab";
 import { SubmissionForm } from "@/components/ps/SubmissionForm";
 import { useAuth } from "@/lib/auth";
@@ -36,7 +36,7 @@ export function PsWorkbench({ slug }: { slug: string }) {
       <div className="page-wrap">
         <section className="workbench">
           {problem.slug === "coding-kinematics" && <KinematicsLab />}
-          {problem.slug === "coding-drone-farm" && <DroneFarm />}
+          {problem.slug === "coding-drone-farm" && <FarmGame />}
           {problem.slug === "elec-filter" && <FilterLab />}
           {problem.slug === "mech-basketball" && (
             <>

@@ -27,9 +27,13 @@ Mechanics checked against the 1.0 builtin list and the published unlock-cost lad
 
 Graded sheets: 1 hay on 3×3, 2 carrots and trees, 3 a merged pumpkin worth at least 27, 4 a sorted cactus harvest worth at least 9, 5 a maze treasure worth 25 gold. Progress still saves through `recruit_save_progress`.
 
+## 3D view
+
+`src/components/ps/FarmWorld.tsx` draws the live frame with react-three-fiber. Tiles are instanced boxes. Crops, hedges, treasure, the dinosaur tail, and the apple are procedural meshes. The drone bobs, spins its rotors, and rolls on `do_a_flip`. Orbit controls zoom and pan. Narrow screens cap pixel ratio and turn antialiasing off. Inventory icons stay the original 2D marks. Credits: `docs/CREDITS.md`.
+
 ## Original asset list
 
-Drawn for this site. Not taken from the game. Sheet: `docs/previews/asset-sheet-farm.png`.
+Drawn for this site. Not taken from the game. Sheet: `docs/previews/asset-sheet-farm.png`. The farm view itself is the 3D scene, not that sheet.
 
 | Asset | States |
 | --- | --- |

@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useReducedMotion } from "framer-motion";
-import type { Mesh, Quaternion } from "three";
+import type { Group, Mesh, Quaternion } from "three";
 import { Quaternion as Q, Vector3 } from "three";
 
 const up = new Vector3(0, 1, 0);
@@ -57,7 +57,7 @@ function LineArm({ live }: { live: boolean }) {
       {[0, 1, 2].map((index) => (
         <mesh key={index} ref={(node) => { links.current[index] = node; }}>
           <cylinderGeometry args={[0.018, 0.018, 1, 6]} />
-          <meshBasicMaterial color="#1a4f86" />
+          <meshBasicMaterial color="#e6b325" />
         </mesh>
       ))}
       {[0, 1, 2, 3].map((index) => (
@@ -70,17 +70,34 @@ function LineArm({ live }: { live: boolean }) {
   );
 }
 
+function Machine({ live }: { live: boolean }) {
+  const group = useRef<Group>(null);
+  useFrame((state) => {
+    const t = live ? Math.min(1, state.clock.elapsedTime / 2.2) : 1;
+    if (group.current) group.current.scale.setScalar(0.2 + t * 0.8);
+  });
+  return (
+    <group ref={group}>
+      <LineArm live={live} />
+      <mesh position={[0, -0.55, 0]}>
+        <boxGeometry args={[1.6, 0.02, 0.9]} />
+        <meshBasicMaterial color="#f4f6f8" wireframe />
+      </mesh>
+    </group>
+  );
+}
+
 export function ThemeScene({ loop }: { vertical?: string; loop: boolean }) {
   const reduce = useReducedMotion();
   const live = Boolean(loop) && !reduce;
   return (
     <Canvas
-      camera={{ position: [0.15, 0.85, 3.4], fov: 40 }}
-      dpr={1}
+      camera={{ position: [0.2, 0.7, 3.2], fov: 38 }}
+      dpr={[1, 1.5]}
       gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
       frameloop={live ? "always" : "demand"}
     >
-      <LineArm live={live} />
+      <Machine live={live} />
     </Canvas>
   );
 }
