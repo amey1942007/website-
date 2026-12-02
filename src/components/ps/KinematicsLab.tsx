@@ -6,7 +6,7 @@ import { CodePane } from "@/components/editor/CodePane";
 import { ArmViz } from "@/components/ps/ArmViz";
 import { saveProgress } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { closeEnough, hiddenCases, TOLERANCE, visibleCases } from "@/lib/kinematics.mjs";
+import { closeEnough, TOLERANCE, visibleCases } from "@/lib/kinematics.mjs";
 import { useMyProgress } from "@/lib/useProgress";
 import { usePythonWorker, type KinResult } from "@/lib/usePythonWorker";
 
@@ -69,24 +69,38 @@ export function KinematicsLab() {
     if (!session) return;
     setBusy("submit");
     setError(null);
-    setMessage("Running hidden tests…");
+    setMessage("Running hidden checks…");
     try {
-      const hidden = hiddenCases();
-      const all = [...visible, ...hidden];
-      const results = await execute(all);
-      setVisibleResults(results.slice(0, 2));
-      const passed = results.filter((item) => item.pass).length;
-      const completed = passed === all.length;
-      setSummary(`${passed}/${all.length} tests passed`);
+      const spec = await fetch("/api/grade/kinematics", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "cases" }),
+      }).then((response) => response.json() as Promise<{ cases?: { lengths: number[]; angles: number[] }[]; error?: string }>);
+      if (!spec.cases) throw new Error(spec.error || "Could not load hidden checks");
+      const response = await run({ kind: "kinematics", code, cases: spec.cases });
+      if (!response.ok && response.error) throw new Error(String(response.error));
+      const raw = (response.results as KinResult[]) || [];
+      const grade = await fetch("/api/grade/kinematics", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          action: "grade",
+          results: raw.map((item) => ({ x: item.x, y: item.y })),
+        }),
+      }).then((res) => res.json() as Promise<{ passed: number; total: number }>);
+      const visibleResultsNow = await execute(visible);
+      setVisibleResults(visibleResultsNow);
+      const completed = grade.passed === grade.total && grade.total > 0;
+      setSummary(`${grade.passed}/${grade.total} hidden checks passed`);
       await saveProgress(session.token, {
         psSlug: ps.slug,
         status: completed ? "completed" : "submitted",
-        score: passed,
-        testsPassed: passed,
-        testsTotal: all.length,
+        score: grade.passed,
+        testsPassed: grade.passed,
+        testsTotal: grade.total,
         code,
         attempt: true,
-        payload: { tolerance: TOLERANCE },
+        payload: { tolerance: TOLERANCE, hidden: true },
       });
       setMessage(null);
     } catch (err) {

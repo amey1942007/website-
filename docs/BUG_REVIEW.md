@@ -16,6 +16,9 @@ Checked on 2 Dec 2026 against the local preview of this branch and the live site
 | The farm had no keyboard run/stop | Focus the farm and press Ctrl or Cmd Enter, or Escape while a run is playing. | Low | Yes |
 | The pixel farm's first render target crashed the canvas | Open the drone farm. The console reported `Cannot set properties of undefined (setting 'renderTarget')` and the view stayed black. | High | Yes |
 | `usePathname` on the flight watcher warned outside Suspense | Open any problem page and read the console. | Low | Yes |
+| Hidden kinematics answers shipped in the browser | Submit imported `hiddenCases()`, expected coordinates included. | High | Yes. The client receives inputs only. `/api/grade/kinematics` scores them and returns counts. |
+| Any token-check failure signed the user out | A network error from `recruit_me` cleared the stored session and showed "That session ended." | Medium | Yes. Only an explicit not-signed-in response does that. |
+| The voxel farm was hard to read | Wheat was thick orange slabs, the island base was black with red squares, the sky had diagonal colour bands, and the drone read as a dark blob. | High | Yes. Thin stalks with grain heads, furrowed dirt with grass and stone strata, a flat blue-grey sky, and a brass drone with rotor discs. |
 
 ## Checked and not a bug
 
@@ -35,4 +38,21 @@ Clips, before on the left of the pair:
 - `docs/previews/flight/before-mars-exit.mp4` and `after-mars-exit.mp4`
 - `docs/previews/flight/after-mobile-enter.mp4` and `after-mobile-exit.mp4` (390px, Neptune)
 
-Earth and Neptune were exercised the same way: each sprite source was `/space/planet-<id>.webp`, and each surface title matched the planet.
+Earth, Mars, and Neptune were recorded both ways. Each sprite is `/space/planet-<id>.webp`, and the surface title matches that planet. The clips are `docs/previews/flight/earth-enter.mp4`, `earth-exit.mp4`, `mars-enter.mp4`, `mars-exit.mp4`, `neptune-enter.mp4`, and `neptune-exit.mp4`.
+
+## Grading
+
+Forward kinematics Run shows 4 visible cases (inputs and expected tip). Submit runs 24 hidden cases in Pyodide and posts only the coordinates. The route compares them to expected values that are not imported by any client component. Stored `tests_passed` / `tests_total` are the hidden counts. Tolerance is `1e-6`. Hidden coverage includes a 1-link arm, zero angles, a negative angle, angles past 360°, a zero-length link, and a 1000-length link. A non-numeric return fails that case.
+
+Each farm level keeps its on-screen goal and, on Submit, runs 3 hidden worlds (different seeds, and where it still meets the goal a different size or start tile) with a tick limit. The panel shows `X/3 hidden checks passed`.
+
+| Level | Visible | Hidden |
+| --- | --- | --- |
+| Forward kinematics | 4 | 24 |
+| 1 Hay | 1 goal | 3 |
+| 2 Wood and carrots | 1 goal | 3 |
+| 3 Giant pumpkin | 1 goal | 3 |
+| 4 Sorted cactus | 1 goal | 3 |
+| 5 Maze treasure | 1 goal | 3 |
+
+`npm test` runs a reference solution and a known-wrong solution for every farm level and for the hidden kinematics set. Reference solutions pass every hidden check. Moving north once passes none. A constant `(0, 0)` tip fails the hidden arm cases. GitHub Actions runs `npm test`, `npm run lint`, and `npm run build`.

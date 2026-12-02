@@ -187,6 +187,7 @@ export function FarmGame() {
   const [itemTip, setItemTip] = useState<string | null>(null);
   const [tutorial, setTutorial] = useState(false);
   const [done, setDone] = useState(false);
+  const [hiddenNote, setHiddenNote] = useState<string | null>(null);
   const seq = useRef(1);
 
   useEffect(() => {
@@ -332,6 +333,69 @@ export function FarmGame() {
     }
   }
 
+  async function onSubmitHidden() {
+    if (!session) {
+      setError("Log in before submitting.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    setHiddenNote("Running hidden checks…");
+    try {
+      const spec = await fetch("/api/grade/farm", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "cases", level }),
+      }).then((response) => response.json() as Promise<{ cases?: { seed: number; size: number; startX: number; startY: number; maxTicks: number }[]; error?: string }>);
+      if (!spec.cases?.length) throw new Error(spec.error || "Could not load hidden checks");
+      const outcomes: { won: boolean; ticks: number }[] = [];
+      for (const item of spec.cases) {
+        const response = await run({
+          kind: "drone",
+          levelId: level,
+          code: script.code,
+          seed: item.seed,
+          size: item.size,
+          startX: item.startX,
+          startY: item.startY,
+          maxTicks: item.maxTicks,
+        });
+        const log = (response.log as DroneFrame[]) || [];
+        const last = log[log.length - 1];
+        outcomes.push({ won: Boolean(response.won), ticks: last?.ticks ?? 0 });
+      }
+      const grade = await fetch("/api/grade/farm", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "grade", level, outcomes }),
+      }).then((response) => response.json() as Promise<{ passed: number; total: number }>);
+      const completed = grade.passed === grade.total && grade.total > 0;
+      setHiddenNote(`${grade.passed}/${grade.total} hidden checks passed`);
+      if (completed) setCleared((current) => Math.max(current, level));
+      await saveProgress(session.token, {
+        psSlug: ps.slug,
+        status: completed && level === 5 ? "completed" : "in_progress",
+        score: grade.passed,
+        testsPassed: grade.passed,
+        testsTotal: grade.total,
+        level: completed ? level : null,
+        code: script.code,
+        payload: {
+          levelCode: Object.fromEntries(wins.map((win) => [win.name, win.code])),
+          windows: wins,
+          engine: "farmer-1.0",
+          hidden: true,
+        },
+        attempt: true,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Hidden checks failed");
+      setHiddenNote(null);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function addWindow() {
     seq.current += 1;
     const name = `f${seq.current}`;
@@ -411,12 +475,14 @@ export function FarmGame() {
               <input type="range" min={1} max={12} value={speed} onChange={(event) => setSpeed(Number(event.target.value))} />
             </label>
             <button type="button" className="gw-olive" onClick={addWindow}>+</button>
+            <button type="button" className="gw-olive" onClick={() => void onSubmitHidden()} disabled={busy}>Submit</button>
             <button type="button" className="gw-olive" onClick={() => setUnlocks(true)}>Unlocks</button>
           </div>
           {!unlocks ? <aside className="gw-objective">
             <h2>{ps.levels[level - 1]?.title}</h2>
             <p>{brief}</p>
             <p>{shown.ticks ?? 0} ticks</p>
+            {hiddenNote ? <p>{hiddenNote}</p> : <p>Submit runs the hidden checks.</p>}
           </aside> : null}
           {!unlocks && wins.map((win) => (
             <CodeWindow

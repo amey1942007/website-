@@ -256,6 +256,15 @@ finally:
     sys.settrace(None)
 `;
 
+function farmOptions(msg, preset) {
+  const options = Object.assign({}, preset, { seed: msg.seed || preset.seed || 1 });
+  if (msg.size) options.size = msg.size;
+  if (msg.startX != null) options.startX = msg.startX;
+  if (msg.startY != null) options.startY = msg.startY;
+  if (msg.maxTicks) options.maxTicks = msg.maxTicks;
+  return options;
+}
+
 function plainResults(jsonText) {
   const rows = JSON.parse(jsonText);
   return rows.map((row) => ({
@@ -272,7 +281,7 @@ self.onmessage = async (event) => {
   try {
     if (msg.kind === "preview") {
       const preset = FarmEngine.LEVELS[msg.levelId];
-      const sim = FarmEngine.createFarm(preset);
+      const sim = FarmEngine.createFarm(farmOptions(msg, preset));
       self.postMessage({ id, ok: true, initial: sim.snapshot(), meta: { ...sim.meta, title: preset.title, brief: preset.brief } });
       return;
     }
@@ -286,7 +295,7 @@ self.onmessage = async (event) => {
     }
     if (msg.kind === "drone") {
       const preset = FarmEngine.LEVELS[msg.levelId];
-      const sim = FarmEngine.createFarm(preset);
+      const sim = FarmEngine.createFarm(farmOptions(msg, preset));
       guardLanguage(String(msg.code || ""), sim.unlocks);
       py.globals.set("_api", {
         move: (dir) => sim.move(String(dir)),

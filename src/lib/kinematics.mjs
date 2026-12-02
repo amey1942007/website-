@@ -36,43 +36,15 @@ function roundCase(lengths, angles) {
   };
 }
 
-export const TOLERANCE = 1e-3;
+export const TOLERANCE = 1e-6;
 
 export function visibleCases() {
   return [
     roundCase([2, 2], [0, 90]),
     roundCase([3, 2, 2], [180, 90, 0]),
+    roundCase([4], [0]),
+    roundCase([2, 0], [-90, 30]),
   ];
-}
-
-function mulberry32(seed) {
-  let a = seed >>> 0;
-  return function rand() {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** 50 hidden cases, deterministic. Link counts run from 1 through 10. */
-export function hiddenCases() {
-  const rand = mulberry32(2026);
-  const cases = [];
-  for (let i = 0; i < 50; i += 1) {
-    const links = 1 + (i % 10);
-    const lengths = [];
-    const angles = [];
-    for (let k = 0; k < links; k += 1) {
-      lengths.push(0.2 + rand() * 4.8);
-      const span = rand();
-      const angle = span < 0.7 ? rand() * 360 : span < 0.85 ? -rand() * 720 : rand() * 720;
-      angles.push(angle);
-    }
-    cases.push(roundCase(lengths, angles));
-  }
-  return cases;
 }
 
 export function closeEnough(actual, expected) {

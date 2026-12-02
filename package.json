@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node scripts/test-kinematics.mjs && node scripts/test-filter.mjs && node scripts/test-drone.mjs && node scripts/test-farm.mjs"
+    "test": "node scripts/test-kinematics.mjs && node scripts/test-filter.mjs && node scripts/test-drone.mjs && node scripts/test-farm.mjs && node scripts/test-grade.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

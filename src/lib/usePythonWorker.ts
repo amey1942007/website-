@@ -25,6 +25,11 @@ type Job = {
   code?: string;
   cases?: unknown[];
   levelId?: number;
+  seed?: number;
+  size?: number;
+  startX?: number;
+  startY?: number;
+  maxTicks?: number;
 };
 
 export function usePythonWorker() {
