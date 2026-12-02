@@ -4,12 +4,14 @@ import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import {
+  CanvasTexture,
   InstancedMesh,
   NearestFilter,
   NoToneMapping,
   Object3D,
   SRGBColorSpace,
   type Group,
+  type Mesh,
   type Texture,
 } from "three";
 import type { DroneFrame } from "@/lib/usePythonWorker";
@@ -280,28 +282,32 @@ function Island({ frame }: { frame: DroneFrame }) {
   );
 }
 
+const BODY_R = 0.2;
+const ROTOR_D = BODY_R * 2 * 0.3;
+const ARM_REACH = 0.27;
+
 function Rotor({ position }: { position: [number, number, number] }) {
   const spin = useRef<Group>(null);
   useFrame((_, dt) => {
-    if (spin.current) spin.current.rotation.y += dt * 28;
+    if (spin.current) spin.current.rotation.y += dt * 34;
   });
   return (
     <group position={position}>
-      <mesh position={[0, 0.02, 0]}>
-        <cylinderGeometry args={[0.06, 0.06, 0.05, 8]} />
-        <meshLambertMaterial color="#d7a84a" />
-      </mesh>
-      <mesh position={[0, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.18, 16]} />
+      <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[ROTOR_D / 2, 14]} />
         <meshBasicMaterial color="#1a1612" />
       </mesh>
-      <group ref={spin} position={[0, 0.07, 0]}>
+      <mesh position={[0, 0.008, 0]}>
+        <cylinderGeometry args={[0.016, 0.016, 0.018, 8]} />
+        <meshLambertMaterial color="#c9963c" />
+      </mesh>
+      <group ref={spin} position={[0, 0.03, 0]}>
         <mesh>
-          <boxGeometry args={[0.34, 0.02, 0.06]} />
+          <boxGeometry args={[ROTOR_D, 0.012, 0.026]} />
           <meshLambertMaterial color="#16120e" />
         </mesh>
         <mesh rotation={[0, Math.PI / 2, 0]}>
-          <boxGeometry args={[0.34, 0.02, 0.06]} />
+          <boxGeometry args={[ROTOR_D, 0.012, 0.026]} />
           <meshLambertMaterial color="#2a241c" />
         </mesh>
       </group>
@@ -309,125 +315,183 @@ function Rotor({ position }: { position: [number, number, number] }) {
   );
 }
 
+function cropHeight(tile: Tile | undefined) {
+  if (!tile) return 1;
+  const stage = stageOf(tile);
+  const entity = tile.entity;
+  if (!entity || entity === "Grass") return stage === 0 ? 0.78 : stage === 1 ? 1.05 : 1.3;
+  if (entity === "Bush") return 0.62 + stage * 0.1;
+  if (entity === "Tree") return 0.85 + stage * 0.35;
+  if (entity === "Pumpkin" || entity === "Dead_Pumpkin") return 0.55;
+  if (entity === "Carrot") return 0.7;
+  if (entity === "Cactus") return 0.85;
+  if (entity === "Sunflower") return 1.05;
+  if (entity === "Hedge") return 1.1;
+  return 0.8;
+}
+
 function hoverHeight(grid: DroneFrame["grid"], x: number, y: number) {
   const size = grid.length;
   const tx = Math.max(0, Math.min(size - 1, Math.round(x)));
   const ty = Math.max(0, Math.min(size - 1, Math.round(y)));
-  const tile = grid[ty]?.[tx];
-  const stage = tile ? stageOf(tile) : 2;
-  const entity = tile?.entity;
-  const h = !entity || entity === "Grass" ? (stage === 0 ? 0.78 : stage === 1 ? 1.05 : 1.3) : 1.0;
-  return h + 0.42;
+  // Sprite top is cropHeight + 0.16. Keep the dome in the ears.
+  return cropHeight(grid[ty]?.[tx]) + 0.1;
 }
 
-function Drone({ x, y, hover, action, hat }: { x: number; y: number; hover: number; action: string; hat?: string }) {
-  const body = useRef<Group>(null);
+function softShadow() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 32);
+  grad.addColorStop(0, "rgba(18, 22, 14, 0.72)");
+  grad.addColorStop(0.42, "rgba(18, 22, 14, 0.34)");
+  grad.addColorStop(1, "rgba(18, 22, 14, 0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 64);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+function Drone({ x, y, hover, action, hat, size }: { x: number; y: number; hover: number; action: string; hat?: string; size: number }) {
+  const rig = useRef<Group>(null);
+  const face = useRef<Group>(null);
+  const shadow = useRef<Mesh>(null);
   const flip = useRef(0);
+  const shade = useMemo(() => softShadow(), []);
   useFrame((state, dt) => {
-    const group = body.current;
-    if (!group) return;
-    const bob = Math.sin(state.clock.elapsedTime * 3) * 0.03;
-    const dx = x - group.position.x;
-    const dz = y - group.position.z;
-    const step = Math.min(1, dt * 8);
-    group.position.x += dx * step;
-    group.position.z += dz * step;
-    const dy = hover + bob - group.position.y;
-    group.position.y += dy * Math.min(1, dt * 8);
+    const group = rig.current;
+    const head = face.current;
+    if (!group || !head) return;
+    const bob = Math.sin(state.clock.elapsedTime * 3.2) * 0.02;
     const cam = state.camera.position;
+    const towardX = cam.x - x;
+    const towardZ = cam.z - y;
+    const span = Math.hypot(towardX, towardZ) || 1;
+    // The wheat is a camera-facing plane through the tile. Sit the body
+    // just in front of that plane so the dome, arms and rotors stay visible
+    // over the tile instead of sinking into the sheaf or the sky behind it.
+    const pull = 0.46;
+    const edge = size - 1 + 0.06;
+    const goalX = Math.min(edge, Math.max(-0.06, x + (towardX / span) * pull));
+    const goalZ = Math.min(edge, Math.max(-0.06, y + (towardZ / span) * pull));
+    const step = Math.min(1, dt * 22);
+    group.position.x += (goalX - group.position.x) * step;
+    group.position.z += (goalZ - group.position.z) * step;
+    group.position.y += (hover + bob - group.position.y) * step;
     if (action === "flip") flip.current = Math.min(Math.PI * 2, flip.current + dt * 10);
     else flip.current *= 0.82;
-    group.rotation.order = "YXZ";
-    group.rotation.set(
-      Math.max(-0.12, Math.min(0.12, dz * 0.5)),
+    const lean = Math.max(-0.12, Math.min(0.12, (goalZ - group.position.z) * 0.4));
+    head.rotation.order = "YXZ";
+    head.rotation.set(
+      -0.18 + lean,
       Math.atan2(cam.x - group.position.x, cam.z - group.position.z) + flip.current,
-      Math.max(-0.16, Math.min(0.16, -dx * 0.8)),
+      Math.max(-0.14, Math.min(0.14, (group.position.x - goalX) * 0.6)),
     );
+    const blot = shadow.current;
+    if (blot) {
+      const shade = 0.16;
+      blot.position.set(
+        x + (towardX / span) * shade - group.position.x,
+        0.21 - group.position.y,
+        y + (towardZ / span) * shade - group.position.z,
+      );
+      blot.rotation.set(-Math.PI / 2, 0, 0);
+    }
   });
   return (
-    <group ref={body} position={[x, hover, y]} scale={1.2}>
-      <mesh scale={[1.05, 0.82, 1.05]}>
-        <sphereGeometry args={[0.24, 22, 16]} />
-        <meshLambertMaterial color="#e7c56a" />
+    <group ref={rig} position={[x, hover, y]}>
+      <mesh ref={shadow} position={[0, 0.205 - hover, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={2}>
+        <circleGeometry args={[0.3, 24]} />
+        <meshBasicMaterial map={shade ?? undefined} transparent depthWrite={false} color={shade ? "#ffffff" : "#2a2e28"} opacity={shade ? 1 : 0.35} />
       </mesh>
-      <mesh position={[0, 0.05, 0]} scale={[0.7, 0.32, 0.7]}>
-        <sphereGeometry args={[0.2, 16, 12]} />
-        <meshLambertMaterial color="#f6e09a" />
-      </mesh>
-      {[
-        [0.2, 0.2, Math.PI / 4],
-        [-0.2, 0.2, -Math.PI / 4],
-        [0.2, -0.2, -Math.PI / 4],
-        [-0.2, -0.2, Math.PI / 4],
-      ].map(([ax, az, rot]) => (
-        <mesh key={`${ax}-${az}`} position={[ax, 0.03, az]} rotation={[0, rot, 0]}>
-          <boxGeometry args={[0.26, 0.045, 0.07]} />
-          <meshLambertMaterial color="#d7a44a" />
+      <group ref={face}>
+        <mesh>
+          <sphereGeometry args={[BODY_R, 24, 18]} />
+          <meshLambertMaterial color="#e6c15a" />
         </mesh>
-      ))}
-      <mesh position={[0, -0.04, 0.2]}>
-        <boxGeometry args={[0.16, 0.1, 0.05]} />
-        <meshLambertMaterial color="#1c1612" />
-      </mesh>
-      <mesh position={[0, -0.04, 0.23]}>
-        <boxGeometry args={[0.09, 0.055, 0.02]} />
-        <meshBasicMaterial color="#7ec8e3" />
-      </mesh>
-      {hat === "Dinosaur_Hat" ? (
-        <mesh position={[0, 0.18, 0.02]}>
-          <boxGeometry args={[0.14, 0.08, 0.1]} />
-          <meshLambertMaterial color="#6aaa44" />
+        <mesh position={[0, 0.06, 0]} scale={[0.78, 0.55, 0.78]}>
+          <sphereGeometry args={[0.16, 16, 12]} />
+          <meshLambertMaterial color="#f4e2a0" />
         </mesh>
-      ) : null}
-      <Rotor position={[0.36, 0.08, 0.36]} />
-      <Rotor position={[-0.36, 0.08, 0.36]} />
-      <Rotor position={[0.36, 0.08, -0.36]} />
-      <Rotor position={[-0.36, 0.08, -0.36]} />
+        <mesh position={[0, -0.03, 0.16]}>
+          <boxGeometry args={[0.13, 0.09, 0.06]} />
+          <meshLambertMaterial color="#14110e" />
+        </mesh>
+        <mesh position={[0, -0.03, 0.192]}>
+          <boxGeometry args={[0.08, 0.05, 0.016]} />
+          <meshBasicMaterial color="#1c2830" />
+        </mesh>
+        {[
+          [1, 1],
+          [-1, 1],
+          [1, -1],
+          [-1, -1],
+        ].map(([sx, sz]) => (
+          <mesh key={`${sx}-${sz}`} position={[(sx * ARM_REACH) / 2, 0.02, (sz * ARM_REACH) / 2]} rotation={[0, Math.atan2(sx, sz), 0]}>
+            <boxGeometry args={[0.036, 0.024, Math.hypot(ARM_REACH, ARM_REACH)]} />
+            <meshLambertMaterial color="#d7a44a" />
+          </mesh>
+        ))}
+        {hat === "Dinosaur_Hat" ? (
+          <mesh position={[0, 0.16, 0.02]}>
+            <boxGeometry args={[0.12, 0.07, 0.09]} />
+            <meshLambertMaterial color="#6aaa44" />
+          </mesh>
+        ) : null}
+        <Rotor position={[ARM_REACH, 0.04, ARM_REACH]} />
+        <Rotor position={[-ARM_REACH, 0.04, ARM_REACH]} />
+        <Rotor position={[ARM_REACH, 0.04, -ARM_REACH]} />
+        <Rotor position={[-ARM_REACH, 0.04, -ARM_REACH]} />
+      </group>
     </group>
   );
 }
 
 function HarvestDust({ frame }: { frame: DroneFrame }) {
   const group = useRef<Group>(null);
-  const burst = useRef<{ x: number; z: number; start: number } | null>(null);
+  const burst = useRef<{ x: number; z: number; y: number; start: number } | null>(null);
   const seen = useRef(-1);
   const specks = useMemo(
     () =>
-      Array.from({ length: 36 }, (_, index) => ({
-        ang: (index / 36) * Math.PI * 2 + (index % 5) * 0.15,
-        speed: 0.7 + (index % 6) * 0.16,
-        spread: 0.08 + (index % 4) * 0.07,
-        color: ["#fff6c0", "#ffe08a", "#f6c84a", "#ffd56a", "#e8a020"][index % 5],
+      Array.from({ length: 32 }, (_, index) => ({
+        ang: (index / 32) * Math.PI * 2 + (index % 3) * 0.2,
+        speed: 1.35 + (index % 7) * 0.18,
+        spread: 0.12 + (index % 5) * 0.07,
+        color: ["#fff4b0", "#ffe07a", "#f6c43a", "#ffd35a", "#e8a018"][index % 5],
+        size: index % 4 === 0 ? 0.07 : 0.048,
       })),
     [],
   );
   useFrame((state) => {
-    const ageNow = burst.current ? state.clock.elapsedTime - burst.current.start : 9;
-    if (frame.action === "harvest" && (frame.ticks ?? 0) !== seen.current && ageNow > 0.2) {
-      burst.current = { x: frame.drone.x, z: frame.drone.y, start: state.clock.elapsedTime };
-      seen.current = frame.ticks ?? 0;
-    } else if (frame.action === "harvest") {
+    if (frame.action === "harvest" && (frame.ticks ?? 0) !== seen.current) {
+      const top = hoverHeight(frame.grid, frame.drone.x, frame.drone.y);
+      burst.current = { x: frame.drone.x, z: frame.drone.y, y: top + 0.05, start: state.clock.elapsedTime };
       seen.current = frame.ticks ?? 0;
     }
     const node = group.current;
     if (!node || !burst.current) return;
     const age = state.clock.elapsedTime - burst.current.start;
-    node.visible = age >= 0 && age < 1.15;
-    node.position.set(burst.current.x, 1.05, burst.current.z);
+    node.visible = age >= 0 && age < 1.05;
+    node.position.set(burst.current.x, burst.current.y, burst.current.z);
     node.children.forEach((child, index) => {
       const speck = specks[index];
-      const u = Math.min(1, age / 1.15);
-      child.position.set(Math.cos(speck.ang) * speck.spread * u * 1.8, u * speck.speed * 2.3, Math.sin(speck.ang) * speck.spread * u * 1.8);
-      const scale = u < 0.12 ? u / 0.12 : Math.max(0.15, 1 - (u - 0.12) / 0.9);
+      const u = Math.min(1, age / 1.05);
+      const drift = Math.sin(u * Math.PI) * speck.spread;
+      child.position.set(Math.cos(speck.ang) * drift, u * speck.speed, Math.sin(speck.ang) * drift);
+      const scale = u < 0.08 ? u / 0.08 : Math.max(0, 1 - (u - 0.12) / 0.88);
       child.scale.setScalar(scale);
     });
   });
   return (
     <group ref={group} visible={false}>
       {specks.map((speck, index) => (
-        <mesh key={index}>
-          <sphereGeometry args={[index % 5 === 0 ? 0.055 : 0.035, 6, 6]} />
-          <meshBasicMaterial color={speck.color} />
+        <mesh key={index} renderOrder={3}>
+          <sphereGeometry args={[speck.size, 6, 6]} />
+          <meshBasicMaterial color={speck.color} depthWrite={false} />
         </mesh>
       ))}
     </group>
@@ -464,7 +528,7 @@ function World({ frame, menu }: { frame: DroneFrame; menu: boolean }) {
       <directionalLight position={[4, 10, 6]} intensity={0.85} color="#fff8ee" />
       <Island frame={frame} />
       <CropField frame={frame} />
-      <Drone x={frame.drone.x} y={frame.drone.y} hover={hoverHeight(frame.grid, frame.drone.x, frame.drone.y)} action={frame.action} hat={frame.hat} />
+      <Drone x={frame.drone.x} y={frame.drone.y} hover={hoverHeight(frame.grid, frame.drone.x, frame.drone.y)} action={frame.action} hat={frame.hat} size={frame.grid.length} />
       <HarvestDust frame={frame} />
       <Rig size={frame.grid.length} menu={menu} />
     </>
