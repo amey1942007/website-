@@ -1,6 +1,6 @@
 # Bug review
 
-Checked on 2 Dec 2026 against the local preview of this branch and the live site `https://robotics-recruitment-2026.vercel.app`. Signed in with Amey's demo account using the mixed-case entry `2025Mt11690`. His password was not changed, and the farm was not run on his account, so his saved progress was left as it was. Admin was opened separately as `admin`.
+Checked on 2 Dec 2026 against the local preview of this branch and the live site. Signed in with a non-admin demo account, using a mixed-case form of its entry number. That account's password was not changed, and its farm script was not run, so its saved progress was left as it was. Admin was opened separately with the seeded admin account.
 
 | Bug | Repro | Severity | Fixed |
 | --- | --- | --- | --- |
@@ -18,15 +18,16 @@ Checked on 2 Dec 2026 against the local preview of this branch and the live site
 | `usePathname` on the flight watcher warned outside Suspense | Open any problem page and read the console. | Low | Yes |
 | Hidden kinematics answers shipped in the browser | Submit imported `hiddenCases()`, expected coordinates included. | High | Yes. The client receives inputs only. `/api/grade/kinematics` scores them and returns counts. |
 | Any token-check failure signed the user out | A network error from `recruit_me` cleared the stored session and showed "That session ended." | Medium | Yes. Only an explicit not-signed-in response does that. |
+| Sign-out could be undone by a token check still in flight | Hard-load a signed-in page and sign out before `recruit_me` returns. The response wrote the old token back into storage. | Medium | Yes. Sign-out bumps a generation the startup request must still match, and it will not write a token that storage no longer holds. |
 | The voxel farm was hard to read | Wheat was thick orange slabs, the island base was black with red squares, the sky had diagonal colour bands, and the drone read as a dark blob. | High | Yes. Thin stalks with grain heads, furrowed dirt with grass and stone strata, a flat blue-grey sky, and a brass drone with rotor discs. |
 
 ## Checked and not a bug
 
-Login is already case-insensitive. `recruit_login` compares `lower(entry_number)`, and the mixed-case entry signed in as `2025MT11690` both locally and on the live site. The form now trims the entry number before it is sent. Whitespace-only differences were already trimmed in SQL.
+Login is already case-insensitive. `recruit_login` compares `lower(entry_number)`, and a mixed-case entry signed in as the stored entry both locally and on the live site. The form now trims the entry number before it is sent. Whitespace-only differences were already trimmed in SQL.
 
-Admin (`admin` / `imgrot`) lists Amey, entry `2025MT11690`, hostel Udaigiri, with his progress cells unchanged.
+The seeded admin account lists that demo user with progress cells unchanged.
 
-These routes rendered: forward kinematics, the drone farm, basketball launcher, mechanism CAD, the power board, and filter blocks. The farm menu, the hay field, and the unlocks board (Pumpkins is on the tree) rendered in the new voxel style. The hay script was not executed on Amey's account.
+These routes rendered: forward kinematics, the drone farm, basketball launcher, mechanism CAD, the power board, and filter blocks. The farm menu, the hay field, and the unlocks board rendered in the new voxel style. The hay script was not executed on the demo account.
 
 ## Flights after the fix
 
