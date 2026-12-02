@@ -1,40 +1,21 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
+import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
+import { useTexture } from "@react-three/drei";
 import {
-  BoxGeometry,
-  BufferGeometry,
-  CanvasTexture,
-  Color,
-  DataTexture,
-  DepthTexture,
   InstancedMesh,
-  Matrix4,
-  Mesh,
-  MeshBasicMaterial,
-  MeshNormalMaterial,
-  MeshToonMaterial,
+  NearestFilter,
   NoToneMapping,
   Object3D,
-  OrthographicCamera,
-  PlaneGeometry,
-  RepeatWrapping,
-  Scene,
-  ShaderMaterial,
   SRGBColorSpace,
-  UnsignedIntType,
-  Vector2,
-  WebGLRenderTarget,
-  NearestFilter,
   type Group,
-  type Material,
   type Texture,
 } from "three";
 import type { DroneFrame } from "@/lib/usePythonWorker";
 
 type Tile = DroneFrame["grid"][number][number];
+type Spot = { x: number; z: number; h: number; w: number };
 
 const NEED: Record<string, number> = {
   Grass: 200,
@@ -46,69 +27,15 @@ const NEED: Record<string, number> = {
   Cactus: 400,
 };
 
-const swayShaders: { uniforms: { uTime: { value: number } } }[] = [];
+const TINTS = ["#ffffff", "#f7ffe8", "#fff8e4", "#f3fff6"];
+const PEBBLES = ["#8d847c", "#b7b0a6", "#6e6760", "#d5cfc4", "#4e4944", "#9a9186"];
 
-const gradient = new DataTexture(new Uint8Array([48, 58, 72, 255, 118, 124, 138, 255, 196, 188, 170, 255, 255, 244, 220, 255]), 4, 1);
-gradient.magFilter = NearestFilter;
-gradient.minFilter = NearestFilter;
-gradient.generateMipmaps = false;
-gradient.needsUpdate = true;
-
-const materials = new Map<string, MeshToonMaterial>();
-
-function materialFor(color: string, sway = 0) {
-  const key = `${color}:${sway}`;
-  const cached = materials.get(key);
-  if (cached) return cached;
-  const material = new MeshToonMaterial({ color, gradientMap: gradient });
-  if (sway > 0) {
-    material.customProgramCacheKey = () => key;
-    material.onBeforeCompile = (shader) => {
-      shader.uniforms.uTime = { value: 0 };
-      shader.uniforms.uStrength = { value: sway };
-      shader.vertexShader = shader.vertexShader
-        .replace("#include <common>", "#include <common>\nuniform float uTime;\nuniform float uStrength;")
-        .replace(
-          "#include <begin_vertex>",
-          `#include <begin_vertex>
-          float tip = smoothstep(0.05, 0.85, transformed.y);
-          float phase = transformed.x * 2.0;
-          #ifdef USE_INSTANCING
-            phase += instanceMatrix[3].x * 1.7 + instanceMatrix[3].z * 2.1;
-          #else
-            phase += modelMatrix[3].x * 1.7 + modelMatrix[3].z * 2.1;
-          #endif
-          transformed.x += sin(uTime * 1.7 + phase) * tip * tip * uStrength;
-          transformed.z += cos(uTime * 1.25 + phase) * tip * tip * uStrength * 0.45;`,
-        );
-      swayShaders.push(shader as unknown as { uniforms: { uTime: { value: number } } });
-    };
-  }
-  materials.set(key, material);
-  return material;
-}
-
-function pixelTexture(size: number, paint: (x: number, y: number) => string) {
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("canvas");
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      ctx.fillStyle = paint(x, y);
-      ctx.fillRect(x, y, 1, 1);
-    }
-  }
-  const texture = new CanvasTexture(canvas);
+function crisp(texture: Texture) {
   texture.magFilter = NearestFilter;
   texture.minFilter = NearestFilter;
   texture.generateMipmaps = false;
   texture.colorSpace = SRGBColorSpace;
-  texture.wrapS = RepeatWrapping;
-  texture.wrapT = RepeatWrapping;
   texture.needsUpdate = true;
-  return texture;
 }
 
 function stageOf(tile: Tile) {
@@ -117,266 +44,6 @@ function stageOf(tile: Tile) {
   if (t > 0.66) return 2;
   if (t > 0.28) return 1;
   return 0;
-}
-
-function SwayClock() {
-  useFrame((_, dt) => {
-    swayShaders.forEach((shader) => {
-      shader.uniforms.uTime.value += dt;
-    });
-  });
-  return null;
-}
-
-function Vox({
-  position,
-  size,
-  color,
-  sway = 0,
-}: {
-  position: [number, number, number];
-  size: [number, number, number];
-  color: string;
-  sway?: number;
-}) {
-  const material = useMemo(() => materialFor(color, sway), [color, sway]);
-  return (
-    <mesh position={position} material={material}>
-      <boxGeometry args={size} />
-    </mesh>
-  );
-}
-
-function Pop({ children }: { children: ReactNode }) {
-  const ref = useRef<Group>(null);
-  const life = useRef(0);
-  useFrame((_, dt) => {
-    life.current = Math.min(1, life.current + dt * 3.4);
-    const overshoot = life.current < 1 ? 1 + Math.sin(life.current * Math.PI) * 0.28 : 1;
-    ref.current?.scale.setScalar(0.25 + life.current * 0.75 * overshoot);
-  });
-  return <group ref={ref}>{children}</group>;
-}
-
-const TUFT = [
-  [0, 0],
-  [0.16, 0.08],
-  [-0.14, 0.1],
-  [0.08, -0.15],
-  [-0.1, -0.12],
-];
-
-function WheatField({ grid, quality }: { grid: Tile[][]; quality: "full" | "low" }) {
-  const stem = useMemo(() => {
-    const box = new BoxGeometry(0.055, 1, 0.055);
-    box.translate(0, 0.5, 0);
-    return box;
-  }, []);
-  const head = useMemo(() => {
-    const box = new BoxGeometry(0.13, 0.1, 0.08);
-    box.translate(0, 0.045, 0);
-    return box;
-  }, []);
-  const seed = useMemo(() => {
-    const box = new BoxGeometry(0.16, 0.07, 0.16);
-    box.translate(0, 0.035, 0);
-    return box;
-  }, []);
-  const green = useMemo(() => materialFor("#5a9a48", 0.07), []);
-  const gold = useMemo(() => materialFor("#e2b34a", 0.09), []);
-  const grain = useMemo(() => materialFor("#ffe7a0", 0.05), []);
-  const sprout = useMemo(() => materialFor("#6aaa44", 0.06), []);
-  const count = quality === "full" ? 5 : 3;
-  const buckets = useMemo(() => {
-    const seeds: { x: number; z: number; yaw: number; s: number }[] = [];
-    const stems: { x: number; z: number; yaw: number; s: number }[][] = [[], []];
-    const heads: { x: number; z: number; yaw: number; s: number }[] = [];
-    grid.forEach((row, y) => {
-      row.forEach((tile, x) => {
-        if (tile.ground === "Soil") return;
-        if (tile.entity && tile.entity !== "Grass") return;
-        const stage = stageOf({ ...tile, entity: "Grass" });
-        if (stage === 0) {
-          seeds.push({ x, z: y, yaw: 0, s: 1 });
-          return;
-        }
-        TUFT.slice(0, count).forEach(([ox, oz], i) => {
-          const yaw = ((x + i) % 5) * 0.15;
-          if (stage === 1) stems[0].push({ x: x + ox, z: y + oz, yaw, s: 0.22 + (i % 2) * 0.04 });
-          else {
-            const height = 0.52 + (i % 3) * 0.06;
-            stems[1].push({ x: x + ox, z: y + oz, yaw, s: height });
-            heads.push({ x: x + ox, z: y + oz, yaw, s: height });
-          }
-        });
-      });
-    });
-    return { seeds, stems, heads };
-  }, [grid, count]);
-  return (
-    <>
-      <WheatInstances geometry={seed} material={sprout} spots={buckets.seeds} />
-      <WheatInstances geometry={stem} material={green} spots={buckets.stems[0]} />
-      <WheatInstances geometry={stem} material={gold} spots={buckets.stems[1]} />
-      <WheatInstances geometry={head} material={grain} spots={buckets.heads} head />
-    </>
-  );
-}
-
-function WheatInstances({
-  geometry,
-  material,
-  spots,
-  head = false,
-}: {
-  geometry: BufferGeometry;
-  material: MeshToonMaterial;
-  spots: { x: number; z: number; yaw: number; s: number }[];
-  head?: boolean;
-}) {
-  const ref = useRef<InstancedMesh>(null);
-  const dummy = useMemo(() => new Object3D(), []);
-  const targets = useMemo(() => spots.map(() => new Matrix4()), [spots]);
-  useLayoutEffect(() => {
-    const mesh = ref.current;
-    if (!mesh) return;
-    spots.forEach((spot, index) => {
-      dummy.position.set(spot.x, head ? 0.08 + spot.s : 0.1, spot.z);
-      dummy.rotation.set(0, spot.yaw, 0);
-      dummy.scale.set(1, head ? 1 : spot.s, 1);
-      dummy.updateMatrix();
-      targets[index].copy(dummy.matrix);
-      mesh.setMatrixAt(index, dummy.matrix);
-    });
-    mesh.count = spots.length;
-    mesh.instanceMatrix.needsUpdate = true;
-  }, [spots, dummy, targets, head]);
-  useFrame((_, dt) => {
-    const mesh = ref.current;
-    if (!mesh || spots.length === 0) return;
-    const k = 1 - Math.exp(-dt * 5);
-    const el = mesh.instanceMatrix.array as Float32Array;
-    for (let i = 0; i < spots.length; i += 1) {
-      const base = i * 16;
-      const goal = targets[i].elements;
-      for (let n = 0; n < 16; n += 1) el[base + n] += (goal[n] - el[base + n]) * k;
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-  });
-  if (!spots.length) return null;
-  return <instancedMesh ref={ref} args={[geometry, material, Math.max(spots.length, 1)]} />;
-}
-
-function Pumpkin({ scale = 1, color = "#e07a1a" }: { scale?: number; color?: string }) {
-  return (
-    <group scale={scale}>
-      <Vox position={[0, 0.24, 0]} size={[0.5, 0.4, 0.5]} color={color} />
-      <Vox position={[0, 0.24, 0]} size={[0.56, 0.24, 0.34]} color={color === "#e07a1a" ? "#ffb03a" : color} />
-      <Vox position={[0, 0.48, 0]} size={[0.1, 0.16, 0.1]} color="#3f7a34" />
-      <Vox position={[0.08, 0.52, 0]} size={[0.16, 0.06, 0.1]} color="#6aaa44" sway={0.08} />
-    </group>
-  );
-}
-
-function Crop({ tile }: { tile: Tile }) {
-  const stage = stageOf(tile);
-  const entity = tile.entity;
-  if (!entity || entity === "Grass" || entity === "Hedge") return null;
-  const grow = 0.62 + stage * 0.22;
-  if (entity === "Bush") {
-    return (
-      <Pop>
-        <group scale={grow}>
-          <Vox position={[0, 0.18, 0]} size={[0.42, 0.28, 0.42]} color="#2f6a32" sway={0.08} />
-          <Vox position={[0.08, 0.32, 0.04]} size={[0.28, 0.22, 0.28]} color="#3f7a34" sway={0.1} />
-          {stage > 1 ? <Vox position={[0.12, 0.28, 0.16]} size={[0.08, 0.08, 0.08]} color="#d4541c" /> : null}
-        </group>
-      </Pop>
-    );
-  }
-  if (entity === "Tree") {
-    return (
-      <Pop>
-        <group scale={0.75 + stage * 0.28}>
-          <Vox position={[0, 0.28, 0]} size={[0.16, 0.5, 0.16]} color="#6b4224" />
-          <Vox position={[0, 0.68, 0]} size={[0.58, 0.36, 0.58]} color="#2f6a32" sway={0.12} />
-          <Vox position={[0.08, 0.9, 0.04]} size={[0.36, 0.26, 0.36]} color="#6aaa44" sway={0.16} />
-        </group>
-      </Pop>
-    );
-  }
-  if (entity === "Carrot") {
-    return (
-      <Pop>
-        <group scale={grow}>
-          <Vox position={[0, 0.1, 0]} size={[0.16, 0.16, 0.16]} color="#e07a1a" />
-          <Vox position={[0, 0.24, 0]} size={[0.12, 0.16, 0.12]} color="#ffb03a" />
-          <Vox position={[0, 0.36, 0]} size={[0.16, 0.1, 0.12]} color="#3f7a34" sway={0.12} />
-        </group>
-      </Pop>
-    );
-  }
-  if (entity === "Pumpkin") return <Pop><Pumpkin scale={0.7 + stage * 0.22} /></Pop>;
-  if (entity === "Dead_Pumpkin") return <Pop><Pumpkin scale={0.9} color="#6d6a62" /></Pop>;
-  if (entity === "Sunflower") {
-    return (
-      <Pop>
-        <group scale={grow}>
-          <Vox position={[0, 0.28, 0]} size={[0.08, 0.5, 0.08]} color="#3f7a34" sway={0.12} />
-          <Vox position={[0, 0.58, 0]} size={[0.36, 0.12, 0.36]} color="#ffb03a" sway={0.16} />
-          <Vox position={[0, 0.58, 0]} size={[0.14, 0.14, 0.14]} color="#6b4224" />
-        </group>
-      </Pop>
-    );
-  }
-  if (entity === "Cactus") {
-    const extra = tile.extra ?? 0;
-    const h = 0.36 + Math.min(9, extra) * 0.05;
-    return (
-      <Pop>
-        <group>
-          <Vox position={[0, h / 2, 0]} size={[0.18, h, 0.18]} color="#3f8a44" />
-          {extra > 2 ? <Vox position={[0.18, h * 0.55, 0]} size={[0.22, 0.1, 0.12]} color="#4e9a52" /> : null}
-          {extra > 5 ? <Vox position={[-0.18, h * 0.72, 0]} size={[0.2, 0.1, 0.12]} color="#2f6a34" /> : null}
-        </group>
-      </Pop>
-    );
-  }
-  if (entity === "Treasure") {
-    return (
-      <group position={[0, 0.16, 0]}>
-        <Vox position={[0, 0.16, 0]} size={[0.62, 0.32, 0.42]} color="#8a5a32" />
-        <Vox position={[0, 0.36, 0]} size={[0.68, 0.12, 0.48]} color="#6b4224" />
-        <Vox position={[0, 0.36, 0]} size={[0.7, 0.04, 0.16]} color="#e2b34a" />
-        <Vox position={[0, 0.22, 0.22]} size={[0.1, 0.1, 0.04]} color="#ffb03a" />
-      </group>
-    );
-  }
-  if (entity === "Apple") return <Apple />;
-  return null;
-}
-
-function Apple() {
-  return (
-    <Pop>
-      <group>
-        <Vox position={[0, 0.16, 0]} size={[0.22, 0.2, 0.22]} color="#d4541c" />
-        <Vox position={[0.04, 0.28, 0]} size={[0.1, 0.06, 0.08]} color="#3f7a34" />
-      </group>
-    </Pop>
-  );
-}
-
-function Dino() {
-  return (
-    <group>
-      <Vox position={[0, 0.22, 0]} size={[0.42, 0.22, 0.18]} color="#6aaa44" />
-      <Vox position={[0.24, 0.36, 0]} size={[0.18, 0.16, 0.14]} color="#8fce6a" />
-      <Vox position={[-0.28, 0.2, 0]} size={[0.22, 0.08, 0.08]} color="#3f7a34" />
-      <Vox position={[0.08, 0.08, 0.08]} size={[0.08, 0.16, 0.08]} color="#2f6a32" />
-      <Vox position={[-0.08, 0.08, 0.08]} size={[0.08, 0.16, 0.08]} color="#2f6a32" />
-    </group>
-  );
 }
 
 function mergedPumpkins(grid: Tile[][]) {
@@ -409,169 +76,200 @@ function mergedPumpkins(grid: Tile[][]) {
   return { giant, groups };
 }
 
-function Tiles({ grid, dirt, grass }: { grid: Tile[][]; dirt: Texture; grass: Texture }) {
-  const soilMat = useMemo(() => new MeshToonMaterial({ map: dirt, color: "#d7b08a", gradientMap: gradient }), [dirt]);
-  const grassMat = useMemo(() => new MeshToonMaterial({ map: grass, color: "#ffffff", gradientMap: gradient }), [grass]);
-  const soil = useMemo(() => grid.flatMap((row, y) => row.map((tile, x) => ({ tile, x, y })).filter((spot) => spot.tile.ground === "Soil")), [grid]);
-  const lawn = useMemo(() => grid.flatMap((row, y) => row.map((tile, x) => ({ tile, x, y })).filter((spot) => spot.tile.ground !== "Soil")), [grid]);
+function CropField({ frame }: { frame: DroneFrame }) {
+  const textures = useTexture({
+    w0: "/farm/wheat-0.png",
+    w1: "/farm/wheat-1.png",
+    w2: "/farm/wheat-2.png",
+    bush: "/farm/bush.png",
+    pumpkin: "/farm/pumpkin.png",
+    carrot: "/farm/carrot.png",
+    tree: "/farm/tree.png",
+    cactus: "/farm/cactus.png",
+    sunflower: "/farm/sunflower.png",
+  });
+  useLayoutEffect(() => {
+    Object.values(textures).forEach((texture) => crisp(texture));
+  }, [textures]);
+  const { spots, giants } = useMemo(() => {
+    const lists: Record<string, Spot[]> = {
+      w0: [], w1: [], w2: [], bush: [], pumpkin: [], dead: [], carrot: [], tree: [], cactus: [], sunflower: [],
+    };
+    const merged = mergedPumpkins(frame.grid);
+    frame.grid.forEach((row, y) => {
+      row.forEach((tile, x) => {
+        const stage = stageOf(tile);
+        const entity = tile.entity;
+        if (merged.giant.has(`${x},${y}`)) return;
+        if (!entity || entity === "Grass") {
+          const h = stage === 0 ? 0.5 : stage === 1 ? 0.78 : 0.98;
+          lists[`w${stage}`].push({ x, z: y, h, w: 1.02 });
+          return;
+        }
+        if (entity === "Bush") lists.bush.push({ x, z: y, h: 0.62 + stage * 0.1, w: 0.78 + stage * 0.08 });
+        if (entity === "Pumpkin") lists.pumpkin.push({ x, z: y, h: 0.48 + stage * 0.16, w: 0.55 + stage * 0.16 });
+        if (entity === "Dead_Pumpkin") lists.dead.push({ x, z: y, h: 0.5, w: 0.58 });
+        if (entity === "Carrot") lists.carrot.push({ x, z: y, h: 0.55 + stage * 0.2, w: 0.38 });
+        if (entity === "Tree") lists.tree.push({ x, z: y, h: 0.85 + stage * 0.35, w: 0.7 + stage * 0.2 });
+        if (entity === "Cactus") lists.cactus.push({ x, z: y, h: 0.7 + Math.min(8, tile.extra ?? 0) * 0.06, w: 0.42 });
+        if (entity === "Sunflower") lists.sunflower.push({ x, z: y, h: 1.05, w: 0.72 });
+      });
+    });
+    const big = merged.groups.map((group) => {
+      const xs = group.map((spot) => spot[0]);
+      const ys = group.map((spot) => spot[1]);
+      const side = Math.max(...xs) - Math.min(...xs) + 1;
+      return {
+        x: (Math.min(...xs) + Math.max(...xs)) / 2,
+        z: (Math.min(...ys) + Math.max(...ys)) / 2,
+        h: 0.7 * side,
+        w: 0.78 * side,
+      };
+    });
+    return { spots: lists, giants: big };
+  }, [frame.grid]);
   return (
     <>
-      <TileBatch spots={soil} material={soilMat} wet="#6e5844" dry="#d7b08a" />
-      <TileBatch spots={lawn} material={grassMat} wet="#6e5844" dry="#ffffff" />
+      <Billboards texture={textures.w0} spots={spots.w0} />
+      <Billboards texture={textures.w1} spots={spots.w1} />
+      <Billboards texture={textures.w2} spots={spots.w2} />
+      <Billboards texture={textures.bush} spots={spots.bush} />
+      <Billboards texture={textures.pumpkin} spots={spots.pumpkin} />
+      <Billboards texture={textures.pumpkin} spots={spots.dead} tint="#8a8a86" />
+      <Billboards texture={textures.carrot} spots={spots.carrot} />
+      <Billboards texture={textures.tree} spots={spots.tree} />
+      <Billboards texture={textures.cactus} spots={spots.cactus} />
+      <Billboards texture={textures.sunflower} spots={spots.sunflower} />
+      <Billboards texture={textures.pumpkin} spots={giants} />
     </>
   );
 }
 
-function TileBatch({
-  spots,
-  material,
-  wet,
-  dry,
-}: {
-  spots: { tile: Tile; x: number; y: number }[];
-  material: Material;
-  wet: string;
-  dry: string;
-}) {
+function Billboards({ texture, spots, tint = "#ffffff" }: { texture: Texture; spots: Spot[]; tint?: string }) {
   const ref = useRef<InstancedMesh>(null);
   const dummy = useMemo(() => new Object3D(), []);
+  const count = Math.max(spots.length, 1);
   useLayoutEffect(() => {
     const mesh = ref.current;
     if (!mesh) return;
-    const wetColor = new Color(wet);
-    const dryColor = new Color(dry);
+    mesh.count = spots.length;
+    mesh.instanceMatrix.needsUpdate = true;
+  }, [spots]);
+  useFrame((state) => {
+    const mesh = ref.current;
+    if (!mesh || spots.length === 0) return;
+    const t = state.clock.elapsedTime;
     spots.forEach((spot, index) => {
-      dummy.position.set(spot.x, 0.06, spot.y);
-      dummy.rotation.set(0, 0, 0);
-      dummy.scale.set(1, 1, 1);
+      const sway = Math.sin(t * 1.15 + spot.x * 1.7 + spot.z * 0.8) * 0.045;
+      dummy.position.set(spot.x, spot.h * 0.5 + 0.16, spot.z);
+      dummy.scale.set(spot.w, spot.h, 1);
+      dummy.lookAt(state.camera.position);
+      dummy.rotateZ(sway);
       dummy.updateMatrix();
       mesh.setMatrixAt(index, dummy.matrix);
-      mesh.setColorAt(index, (spot.tile.water ?? 0) > 0.2 ? wetColor : dryColor);
     });
     mesh.count = spots.length;
     mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  }, [spots, dummy, wet, dry]);
+  });
   if (!spots.length) return null;
   return (
-    <instancedMesh ref={ref} args={[undefined, material, Math.max(spots.length, 1)]}>
-      <boxGeometry args={[0.985, 0.1, 0.985]} />
+    <instancedMesh key={count} ref={ref} args={[undefined, undefined, count]} frustumCulled={false}>
+      <planeGeometry args={[1, 1]} />
+      <meshBasicMaterial map={texture} color={tint} transparent alphaTest={0.35} />
     </instancedMesh>
   );
 }
 
-function Field({ frame, quality }: { frame: DroneFrame; quality: "full" | "low" }) {
-  const maps = useMemo(
-    () => ({
-      dirt: pixelTexture(32, (x, y) => {
-        const furrow = y % 8 < 2;
-        const speck = (x * 5 + y * 3) % 17 === 0;
-        if (furrow) return "#6e4524";
-        if (speck) return "#c4894a";
-        return "#a56b3a";
-      }),
-      grass: pixelTexture(16, (x, y) => {
-        const n = (x * 3 + y * 5) % 5;
-        if (n === 0) return "#2f6a32";
-        if (n === 1) return "#8fce6a";
-        return "#3f7a34";
-      }),
-    }),
-    [],
-  );
+function Island({ frame }: { frame: DroneFrame }) {
+  const grass = useTexture("/farm/grass.png");
+  useLayoutEffect(() => {
+    crisp(grass);
+  }, [grass]);
   const size = frame.grid.length;
   const mid = (size - 1) / 2;
-  const { giant, groups } = useMemo(() => mergedPumpkins(frame.grid), [frame.grid]);
-  const hedge = useMemo(() => materialFor("#2f6a32"), []);
-  const hedgeTop = useMemo(() => materialFor("#6aaa44", 0.06), []);
-  const water = useMemo(
-    () =>
-      new MeshBasicMaterial({
-        color: "#3aa0d8",
-        transparent: true,
-        opacity: 0.42,
-        depthWrite: false,
-      }),
-    [],
-  );
-  useFrame((state) => {
-    // eslint-disable-next-line react-hooks/immutability -- shared water shimmer
-    water.opacity = 0.28 + Math.sin(state.clock.elapsedTime * 3.1) * 0.14;
-  });
-  const span = size + 0.72;
-
+  const span = size + 0.55;
+  const pebbles = useMemo(() => {
+    const list: { x: number; y: number; z: number; r: number; color: string }[] = [];
+    const count = Math.max(10, size * 6);
+    for (let i = 0; i < count; i += 1) {
+      const along = -span / 2 + ((i + 0.35) / count) * span;
+      const y = -0.12 - (i % 3) * 0.13;
+      const r = 0.07 + (i % 4) * 0.028;
+      list.push({ x: mid + along, y, z: mid + span / 2 - r * 0.15, r, color: PEBBLES[i % PEBBLES.length] });
+    }
+    return list;
+  }, [mid, size, span]);
   return (
     <group>
-      <mesh position={[mid, -0.72, mid]} material={materialFor("#6a6258")}>
-        <boxGeometry args={[span - 0.34, 0.24, span - 0.34]} />
+      <mesh position={[mid, -0.34, mid]}>
+        <boxGeometry args={[span, 0.68, span]} />
+        <meshLambertMaterial color="#9a6840" />
       </mesh>
-      <mesh position={[mid, -0.48, mid]} material={materialFor("#8d5a32")}>
-        <boxGeometry args={[span - 0.12, 0.28, span - 0.12]} />
+      <mesh position={[mid, 0.015, mid]}>
+        <boxGeometry args={[size - 0.02, 0.08, size - 0.02]} />
+        <meshLambertMaterial color="#2a5c1c" />
       </mesh>
-      <mesh position={[mid, -0.28, mid]}>
-        <boxGeometry args={[span + 0.08, 0.16, span + 0.08]} />
-        <meshToonMaterial map={maps.grass} color="#ffffff" gradientMap={gradient} />
-      </mesh>
-      <mesh position={[mid, -0.16, mid]} material={materialFor("#7a4e2c")}>
-        <boxGeometry args={[size - 0.04, 0.05, size - 0.04]} />
-      </mesh>
-      <Tiles grid={frame.grid} dirt={maps.dirt} grass={maps.dirt} />
-      <WheatField grid={frame.grid} quality={quality} />
       {frame.grid.map((row, y) =>
         row.map((tile, x) => {
-          const wet = (tile.water ?? 0) > 0.2;
-          const hidePumpkin = giant.has(`${x},${y}`);
+          const soil = tile.ground === "Soil";
+          const tint = TINTS[(x * 3 + y) % TINTS.length];
           return (
-            <group key={`${x}-${y}-${tile.entity ?? "g"}-${stageOf(tile)}-${tile.extra ?? 0}`} position={[x, 0, y]}>
+            <group key={`${x}-${y}`}>
+              <mesh position={[x, 0.1, y]}>
+                <boxGeometry args={[0.84, 0.2, 0.84]} />
+                <meshLambertMaterial color={soil ? "#b08958" : "#4f8a34"} />
+                <meshLambertMaterial color={soil ? "#b08958" : "#4f8a34"} />
+                <meshLambertMaterial map={soil ? undefined : grass} color={soil ? "#d7b27a" : tint} />
+                <meshLambertMaterial color={soil ? "#8d6844" : "#3c7428"} />
+                <meshLambertMaterial color={soil ? "#b08958" : "#4f8a34"} />
+                <meshLambertMaterial color={soil ? "#b08958" : "#4f8a34"} />
+              </mesh>
+              {(tile.water ?? 0) > 0.2 ? (
+                <mesh position={[x, 0.2, y]} rotation={[-Math.PI / 2, 0, 0]}>
+                  <planeGeometry args={[0.72, 0.72]} />
+                  <meshBasicMaterial color="#3aa0d8" transparent opacity={0.35} depthWrite={false} />
+                </mesh>
+              ) : null}
               {tile.entity === "Hedge" ? (
-                <group position={[0, 0.16, 0]}>
-                  <mesh position={[0, 0.55, 0]} material={hedge}>
-                    <boxGeometry args={[0.92, 1.1, 0.92]} />
+                <mesh position={[x, 0.7, y]}>
+                  <boxGeometry args={[0.9, 1.1, 0.9]} />
+                  <meshLambertMaterial color="#2f7a32" />
+                </mesh>
+              ) : null}
+              {tile.entity === "Treasure" ? (
+                <group position={[x, 0.28, y]}>
+                  <mesh position={[0, 0.12, 0]}>
+                    <boxGeometry args={[0.62, 0.28, 0.42]} />
+                    <meshLambertMaterial color="#8a5a32" />
                   </mesh>
-                  <mesh position={[0, 1.12, 0]} material={hedgeTop}>
-                    <boxGeometry args={[0.84, 0.22, 0.84]} />
+                  <mesh position={[0, 0.3, 0]}>
+                    <boxGeometry args={[0.68, 0.1, 0.48]} />
+                    <meshLambertMaterial color="#e2b34a" />
                   </mesh>
                 </group>
               ) : null}
-              {wet ? (
-                <mesh position={[0, 0.18, 0]} rotation={[-Math.PI / 2, 0, 0]} material={water}>
-                  <planeGeometry args={[0.78, 0.78]} />
-                </mesh>
-              ) : null}
-              {hidePumpkin ? null : <Crop tile={tile} />}
             </group>
           );
         }),
       )}
-      {groups.map((group) => {
-        const xs = group.map((spot) => spot[0]);
-        const ys = group.map((spot) => spot[1]);
-        const side = Math.max(...xs) - Math.min(...xs) + 1;
-        const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
-        const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
-        return (
-          <group key={`giant-${cx}-${cy}`} position={[cx, 0, cy]}>
-            <Pop>
-              <Pumpkin scale={0.55 * side} />
-            </Pop>
-          </group>
-        );
-      })}
+      {pebbles.map((stone, index) => (
+        <mesh key={`p-${index}`} position={[stone.x, stone.y, stone.z]}>
+          <sphereGeometry args={[stone.r, 10, 8]} />
+          <meshLambertMaterial color={stone.color} />
+        </mesh>
+      ))}
       {frame.apple ? (
-        <group position={[frame.apple.x, 0, frame.apple.y]}>
-          <Apple />
-        </group>
+        <mesh position={[frame.apple.x, 0.28, frame.apple.y]}>
+          <sphereGeometry args={[0.16, 12, 10]} />
+          <meshLambertMaterial color="#d4541c" />
+        </mesh>
       ) : null}
       {(frame.tail ?? []).map((part, index) => (
-        <group key={`tail-${index}`} position={[part.x, 0, part.y]}>
-          <Vox position={[0, 0.12, 0]} size={[0.16, 0.16, 0.16]} color="#6aaa44" />
-        </group>
+        <mesh key={`tail-${index}`} position={[part.x, 0.16, part.y]}>
+          <boxGeometry args={[0.46, 0.16, 0.28]} />
+          <meshLambertMaterial color={index % 2 ? "#6aaa44" : "#3f7a34"} />
+        </mesh>
       ))}
-      {frame.hat === "Dinosaur_Hat" ? (
-        <group position={[frame.drone.x - 0.7, 0, frame.drone.y]}>
-          <Dino />
-        </group>
-      ) : null}
     </group>
   );
 }
@@ -579,17 +277,31 @@ function Field({ frame, quality }: { frame: DroneFrame; quality: "full" | "low" 
 function Rotor({ position }: { position: [number, number, number] }) {
   const spin = useRef<Group>(null);
   useFrame((_, dt) => {
-    if (spin.current) spin.current.rotation.y += dt * 24;
+    if (spin.current) spin.current.rotation.y += dt * 28;
   });
   return (
     <group position={position}>
-      <Vox position={[0, 0, 0]} size={[0.1, 0.08, 0.1]} color="#a56b3a" />
-      <mesh position={[0, 0.07, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.2, 14]} />
-        <meshBasicMaterial color="#2c261f" transparent opacity={0.42} depthWrite={false} side={2} />
+      <mesh position={[0, 0.02, 0]}>
+        <cylinderGeometry args={[0.06, 0.06, 0.05, 8]} />
+        <meshLambertMaterial color="#d7a84a" />
       </mesh>
-      <group ref={spin} position={[0, 0.09, 0]}>
-        <Vox position={[0, 0, 0]} size={[0.34, 0.02, 0.05]} color="#4a4038" />
+      <mesh position={[0, 0.045, 0]}>
+        <cylinderGeometry args={[0.15, 0.15, 0.02, 14]} />
+        <meshLambertMaterial color="#e2b45a" />
+      </mesh>
+      <mesh position={[0, 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.16, 16]} />
+        <meshBasicMaterial color="#2a241c" transparent opacity={0.22} depthWrite={false} />
+      </mesh>
+      <group ref={spin} position={[0, 0.07, 0]}>
+        <mesh>
+          <boxGeometry args={[0.3, 0.018, 0.045]} />
+          <meshLambertMaterial color="#3a3228" />
+        </mesh>
+        <mesh rotation={[0, Math.PI / 2, 0]}>
+          <boxGeometry args={[0.3, 0.018, 0.045]} />
+          <meshLambertMaterial color="#2a241c" />
+        </mesh>
       </group>
     </group>
   );
@@ -597,147 +309,110 @@ function Rotor({ position }: { position: [number, number, number] }) {
 
 function Drone({ x, y, action, hat }: { x: number; y: number; action: string; hat?: string }) {
   const body = useRef<Group>(null);
-  const dust = useRef<Group>(null);
-  const puff = useRef(0);
-  const travel = useRef(false);
   const flip = useRef(0);
-  const squares = useMemo(() => Array.from({ length: 8 }, (_, i) => i), []);
-
   useFrame((state, dt) => {
     const group = body.current;
     if (!group) return;
-    const bob = Math.sin(state.clock.elapsedTime * 3.2) * 0.04;
+    const bob = Math.sin(state.clock.elapsedTime * 3) * 0.035;
     const dx = x - group.position.x;
     const dz = y - group.position.z;
-    const dist = Math.hypot(dx, dz);
-    if (dist > 0.22) travel.current = true;
-    if (travel.current && dist < 0.045) {
-      travel.current = false;
-      puff.current = 0.5;
-    }
     group.position.x += dx * Math.min(1, dt * 6);
     group.position.z += dz * Math.min(1, dt * 6);
-    group.position.y = 1.05 + bob;
-    group.rotation.z = Math.max(-0.38, Math.min(0.38, -dx * 1.5));
-    group.rotation.x = Math.max(-0.38, Math.min(0.38, dz * 1.5));
-    if (action === "flip") flip.current = Math.min(Math.PI * 2, flip.current + dt * 9);
-    else flip.current *= 0.86;
-    group.rotation.y = flip.current;
-    if (dust.current) {
-      puff.current = Math.max(0, puff.current - dt);
-      dust.current.visible = puff.current > 0;
-      dust.current.children.forEach((child, index) => {
-        const rise = (0.5 - puff.current) * 0.9 + index * 0.02;
-        child.position.y = rise;
-        child.position.x = Math.cos(index) * (0.18 + rise);
-        child.position.z = Math.sin(index * 1.7) * (0.18 + rise);
-      });
-    }
+    group.position.y = 1.08 + bob;
+    const cam = state.camera.position;
+    if (action === "flip") flip.current = Math.min(Math.PI * 2, flip.current + dt * 10);
+    else flip.current *= 0.82;
+    group.rotation.order = "YXZ";
+    group.rotation.set(
+      Math.max(-0.12, Math.min(0.12, dz * 0.5)),
+      Math.atan2(cam.x - group.position.x, cam.z - group.position.z) + flip.current,
+      Math.max(-0.16, Math.min(0.16, -dx * 0.8)),
+    );
   });
-
   return (
-    <group ref={body} position={[x, 1.05, y]}>
-      <group scale={1.35}>
-        <Vox position={[0, 0, 0]} size={[0.46, 0.2, 0.32]} color="#e2a04a" />
-        <Vox position={[0.28, 0.02, 0]} size={[0.28, 0.08, 0.1]} color="#f0c36a" />
-        <Vox position={[-0.28, 0.02, 0]} size={[0.28, 0.08, 0.1]} color="#f0c36a" />
-        <Vox position={[0, 0.02, 0.28]} size={[0.1, 0.08, 0.28]} color="#d4923e" />
-        <Vox position={[0, 0.02, -0.28]} size={[0.1, 0.08, 0.28]} color="#d4923e" />
-        <Vox position={[0, -0.02, 0.2]} size={[0.16, 0.1, 0.08]} color="#2a241c" />
-        <Vox position={[0, -0.02, 0.25]} size={[0.08, 0.06, 0.03]} color="#7ec8e3" />
-        {hat === "Straw_Hat" || !hat ? (
-          <group position={[0, 0.16, 0]}>
-            <Vox position={[0, 0, 0]} size={[0.34, 0.04, 0.34]} color="#e2c27a" />
-            <Vox position={[0, 0.07, 0]} size={[0.16, 0.1, 0.16]} color="#c9a15a" />
-          </group>
-        ) : null}
-        <Rotor position={[0.46, 0.08, 0]} />
-        <Rotor position={[-0.46, 0.08, 0]} />
-        <Rotor position={[0, 0.08, 0.46]} />
-        <Rotor position={[0, 0.08, -0.46]} />
-      </group>
-      <mesh position={[0, -0.86, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.42, 16]} />
-        <meshBasicMaterial color="#1a120c" transparent opacity={0.32} depthWrite={false} />
+    <group ref={body} position={[x, 1.08, y]}>
+      <mesh scale={[1.05, 0.82, 1.05]}>
+        <sphereGeometry args={[0.2, 22, 16]} />
+        <meshLambertMaterial color="#e7c56a" />
       </mesh>
-      <group ref={dust} position={[0, -0.84, 0]} visible={false}>
-        {squares.map((index) => (
-          <mesh key={index}>
-            <planeGeometry args={[0.1, 0.1]} />
-            <meshBasicMaterial color={index % 2 ? "#c4a574" : "#8a6244"} />
-          </mesh>
-        ))}
-      </group>
+      <mesh position={[0, 0.05, 0]} scale={[0.7, 0.32, 0.7]}>
+        <sphereGeometry args={[0.2, 16, 12]} />
+        <meshLambertMaterial color="#f6e09a" />
+      </mesh>
+      {[
+        [0.2, 0.2, Math.PI / 4],
+        [-0.2, 0.2, -Math.PI / 4],
+        [0.2, -0.2, -Math.PI / 4],
+        [-0.2, -0.2, Math.PI / 4],
+      ].map(([ax, az, rot]) => (
+        <mesh key={`${ax}-${az}`} position={[ax, 0.03, az]} rotation={[0, rot, 0]}>
+          <boxGeometry args={[0.26, 0.045, 0.07]} />
+          <meshLambertMaterial color="#d7a44a" />
+        </mesh>
+      ))}
+      <mesh position={[0, -0.04, 0.2]}>
+        <boxGeometry args={[0.16, 0.1, 0.05]} />
+        <meshLambertMaterial color="#1c1612" />
+      </mesh>
+      <mesh position={[0, -0.04, 0.23]}>
+        <boxGeometry args={[0.09, 0.055, 0.02]} />
+        <meshBasicMaterial color="#7ec8e3" />
+      </mesh>
+      {hat === "Dinosaur_Hat" ? (
+        <mesh position={[0, 0.18, 0.02]}>
+          <boxGeometry args={[0.14, 0.08, 0.1]} />
+          <meshLambertMaterial color="#6aaa44" />
+        </mesh>
+      ) : null}
+      <Rotor position={[0.36, 0.08, 0.36]} />
+      <Rotor position={[-0.36, 0.08, 0.36]} />
+      <Rotor position={[0.36, 0.08, -0.36]} />
+      <Rotor position={[-0.36, 0.08, -0.36]} />
     </group>
   );
 }
 
 function HarvestDust({ frame }: { frame: DroneFrame }) {
-  const ref = useRef<Group>(null);
-  const active = frame.action === "harvest" || frame.action === "till" || frame.action === "plant" || frame.action === "use";
-  const color = frame.action === "harvest" ? "#e6c36a" : frame.action === "use" ? "#7ec8e3" : "#c4a574";
-  const squares = useMemo(() => Array.from({ length: 10 }, (_, i) => i), []);
-  useFrame((state) => {
-    const group = ref.current;
-    if (!group) return;
-    const t = state.clock.elapsedTime;
-    group.children.forEach((child, index) => {
-      const rise = ((t * 0.8 + index * 0.17) % 1) * 0.7;
-      const ang = index * 0.9;
-      child.position.set(Math.cos(ang) * (0.15 + rise * 0.4), rise, Math.sin(ang) * (0.15 + rise * 0.4));
-      child.quaternion.copy(state.camera.quaternion);
-    });
-  });
-  if (!active) return null;
-  return (
-    <group ref={ref} position={[frame.drone.x, 0.28, frame.drone.y]}>
-      {squares.map((index) => (
-        <mesh key={index}>
-          <planeGeometry args={[index % 3 === 0 ? 0.12 : 0.08, index % 3 === 0 ? 0.12 : 0.08]} />
-          <meshBasicMaterial color={color} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-function Sky() {
-  const cloud = useMemo(
+  const group = useRef<Group>(null);
+  const burst = useRef<{ x: number; z: number; start: number } | null>(null);
+  const seen = useRef(-1);
+  const specks = useMemo(
     () =>
-      pixelTexture(16, (x, y) => {
-        const dx = x - 8;
-        const dy = y - 8;
-        const puff = dx * dx + dy * dy < 28 || (dx - 4) * (dx - 4) + (dy + 1) * (dy + 1) < 14;
-        return puff ? "#e7eef4" : "rgba(0,0,0,0)";
-      }),
+      Array.from({ length: 36 }, (_, index) => ({
+        ang: (index / 36) * Math.PI * 2 + (index % 5) * 0.15,
+        speed: 0.7 + (index % 6) * 0.16,
+        spread: 0.08 + (index % 4) * 0.07,
+        color: ["#fff6c0", "#ffe08a", "#f6c84a", "#ffd56a", "#e8a020"][index % 5],
+      })),
     [],
   );
-  const puff = useRef<Group>(null);
-  useLayoutEffect(() => {
-    puff.current?.traverse((obj) => obj.layers.set(1));
-  }, []);
   useFrame((state) => {
-    const group = puff.current;
-    if (!group) return;
-    const t = state.clock.elapsedTime;
-    group.children.forEach((child, index) => {
-      child.position.x = (index - 2.5) * 3.2 + Math.sin(t * 0.15 + index) * 0.35;
-      const mat = (child as Mesh).material as MeshBasicMaterial;
-      if (index > 4) mat.opacity = 0.35 + Math.sin(t * 1.4 + index) * 0.25;
+    const ageNow = burst.current ? state.clock.elapsedTime - burst.current.start : 9;
+    if (frame.action === "harvest" && (frame.ticks ?? 0) !== seen.current && ageNow > 0.2) {
+      burst.current = { x: frame.drone.x, z: frame.drone.y, start: state.clock.elapsedTime };
+      seen.current = frame.ticks ?? 0;
+    } else if (frame.action === "harvest") {
+      seen.current = frame.ticks ?? 0;
+    }
+    const node = group.current;
+    if (!node || !burst.current) return;
+    const age = state.clock.elapsedTime - burst.current.start;
+    node.visible = age >= 0 && age < 1.15;
+    node.position.set(burst.current.x, 1.05, burst.current.z);
+    node.children.forEach((child, index) => {
+      const speck = specks[index];
+      const u = Math.min(1, age / 1.15);
+      child.position.set(Math.cos(speck.ang) * speck.spread * u * 1.8, u * speck.speed * 2.3, Math.sin(speck.ang) * speck.spread * u * 1.8);
+      const scale = u < 0.12 ? u / 0.12 : Math.max(0.15, 1 - (u - 0.12) / 0.9);
+      child.scale.setScalar(scale);
     });
   });
   return (
-    <group ref={puff}>
-      {Array.from({ length: 5 }, (_, index) => (
-        <mesh key={`cloud-${index}`} position={[(index - 2) * 3, 3.2 + (index % 2), -4 - index]} rotation={[0, 0.2, 0]}>
-          <planeGeometry args={[1.6, 0.7]} />
-          <meshBasicMaterial map={cloud} transparent depthWrite={false} />
-        </mesh>
-      ))}
-      {Array.from({ length: 8 }, (_, index) => (
-        <mesh key={`star-${index}`} position={[((index * 3) % 7) - 3, 2.4 + (index % 3) * 0.4, -6]}>
-          <planeGeometry args={[0.06, 0.06]} />
-          <meshBasicMaterial color="#f4f7ff" transparent opacity={0.8} />
+    <group ref={group} visible={false}>
+      {specks.map((speck, index) => (
+        <mesh key={index}>
+          <sphereGeometry args={[index % 5 === 0 ? 0.055 : 0.035, 6, 6]} />
+          <meshBasicMaterial color={speck.color} />
         </mesh>
       ))}
     </group>
@@ -746,196 +421,54 @@ function Sky() {
 
 function Rig({ size, menu }: { size: number; menu: boolean }) {
   const camera = useThree((state) => state.camera);
+  const view = useThree((state) => state.size);
   useLayoutEffect(() => {
     const mid = (size - 1) / 2;
-    const dist = menu ? 4.2 : size * 1.85 + 3.1;
-    if (menu) {
-      camera.position.set(2.05, 1.72, 2.35);
-      camera.lookAt(0.05, 0.9, 0);
-    } else {
-      camera.position.set(mid + dist * 0.15, dist * 0.72, mid + dist * 0.95);
-      camera.lookAt(mid, 0.15, mid);
-    }
+    const aspect = view.width / Math.max(view.height, 1);
+    const fov = 20 * (Math.PI / 180);
+    const hFov = 2 * Math.atan(Math.tan(fov / 2) * aspect);
+    const contentH = 3.4;
+    const contentW = size + 1.6;
+    const widthShare = menu ? 0.34 : aspect > 1.15 ? 0.4 : 0.62;
+    const distH = contentH / 0.52 / (2 * Math.tan(fov / 2));
+    const distW = contentW / widthShare / (2 * Math.tan(hFov / 2));
+    const dist = Math.max(distH, distW);
+    const elev = 42 * (Math.PI / 180);
+    camera.position.set(mid, Math.sin(elev) * dist * 0.92, mid + Math.cos(elev) * dist);
+    const shift = menu || aspect < 1.05 ? 0 : contentW * 0.38;
+    const lookY = aspect < 1.05 ? 1.7 : 0.15;
+    camera.lookAt(mid - shift, lookY, mid);
     camera.updateProjectionMatrix();
-  }, [camera, menu, size]);
-  const mid = (size - 1) / 2;
-  return (
-    <OrbitControls
-      makeDefault
-      enablePan={!menu}
-      enableRotate={!menu}
-      minPolarAngle={0.55}
-      maxPolarAngle={1.15}
-      minDistance={menu ? 1.6 : 2.4}
-      maxDistance={size * 4 + 6}
-      target={menu ? [0.05, 0.9, 0] : [mid, 0.25, mid]}
-    />
-  );
-}
-
-const pixelShader = {
-  uniforms: {
-    tColor: { value: null as Texture | null },
-    tNormal: { value: null as Texture | null },
-    tDepth: { value: null as Texture | null },
-    texel: { value: new Vector2(1 / 320, 1 / 180) },
-  },
-  vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
-  fragmentShader: `
-    varying vec2 vUv;
-    uniform sampler2D tColor;
-    uniform sampler2D tNormal;
-    uniform sampler2D tDepth;
-    uniform vec2 texel;
-    void main() {
-      vec3 color = texture2D(tColor, vUv).rgb;
-      float d = texture2D(tDepth, vUv).r;
-      float edgeD = 0.0;
-      edgeD = max(edgeD, abs(d - texture2D(tDepth, vUv + vec2(texel.x, 0.0)).r));
-      edgeD = max(edgeD, abs(d - texture2D(tDepth, vUv - vec2(texel.x, 0.0)).r));
-      edgeD = max(edgeD, abs(d - texture2D(tDepth, vUv + vec2(0.0, texel.y)).r));
-      edgeD = max(edgeD, abs(d - texture2D(tDepth, vUv - vec2(0.0, texel.y)).r));
-      vec3 n = texture2D(tNormal, vUv).rgb;
-      float edgeN = 0.0;
-      edgeN += distance(n, texture2D(tNormal, vUv + vec2(texel.x, 0.0)).rgb);
-      edgeN += distance(n, texture2D(tNormal, vUv + vec2(0.0, texel.y)).rgb);
-      float sky = step(0.998, d);
-      float edge = clamp(smoothstep(0.018, 0.05, edgeD) + smoothstep(0.62, 0.95, edgeN) * 0.55, 0.0, 1.0);
-      edge *= 1.0 - sky;
-      vec3 poster = floor(color * 8.0 + 0.5) / 8.0;
-      gl_FragColor = vec4(mix(poster, vec3(0.05, 0.06, 0.08), edge * 0.7), 1.0);
-    }
-  `,
-};
-
-function makeTarget(width: number, height: number, depth: boolean) {
-  const target = new WebGLRenderTarget(width, height);
-  target.texture.minFilter = NearestFilter;
-  target.texture.magFilter = NearestFilter;
-  target.texture.generateMipmaps = false;
-  if (depth) {
-    const texture = new DepthTexture(width, height);
-    texture.type = UnsignedIntType;
-    texture.minFilter = NearestFilter;
-    texture.magFilter = NearestFilter;
-    target.depthTexture = texture;
-  }
-  return target;
-}
-
-function PixelPass() {
-  const { gl, scene, camera, size } = useThree();
-  const pass = useRef<{
-    material: ShaderMaterial;
-    quadScene: Scene;
-    quadCamera: OrthographicCamera;
-    normalMat: MeshNormalMaterial;
-    color: WebGLRenderTarget | null;
-    normal: WebGLRenderTarget | null;
-  } | null>(null);
-  if (pass.current == null) {
-    const material = new ShaderMaterial({
-      uniforms: {
-        tColor: { value: null },
-        tNormal: { value: null },
-        tDepth: { value: null },
-        texel: { value: new Vector2() },
-      },
-      vertexShader: pixelShader.vertexShader,
-      fragmentShader: pixelShader.fragmentShader,
-      depthTest: false,
-      depthWrite: false,
-      toneMapped: false,
-    });
-    const quadScene = new Scene();
-    const quadCamera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    quadScene.add(new Mesh(new PlaneGeometry(2, 2), material));
-    pass.current = {
-      material,
-      quadScene,
-      quadCamera,
-      normalMat: new MeshNormalMaterial(),
-      color: null,
-      normal: null,
-    };
-  }
-
-  useLayoutEffect(() => {
-    camera.layers.enable(1);
-  }, [camera]);
-
-  // eslint-disable-next-line react-hooks/immutability -- one-frame normal pass, restored before the callback returns
-  useFrame(() => {
-    const bag = pass.current;
-    if (!bag) return;
-    const scale = size.width < 800 ? 3 : 2.5;
-    const width = Math.max(112, Math.floor(size.width / scale));
-    const height = Math.max(84, Math.floor(size.height / scale));
-    if (!bag.color || bag.color.width !== width || bag.color.height !== height) {
-      bag.color?.dispose();
-      bag.normal?.dispose();
-      bag.color = makeTarget(width, height, true);
-      bag.normal = makeTarget(width, height, false);
-    }
-    const colorTarget = bag.color;
-    const normalTarget = bag.normal;
-    if (!colorTarget || !normalTarget) return;
-    const prevTarget = gl.getRenderTarget();
-    const prevOverride = scene.overrideMaterial;
-    const normalCamera = camera.clone();
-    normalCamera.layers.disable(1);
-    camera.layers.enable(1);
-    gl.setRenderTarget(colorTarget);
-    gl.render(scene, camera);
-    // The normal pass borrows the scene material for one render, then puts it back.
-    // eslint-disable-next-line react-hooks/immutability
-    scene.overrideMaterial = bag.normalMat;
-    gl.setRenderTarget(normalTarget);
-    gl.clear();
-    gl.render(scene, normalCamera);
-    // eslint-disable-next-line react-hooks/immutability
-    scene.overrideMaterial = prevOverride;
-    bag.material.uniforms.tColor.value = colorTarget.texture;
-    bag.material.uniforms.tNormal.value = normalTarget.texture;
-    bag.material.uniforms.tDepth.value = colorTarget.depthTexture;
-    bag.material.uniforms.texel.value.set(1 / width, 1 / height);
-    gl.setRenderTarget(null);
-    gl.render(bag.quadScene, bag.quadCamera);
-    gl.setRenderTarget(prevTarget);
-  }, 1);
-
+  }, [camera, menu, size, view.height, view.width]);
   return null;
 }
 
-function World({ frame, quality, menu }: { frame: DroneFrame; quality: "full" | "low"; menu: boolean }) {
+function World({ frame, menu }: { frame: DroneFrame; menu: boolean }) {
   return (
     <>
-      <color attach="background" args={["#8aa0b0"]} />
-      <Sky />
-      <hemisphereLight args={["#d5e2ee", "#8a6244", 0.4]} />
-      <ambientLight intensity={0.18} />
-      <directionalLight position={[8, 12, 4]} intensity={1.45} color="#ffd7a8" />
-      <directionalLight position={[-6, 5, -3]} intensity={0.55} color="#9eb4d4" />
-      <SwayClock />
-      <Field frame={frame} quality={quality} />
+      <color attach="background" args={["#9aa7ae"]} />
+      <hemisphereLight args={["#f7f8f6", "#d9c2a4", 0.95]} />
+      <ambientLight intensity={0.55} />
+      <directionalLight position={[4, 10, 6]} intensity={0.85} color="#fff8ee" />
+      <Island frame={frame} />
+      <CropField frame={frame} />
       <Drone x={frame.drone.x} y={frame.drone.y} action={frame.action} hat={frame.hat} />
       <HarvestDust frame={frame} />
       <Rig size={frame.grid.length} menu={menu} />
-      <PixelPass />
     </>
   );
 }
 
 export function FarmWorld({ frame, menu = false }: { frame: DroneFrame; menu?: boolean }) {
-  const quality = typeof window !== "undefined" && window.matchMedia("(max-width: 800px), (prefers-reduced-motion: reduce)").matches ? "low" : "full";
   return (
     <Canvas
-      dpr={1}
-      shadows={false}
-      camera={{ fov: 34, near: 0.1, far: 90, position: [4, 4, 6] }}
-      gl={{ antialias: false, powerPreference: "high-performance", toneMapping: NoToneMapping }}
+      camera={{ fov: 20, near: 0.1, far: 200, position: [2, 8, 16] }}
+      gl={{ antialias: true, toneMapping: NoToneMapping }}
+      dpr={[1, 2]}
     >
-      <World frame={frame} quality={quality} menu={menu} />
+      <Suspense fallback={null}>
+        <World frame={frame} menu={menu} />
+      </Suspense>
     </Canvas>
   );
 }

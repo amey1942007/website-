@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, createContext, useCallback, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { PlanetId } from "./planets";
 
@@ -40,6 +40,16 @@ function reduced() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+function approachBox(): Box {
+  const size = Math.min(window.innerWidth, window.innerHeight) * 0.86;
+  return {
+    left: (window.innerWidth - size) / 2,
+    top: (window.innerHeight - size) / 2,
+    width: size,
+    height: size,
+  };
+}
+
 function coverBox(): Box {
   const size = Math.max(window.innerWidth, window.innerHeight) * 2.4;
   return {
@@ -74,6 +84,58 @@ function mark(planet: PlanetId | null) {
     delete root.dataset.flight;
     root.classList.remove("px-flight-on");
   }
+}
+
+function SpeedLines() {
+  const rays = useMemo(
+    () =>
+      Array.from({ length: 64 }, (_, index) => {
+        const angle = (index / 64) * Math.PI * 2 + ((index * 13) % 5) * 0.03;
+        const inner = 18 + (index % 5) * 1.1;
+        const outer = 46 + (index % 4) * 3.5;
+        return {
+          x1: 50 + Math.cos(angle) * inner,
+          y1: 50 + Math.sin(angle) * inner,
+          x2: 50 + Math.cos(angle) * outer,
+          y2: 50 + Math.sin(angle) * outer,
+          width: index % 9 === 0 ? 0.34 : index % 3 === 0 ? 0.2 : 0.12,
+          opacity: 0.72 + (index % 4) * 0.07,
+          dash: undefined,
+        };
+      }),
+    [],
+  );
+  const stars = useMemo(
+    () =>
+      Array.from({ length: 48 }, (_, index) => ({
+        cx: (index * 53) % 100,
+        cy: (index * 31) % 100,
+        r: index % 8 === 0 ? 0.5 : 0.24,
+      })),
+    [],
+  );
+  return (
+    <svg className="px-flight-rays" viewBox="0 0 100 100" aria-hidden>
+      <rect width="100" height="100" fill="#070910" />
+      {stars.map((star, index) => (
+        <circle key={`s-${index}`} cx={star.cx} cy={star.cy} r={star.r} fill="#ffffff" />
+      ))}
+      {rays.map((ray, index) => (
+        <line
+          key={`r-${index}`}
+          x1={ray.x1}
+          y1={ray.y1}
+          x2={ray.x2}
+          y2={ray.y2}
+          stroke="#ffffff"
+          strokeWidth={ray.width}
+          strokeOpacity={ray.opacity}
+          strokeDasharray={ray.dash}
+          strokeLinecap="square"
+        />
+      ))}
+    </svg>
+  );
 }
 
 export function FlightProvider({ children }: { children: ReactNode }) {
@@ -123,11 +185,11 @@ export function FlightProvider({ children }: { children: ReactNode }) {
     }
     busy.current = true;
     show({ planet, box: from, jump: true, opacity: 1, mode: "in", veil: "dim" });
-    later(() => glide(coverBox()), 40);
+    later(() => glide(approachBox()), 40);
     later(() => {
       window.scrollTo(0, 0);
       router.push(`/planet/${planet}`, { scroll: false });
-    }, MOVE + 90);
+    }, MOVE + 460);
   }, [glide, later, router, show]);
 
   const returning = useCallback((planet: PlanetId) => {
@@ -210,6 +272,12 @@ export function FlightProvider({ children }: { children: ReactNode }) {
       {view ? (
         <>
           <div className={`px-flight-veil ${view.veil === "solid" ? "is-solid" : ""} ${view.veil === "dim" ? "is-dim" : ""}`} />
+          {view.mode === "in" && view.box.width > 480 ? (
+            <>
+              <SpeedLines />
+              <p className="px-flight-label">Entering {view.planet}</p>
+            </>
+          ) : null}
           <img
             className={`px-flight-sprite ${view.jump ? "is-jump" : "is-move"}`}
             src={`/space/planet-${view.planet}.webp`}

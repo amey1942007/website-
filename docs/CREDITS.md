@@ -1,6 +1,6 @@
 # Credits
 
-The drone farm scene is drawn as original voxel geometry: cubes assembled in `src/components/ps/farm/FarmScene.tsx`, with 16×16 textures generated in that file (`NearestFilter`, no mipmaps). The chunky drone, wheat, pumpkins, hedges, chest, and tiles are those cubes, lit with stepped toon shading and a low-resolution pixel pass. Nothing is taken from The Farmer Was Replaced.
+The drone farm is an original 3D scene in `src/components/ps/farm/FarmScene.tsx`. Crops are camera-facing quads with crisp pixel-art textures painted by `scripts/paint-farm.py` (64–176px, `NearestFilter`, no mipmaps, no outline pass, no low-resolution screen pass). The drone, grass slab, soil, and pebbles are geometry in that file. Nothing is taken from The Farmer Was Replaced.
 
 The CC0 packs below remain in the repository from the earlier smooth farm. The current scene does not load them.
 
