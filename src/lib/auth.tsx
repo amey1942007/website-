@@ -64,8 +64,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setSession(next);
         setReady(true);
       })
-      .catch(() => {
+      .catch((err: unknown) => {
         if (cancelled) return;
+        const message = err instanceof Error ? err.message : "";
+        if (!/not signed in/i.test(message)) return;
         window.localStorage.removeItem(STORAGE_KEY);
         window.sessionStorage.setItem("recruit.session.ended", "1");
         setSession(null);
