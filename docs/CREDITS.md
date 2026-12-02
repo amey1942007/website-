@@ -1,6 +1,8 @@
 # Credits
 
-The farm uses designed 3D models and textures released as CC0. Nothing is taken from The Farmer Was Replaced.
+The drone farm scene is drawn as original voxel geometry: cubes assembled in `src/components/ps/farm/FarmScene.tsx`, with 16×16 textures generated in that file (`NearestFilter`, no mipmaps). The chunky drone, wheat, pumpkins, hedges, chest, and tiles are those cubes, lit with stepped toon shading and a low-resolution pixel pass. Nothing is taken from The Farmer Was Replaced.
+
+The CC0 packs below remain in the repository from the earlier smooth farm. The current scene does not load them.
 
 | File | Source | Licence |
 | --- | --- | --- |

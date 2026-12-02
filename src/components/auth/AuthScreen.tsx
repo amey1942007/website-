@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { club } from "@/content/problem-statements";
 import { useAuth } from "@/lib/auth";
@@ -34,14 +34,21 @@ export function AuthScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    if (window.sessionStorage.getItem("recruit.session.ended") !== "1") return;
+    window.sessionStorage.removeItem("recruit.session.ended");
+    queueMicrotask(() => setError("That session ended. Sign in again."));
+  }, []);
+
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError(null);
     try {
+      const entry = entryNumber.trim();
       const user = mode === "login"
-        ? await login(entryNumber, password)
-        : await register({ name, mobile, entryNumber, hostel, password });
+        ? await login(entry, password)
+        : await register({ name, mobile, entryNumber: entry, hostel, password });
       router.push(user.isAdmin ? "/admin" : "/home");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not continue");

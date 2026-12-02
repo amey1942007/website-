@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { planets, type PlanetId } from "./planets";
 import { useMyProgress } from "@/lib/useProgress";
 import { useAuth } from "@/lib/auth";
+import { useFlight } from "./Flight";
 
 type Place = "beside" | "above";
 
@@ -41,6 +42,7 @@ function Arrow({ dir }: { dir: "left" | "right" }) {
 export function PlanetSurface({ id }: { id: PlanetId }) {
   const planet = planets[id];
   const router = useRouter();
+  const flight = useFlight();
   const { logout } = useAuth();
   const { rows } = useMyProgress();
   const sites = [
@@ -70,7 +72,7 @@ export function PlanetSurface({ id }: { id: PlanetId }) {
           );
         })}
       </div>
-      <button type="button" className="px-back" onClick={() => router.push("/home")}>
+      <button type="button" className="px-back" onClick={() => flight.returning(id)}>
         <Arrow dir="left" />
         Back
       </button>

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import type { MouseEvent } from "react";
 import { planets, type PlanetId } from "./planets";
+import { useFlight } from "./Flight";
 
 const order: PlanetId[] = ["earth", "mars", "neptune"];
 
@@ -25,17 +25,14 @@ function makeStars(count: number) {
 const stars = makeStars(58);
 
 export function SystemMap() {
-  const router = useRouter();
-  const [fly, setFly] = useState<PlanetId | null>(null);
+  const flight = useFlight();
 
-  function pick(id: PlanetId) {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      router.push(`/planet/${id}`);
-      return;
-    }
-    setFly(id);
-    window.setTimeout(() => router.push(`/planet/${id}`), 720);
+  function pick(id: PlanetId, event: MouseEvent<HTMLButtonElement>) {
+    if (flight.busy) return;
+    const img = event.currentTarget.querySelector("img");
+    const rect = img?.getBoundingClientRect();
+    if (!rect) return;
+    flight.depart(id, { left: rect.left, top: rect.top, width: rect.width, height: rect.height });
   }
 
   return (
@@ -70,7 +67,7 @@ export function SystemMap() {
       </header>
       <div className="px-orbit">
         {order.map((id) => (
-          <button key={id} type="button" className={`px-world ${fly === id ? "is-zooming" : ""}`} onClick={() => pick(id)}>
+          <button key={id} type="button" data-planet={id} className="px-world" onClick={(event) => pick(id, event)}>
             <img src={`/space/planet-${id}.webp`} alt="" width={460} height={460} />
             <b>{planets[id].name}</b>
             <small>{planets[id].title}</small>
@@ -82,7 +79,6 @@ export function SystemMap() {
         <i className="px-spark is-mark" />
         <span />
       </div>
-      {fly ? <div className="px-fly" style={{ backgroundImage: "url(/space/03-fly-in-earth.webp)" }} /> : null}
     </main>
   );
 }

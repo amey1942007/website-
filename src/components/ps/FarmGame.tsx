@@ -46,9 +46,9 @@ const highlight = HighlightStyle.define([
 ]);
 
 const editorTheme = EditorView.theme({
-  "&": { height: "100%", background: "#2b2b2b", color: "#e8e6e3", fontSize: "14px" },
+  "&": { height: "100%", background: "#10141c", color: "#e8eef8", fontSize: "14px" },
   ".cm-scroller": { fontFamily: '"IBM Plex Mono", ui-monospace, monospace', lineHeight: "1.45" },
-  ".cm-gutters": { background: "#2b2b2b", color: "#6d6d6d", border: "none" },
+  ".cm-gutters": { background: "#10141c", color: "#8ea0b8", border: "none" },
   ".cm-activeLine": { background: "rgba(255,255,255,0.06)" },
   ".cm-activeLineGutter": { background: "transparent" },
   "&.cm-focused": { outline: "none" },
@@ -187,6 +187,7 @@ export function FarmGame() {
   const [itemTip, setItemTip] = useState<string | null>(null);
   const [tutorial, setTutorial] = useState(false);
   const [done, setDone] = useState(false);
+  const [hiddenNote, setHiddenNote] = useState<string | null>(null);
   const seq = useRef(1);
 
   useEffect(() => {
@@ -332,6 +333,69 @@ export function FarmGame() {
     }
   }
 
+  async function onSubmitHidden() {
+    if (!session) {
+      setError("Log in before submitting.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    setHiddenNote("Running hidden checks…");
+    try {
+      const spec = await fetch("/api/grade/farm", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "cases", level }),
+      }).then((response) => response.json() as Promise<{ cases?: { seed: number; size: number; startX: number; startY: number; maxTicks: number }[]; error?: string }>);
+      if (!spec.cases?.length) throw new Error(spec.error || "Could not load hidden checks");
+      const outcomes: { won: boolean; ticks: number }[] = [];
+      for (const item of spec.cases) {
+        const response = await run({
+          kind: "drone",
+          levelId: level,
+          code: script.code,
+          seed: item.seed,
+          size: item.size,
+          startX: item.startX,
+          startY: item.startY,
+          maxTicks: item.maxTicks,
+        });
+        const log = (response.log as DroneFrame[]) || [];
+        const last = log[log.length - 1];
+        outcomes.push({ won: Boolean(response.won), ticks: last?.ticks ?? 0 });
+      }
+      const grade = await fetch("/api/grade/farm", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "grade", level, outcomes }),
+      }).then((response) => response.json() as Promise<{ passed: number; total: number }>);
+      const completed = grade.passed === grade.total && grade.total > 0;
+      setHiddenNote(`${grade.passed}/${grade.total} hidden checks passed`);
+      if (completed) setCleared((current) => Math.max(current, level));
+      await saveProgress(session.token, {
+        psSlug: ps.slug,
+        status: completed && level === 5 ? "completed" : "in_progress",
+        score: grade.passed,
+        testsPassed: grade.passed,
+        testsTotal: grade.total,
+        level: completed ? level : null,
+        code: script.code,
+        payload: {
+          levelCode: Object.fromEntries(wins.map((win) => [win.name, win.code])),
+          windows: wins,
+          engine: "farmer-1.0",
+          hidden: true,
+        },
+        attempt: true,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Hidden checks failed");
+      setHiddenNote(null);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function addWindow() {
     seq.current += 1;
     const name = `f${seq.current}`;
@@ -340,6 +404,20 @@ export function FarmGame() {
       { id: name, name, code: "def step():\n    move(North)\n", x: 140 + current.length * 24, y: 80 + current.length * 24, w: 380, h: 240, min: false },
     ]);
   }
+
+  useEffect(() => {
+    if (mode !== "play") return;
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+        event.preventDefault();
+        document.querySelector<HTMLButtonElement>("button[aria-label='Run'], button[aria-label='Stop']")?.click();
+      } else if (event.key === "Escape") {
+        document.querySelector<HTMLButtonElement>("button[aria-label='Stop']")?.click();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mode]);
 
   function startLevel(next: number, withTutorial = false) {
     setLevel(next);
@@ -397,12 +475,14 @@ export function FarmGame() {
               <input type="range" min={1} max={12} value={speed} onChange={(event) => setSpeed(Number(event.target.value))} />
             </label>
             <button type="button" className="gw-olive" onClick={addWindow}>+</button>
+            <button type="button" className="gw-olive" onClick={() => void onSubmitHidden()} disabled={busy}>Submit</button>
             <button type="button" className="gw-olive" onClick={() => setUnlocks(true)}>Unlocks</button>
           </div>
           {!unlocks ? <aside className="gw-objective">
             <h2>{ps.levels[level - 1]?.title}</h2>
             <p>{brief}</p>
             <p>{shown.ticks ?? 0} ticks</p>
+            {hiddenNote ? <p>{hiddenNote}</p> : <p>Submit runs the hidden checks.</p>}
           </aside> : null}
           {!unlocks && wins.map((win) => (
             <CodeWindow
@@ -503,13 +583,13 @@ function CodeWindow({
           drag.current = null;
         }}
       >
-        <button type="button" className={running || busy ? "is-hot" : ""} onClick={running ? onStop : onRun} aria-label={running ? "Stop" : "Run"}>
+        <button type="button" className={running || busy ? "is-hot" : ""} onPointerDown={(event) => event.stopPropagation()} onClick={running ? onStop : onRun} aria-label={running ? "Stop" : "Run"}>
           {running ? "■" : "▶"}
         </button>
-        <button type="button" onClick={onStep} aria-label="Step">▷</button>
+        <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={onStep} aria-label="Step">▷</button>
         <span>{win.name}</span>
-        <button type="button" onClick={onMin} aria-label="Minimise">–</button>
-        <button type="button" onClick={onClose} aria-label="Close">×</button>
+        <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={onMin} aria-label="Minimise">–</button>
+        <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={onClose} aria-label="Close">×</button>
       </header>
       {win.min ? null : <CodeSurface value={win.code} onChange={onChange} runningLine={runningLine} />}
       {win.min ? null : (

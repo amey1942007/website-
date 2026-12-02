@@ -126,8 +126,8 @@
     });
     var state = {
       size: size,
-      x: 0,
-      y: 0,
+      x: Number.isFinite(options.startX) ? options.startX : 0,
+      y: Number.isFinite(options.startY) ? options.startY : 0,
       ticks: 0,
       grid: grid,
       inventory: Object.assign({}, options.inventory || {}),
@@ -144,6 +144,7 @@
       won: false,
       line: 0,
       seed: options.seed || 1,
+      maxTicks: options.maxTicks || 0,
       pumpkinSeq: 1,
     };
 
@@ -245,6 +246,10 @@
       grow(ticks);
       state.actions += 1;
       checkGoal();
+      if (state.maxTicks && state.ticks > state.maxTicks && !state.won) {
+        state.error = "Tick limit";
+        throw new Error(state.error);
+      }
       snapshot(action, success);
       return success;
     }
