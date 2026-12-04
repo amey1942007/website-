@@ -7,10 +7,10 @@ import {
   InstancedMesh,
   NoToneMapping,
   Object3D,
+  OrthographicCamera,
   PCFSoftShadowMap,
   type Group,
   type Mesh,
-  type OrthographicCamera,
 } from "three";
 import type { DroneFrame } from "@/lib/usePythonWorker";
 import {
@@ -406,14 +406,12 @@ function Particles({ frame }: { frame: DroneFrame }) {
 }
 
 function Rig({ size, yaw }: { size: number; yaw: number }) {
-  const cam = useRef<OrthographicCamera>(null);
   const view = useThree((state) => state.size);
-  const phone = view.width < 800;
-  const fit = (size + 2.4) / Math.min(view.width, view.height);
-  const zoom = phone ? 0.82 / fit : 0.62 / fit;
+  const set = useThree((state) => state.set);
   useLayoutEffect(() => {
-    const camera = cam.current;
-    if (!camera) return;
+    const phone = view.width < 800;
+    const fit = (size + 2.4) / Math.min(view.width, view.height);
+    const zoom = phone ? 0.82 / fit : 0.62 / fit;
     const mid = (size - 1) / 2;
     const elev = (phone ? 35 : 32) * (Math.PI / 180);
     const dist = 40;
@@ -421,15 +419,18 @@ function Rig({ size, yaw }: { size: number; yaw: number }) {
     const lookX = mid - shift;
     const lookY = 0.15;
     const lookZ = mid;
+    const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
     camera.position.set(
       lookX + Math.cos(elev) * Math.sin(yaw) * dist,
       lookY + Math.sin(elev) * dist,
       lookZ + Math.cos(elev) * Math.cos(yaw) * dist,
     );
+    camera.zoom = zoom;
     camera.lookAt(lookX, lookY, lookZ);
     camera.updateProjectionMatrix();
-  }, [phone, size, yaw]);
-  return <orthographicCamera ref={cam} makeDefault zoom={zoom} near={0.1} far={200} position={[8, 12, 8]} />;
+    set({ camera });
+  }, [set, size, view.height, view.width, yaw]);
+  return null;
 }
 
 function World({ frame, yaw, alarm }: { frame: DroneFrame; yaw: number; alarm: boolean }) {
