@@ -171,7 +171,7 @@ function buildScene(frame: DroneFrame) {
   const terrain: Inst[] = islandBody(size);
   const crops: Inst[] = [];
   const merged = maze ? { giant: new Set<string>(), groups: [] as [number, number][][] } : mergedPumpkins(grid);
-  let budget = 11000;
+  const budget = 11000;
   grid.forEach((row, y) => {
     row.forEach((cell, x) => {
       const z = northZ(y, size);
@@ -406,11 +406,15 @@ function Particles({ frame }: { frame: DroneFrame }) {
 }
 
 function Rig({ size, yaw }: { size: number; yaw: number }) {
-  const camera = useThree((state) => state.camera) as OrthographicCamera;
+  const cam = useRef<OrthographicCamera>(null);
   const view = useThree((state) => state.size);
+  const phone = view.width < 800;
+  const fit = (size + 2.4) / Math.min(view.width, view.height);
+  const zoom = phone ? 0.82 / fit : 0.62 / fit;
   useLayoutEffect(() => {
+    const camera = cam.current;
+    if (!camera) return;
     const mid = (size - 1) / 2;
-    const phone = view.width < 800;
     const elev = (phone ? 35 : 32) * (Math.PI / 180);
     const dist = 40;
     const shift = phone ? 0 : size * 0.42;
@@ -423,17 +427,15 @@ function Rig({ size, yaw }: { size: number; yaw: number }) {
       lookZ + Math.cos(elev) * Math.cos(yaw) * dist,
     );
     camera.lookAt(lookX, lookY, lookZ);
-    const fit = (size + 2.4) / Math.min(view.width, view.height);
-    camera.zoom = phone ? 0.82 / fit : 0.62 / fit;
-    camera.near = 0.1;
-    camera.far = 200;
     camera.updateProjectionMatrix();
-  }, [camera, size, view.height, view.width, yaw]);
-  return null;
+  }, [phone, size, yaw]);
+  return <orthographicCamera ref={cam} makeDefault zoom={zoom} near={0.1} far={200} position={[8, 12, 8]} />;
 }
 
 function World({ frame, yaw, alarm }: { frame: DroneFrame; yaw: number; alarm: boolean }) {
-  const scene = useMemo(() => buildScene(frame), [frame.grid, frame.maze]);
+  const grid = frame.grid;
+  const maze = frame.maze;
+  const scene = useMemo(() => buildScene({ ...frame, grid, maze: maze ?? null }), [frame, grid, maze]);
   const tile = frame.grid[frame.drone.y]?.[frame.drone.x];
   const hover = hoverFor(tile, Boolean(frame.maze));
   const z = northZ(frame.drone.y, frame.grid.length);
