@@ -410,8 +410,6 @@ function Rig({ size, yaw }: { size: number; yaw: number }) {
   const set = useThree((state) => state.set);
   useLayoutEffect(() => {
     const phone = view.width < 800;
-    const fit = (size + 2.4) / Math.min(view.width, view.height);
-    const zoom = phone ? 0.82 / fit : 0.62 / fit;
     const mid = (size - 1) / 2;
     const elev = (phone ? 35 : 32) * (Math.PI / 180);
     const dist = 40;
@@ -419,13 +417,13 @@ function Rig({ size, yaw }: { size: number; yaw: number }) {
     const lookX = mid - shift;
     const lookY = 0.15;
     const lookZ = mid;
-    const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+    const camera = new OrthographicCamera(-view.width / 2, view.width / 2, view.height / 2, -view.height / 2, 0.1, 200);
     camera.position.set(
       lookX + Math.cos(elev) * Math.sin(yaw) * dist,
       lookY + Math.sin(elev) * dist,
       lookZ + Math.cos(elev) * Math.cos(yaw) * dist,
     );
-    camera.zoom = zoom;
+    camera.zoom = view.height / (size * 2.1 + 1.6);
     camera.lookAt(lookX, lookY, lookZ);
     camera.updateProjectionMatrix();
     set({ camera });
