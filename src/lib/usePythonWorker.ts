@@ -18,6 +18,7 @@ export type DroneFrame = {
   hat?: string;
   tail?: { x: number; y: number }[];
   apple?: { x: number; y: number } | null;
+  maze?: { treasure: { x: number; y: number }; walls: Record<string, boolean> } | null;
 };
 
 type Job = {

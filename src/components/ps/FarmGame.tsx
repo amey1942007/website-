@@ -225,6 +225,7 @@ export function FarmGame() {
   const [itemTip, setItemTip] = useState<string | null>(null);
   const [tutorial, setTutorial] = useState(false);
   const [done, setDone] = useState(false);
+  const [viewYaw, setViewYaw] = useState(-Math.PI / 4);
   const [hiddenNote, setHiddenNote] = useState<string | null>(null);
   const seq = useRef(1);
 
@@ -467,7 +468,8 @@ export function FarmGame() {
   return (
     <div className="gw-root" data-screen={mode} data-level={level} data-ticks={shown.ticks ?? 0} data-won={shown.won ? "yes" : "no"} data-drone={`${shown.drone.x},${shown.drone.y}`}>
       <div className="gw-stage">
-        <FarmWorld frame={shown} menu={mode !== "play"} />
+        <div className="gw-earth" aria-hidden />
+        <FarmWorld frame={shown} menu={mode !== "play"} yaw={viewYaw} alarm={Boolean(error)} />
       </div>
       {mode === "menu" ? (
         <div className="gw-menu">
@@ -508,6 +510,8 @@ export function FarmGame() {
             {itemTip ? <div className="gw-tip">{itemTip}</div> : null}
           </div> : null}
           <div className="gw-top">
+            <button type="button" className="gw-olive" aria-label="Rotate view left" onClick={() => setViewYaw((value) => value - Math.PI / 2)}>‹</button>
+            <button type="button" className="gw-olive" aria-label="Rotate view right" onClick={() => setViewYaw((value) => value + Math.PI / 2)}>›</button>
             <button type="button" className="gw-olive gw-plus" onClick={addWindow} aria-label="New window">+</button>
             <button type="button" className="gw-olive" onClick={() => setUnlocks(true)}>Unlocks</button>
           </div>
@@ -546,7 +550,7 @@ export function FarmGame() {
             />
           ))}
           {error ? (
-            <div className="gw-error" role="alert">
+            <div className="gw-error is-shake" role="alert">
               <b>ERROR</b>
               <p>{friendlyFarmError(error)}</p>
               <details>
