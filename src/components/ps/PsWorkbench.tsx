@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { problemBySlug, verticals } from "@/content/problem-statements";
-import { KinematicsLab } from "@/components/ps/KinematicsLab";
-import { FarmGame } from "@/components/ps/FarmGame";
-import { FilterLab } from "@/components/ps/FilterLab";
 import { SubmissionForm } from "@/components/ps/SubmissionForm";
 import { useAuth } from "@/lib/auth";
 import { themeStyle } from "@/lib/themes";
+
+const KinematicsLab = dynamic(() => import("@/components/ps/KinematicsLab").then((mod) => mod.KinematicsLab), { ssr: false });
+const FarmGame = dynamic(() => import("@/components/ps/FarmGame").then((mod) => mod.FarmGame), { ssr: false });
+const FilterLab = dynamic(() => import("@/components/ps/FilterLab").then((mod) => mod.FilterLab), { ssr: false });
 
 export function PsWorkbench({ slug }: { slug: string }) {
   const problem = problemBySlug(slug);
@@ -21,9 +23,9 @@ export function PsWorkbench({ slug }: { slug: string }) {
   const world = problem.vertical === "coding" ? "earth" : problem.vertical === "mechanical" ? "mars" : "neptune";
   if (problem.slug === "coding-drone-farm") return <FarmGame />;
   return (
-    <div className="theme-root px-work" data-accent={problem.vertical} style={themeStyle(problem.vertical)}>
+    <div className="theme-root px-work" data-accent={problem.vertical} data-world={world} style={themeStyle(problem.vertical)}>
       <header className="chrome">
-        <Link href={`/planet/${world}`}>{vertical.name}</Link>
+        <Link href={`/planet/${world}`}>← Back to {vertical.name}</Link>
         <button
           type="button"
           className="text-btn"
@@ -35,14 +37,14 @@ export function PsWorkbench({ slug }: { slug: string }) {
           Sign out
         </button>
       </header>
-      <div className="page-wrap">
+      <main className="page-wrap">
         <section className="workbench">
           {problem.slug === "coding-kinematics" && <KinematicsLab />}
           {problem.slug === "elec-filter" && <FilterLab />}
           {problem.slug === "mech-basketball" && (
             <>
               <h1>{problem.title}</h1>
-              <p className="lead">{problem.body}</p>
+              <p className={problem.body.startsWith("PLACEHOLDER") ? "lead coming-soon" : "lead"}>{problem.body}</p>
               <SubmissionForm
                 slug={problem.slug}
                 textLabel="Short explanation"
@@ -56,7 +58,7 @@ export function PsWorkbench({ slug }: { slug: string }) {
           {problem.slug === "mech-cad" && (
             <>
               <h1>{problem.title}</h1>
-              <p className="lead">{problem.body}</p>
+              <p className={problem.body.startsWith("PLACEHOLDER") ? "lead coming-soon" : "lead"}>{problem.body}</p>
               <SubmissionForm
                 slug={problem.slug}
                 textLabel="Short note"
@@ -77,7 +79,7 @@ export function PsWorkbench({ slug }: { slug: string }) {
             </>
           )}
         </section>
-      </div>
+      </main>
     </div>
   );
 }

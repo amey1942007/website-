@@ -2,11 +2,11 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <main className="gate">
-      <section className="gate-card">
+    <main className="pixel-gate">
+      <section className="gate-card not-found-card">
         <h1>Page not found</h1>
-        <p>That sheet is not in this set.</p>
-        <p><Link href="/">Back to login</Link></p>
+        <p>That page isn&apos;t here. Back to the planets.</p>
+        <p><Link href="/home">Back to the planets</Link></p>
       </section>
     </main>
   );

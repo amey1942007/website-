@@ -80,6 +80,19 @@ export function PlanetSurface({ id }: { id: PlanetId }) {
         <h1>{planet.name}</h1>
         <p>{planet.title}</p>
       </header>
+      <nav className="px-sheet" aria-label="Problems on this planet">
+        {sites.map((site) => {
+          const row = rows.find((item) => item.psSlug === site.slug);
+          const mark = !row ? "Open" : row.status === "completed" || row.status === "submitted" ? "Cleared" : "In progress";
+          return (
+            <Link key={site.slug} href={`/ps/${site.slug}`}>
+              <b>{site.kind}</b>
+              <span>{site.name}</span>
+              <em>{mark}</em>
+            </Link>
+          );
+        })}
+      </nav>
       <button
         type="button"
         className="px-out"

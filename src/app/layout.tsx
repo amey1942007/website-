@@ -23,8 +23,8 @@ const pixel = Pixelify_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "IIT Delhi Robotics · Recruit 2026",
-  description: "Recruitment portal for the IIT Delhi robotics club, 2026 batch.",
+  title: "IIT Delhi Robotics · Recruitment 2027",
+  description: "Recruitment portal for the IIT Delhi Robotics Club, 2027.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
