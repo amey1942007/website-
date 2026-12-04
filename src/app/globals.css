@@ -910,7 +910,14 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
 .table-scroll th:first-child, .table-scroll td:first-child {
   position: sticky; left: 0; background: #10182a; z-index: 1;
 }
-.admin-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.pixel-desk .admin-tools { display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; }
+.pixel-desk .admin-tools input,
+.pixel-desk .admin-tools select { width: auto; flex: 1 1 0; min-width: 0; }
+@media (max-width: 800px) {
+  .pixel-desk .admin-tools { flex-wrap: wrap; }
+  .pixel-desk .admin-tools input,
+  .pixel-desk .admin-tools select { flex: 1 1 100%; }
+}
 .react-flow__handle { width: 10px; height: 10px; }
 .react-flow__attribution { display: none; }
 .react-flow__controls-button { width: 44px !important; height: 44px !important; }
@@ -949,8 +956,8 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
   .gw-menu { top: auto; bottom: 12px; left: 12px; transform: none; }
   .gw-win { position: fixed !important; left: 0 !important; right: 0; width: 100% !important; top: auto !important; bottom: 0; height: 34vh !important; max-height: 34vh; z-index: 8; }
   .gw-win:first-of-type { bottom: 34vh; height: 48px !important; max-height: 48px; overflow: hidden; }
-  .gw-objective { left: 8px; right: auto; bottom: calc(34vh + 56px); width: min(220px, 70vw); }
-  .gw-doc { left: 8px; right: 8px; width: auto; bottom: calc(34vh + 56px); max-height: 28vh; }
+  .gw-objective { left: auto; right: 8px; top: 58px; bottom: auto; width: min(210px, 58vw); max-height: 24vh; overflow: auto; }
+  .gw-doc { left: 8px; right: 8px; width: auto; top: 58px; bottom: auto; max-height: 24vh; }
   .gw-error { left: 8px; right: 8px; width: auto; bottom: calc(34vh + 8px); max-height: 24vh; }
   .gw-back { top: auto; bottom: calc(34vh + 8px); left: auto; right: 8px; }
   .gw-menu button { font-size: 18px; min-height: 44px; }
