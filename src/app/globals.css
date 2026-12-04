@@ -537,7 +537,9 @@ tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--rule) 25%,
 
 .gw-root { position: fixed; inset: 0; z-index: 40; color: #f4f6f8; font-family: var(--font-sans), "IBM Plex Sans", sans-serif; background: radial-gradient(circle at 78% 112%, rgba(29, 78, 143, 0.55), transparent 42%), linear-gradient(#070910, #070b16 55%, #0b1630); }
 .gw-stage, .gw-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.gw-stage canvas { image-rendering: pixelated; background: transparent; }
+.gw-stage { z-index: 0; }
+.gw-stage canvas, .gw-canvas { image-rendering: pixelated; background: transparent; pointer-events: none; }
+.gw-menu, .gw-hud { z-index: 3; }
 .gw-earth { position: absolute; right: -18%; bottom: -46%; width: max(105vw, 105vh); height: max(105vw, 105vh); background: url("/space/planet-earth.webp") center / contain no-repeat; image-rendering: pixelated; filter: brightness(0.8) drop-shadow(0 0 40px rgba(58, 160, 216, 0.45)); pointer-events: none; z-index: 0; }
 .gw-stage canvas { z-index: 1; }
 .gw-menu { position: absolute; left: 8vw; top: 50%; transform: translateY(-50%); display: grid; gap: 12px; width: min(280px, 70vw); }
