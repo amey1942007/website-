@@ -49,6 +49,7 @@ export function AdminDashboard() {
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     const rows = users.filter((user) => {
+      if (user.isAdmin) return false;
       const hay = `${user.name} ${user.entryNumber} ${user.mobile} ${user.hostel}`.toLowerCase();
       if (q && !hay.includes(q)) return false;
       if (hostel !== "all" && user.hostel !== hostel) return false;
@@ -128,7 +129,7 @@ export function AdminDashboard() {
         <button type="button" className="btn" onClick={exportCsv}>Export CSV</button>
       </div>
       {error && <p className="form-error">{error}</p>}
-      <div className="table-wrap">
+      <div className="table-wrap table-scroll" tabIndex={0} role="region" aria-label="Applicant progress">
         <table>
           <thead>
             <tr>

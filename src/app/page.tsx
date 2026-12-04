@@ -14,6 +14,15 @@ export default function EntryPage() {
     router.replace(session.user.isAdmin ? "/admin" : "/home");
   }, [ready, session, router]);
 
-  if (!ready || session) return <p className="gate-status">Opening…</p>;
+  if (!ready || session) {
+    return (
+      <main className="pixel-gate">
+        <section className="gate-card" aria-busy="true">
+          <h1>Login</h1>
+          <p>Opening…</p>
+        </section>
+      </main>
+    );
+  }
   return <AuthScreen />;
 }

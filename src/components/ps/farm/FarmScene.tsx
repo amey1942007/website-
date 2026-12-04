@@ -289,7 +289,7 @@ const ARM_REACH = 0.3;
 function Rotor({ position }: { position: [number, number, number] }) {
   const spin = useRef<Group>(null);
   useFrame((_, dt) => {
-    if (spin.current) spin.current.rotation.y += dt * 34;
+    if (spin.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) spin.current.rotation.y += dt * 34;
   });
   return (
     <group position={position}>
@@ -384,7 +384,8 @@ function Drone({ x, y, hover, action, hat, size }: { x: number; y: number; hover
     const group = rig.current;
     const head = face.current;
     if (!group || !head) return;
-    const bob = Math.sin(state.clock.elapsedTime * 3.2) * 0.02;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const bob = calm ? 0 : Math.sin(state.clock.elapsedTime * 3.2) * 0.02;
     const cam = state.camera.position;
     const towardX = cam.x - x;
     const towardZ = cam.z - y;
@@ -485,6 +486,10 @@ function HarvestDust({ frame }: { frame: DroneFrame }) {
     [],
   );
   useFrame((state) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (group.current) group.current.visible = false;
+      return;
+    }
     if (frame.action === "harvest" && (frame.ticks ?? 0) !== seen.current) {
       const top = hoverHeight(frame.grid, frame.drone.x, frame.drone.y);
       burst.current = { x: frame.drone.x, z: frame.drone.y, y: top + 0.05, start: state.clock.elapsedTime };

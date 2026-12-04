@@ -130,7 +130,7 @@ export function KinematicsLab() {
             }}
           />
         </label>
-        <button type="button" className="btn" onClick={onRun} disabled={busy !== null}>
+        <button type="button" className="btn" onClick={() => { setMessage("Loading Python…"); onRun(); }} disabled={busy !== null}>
           {busy === "run" ? "Running…" : "Run"}
         </button>
         <button type="button" className="btn secondary" onClick={onSubmit} disabled={busy !== null}>

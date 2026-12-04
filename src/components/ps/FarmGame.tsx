@@ -21,6 +21,26 @@ const UnlockBoard = dynamic(() => import("./farm/UnlockBoard").then((mod) => mod
 
 const ps = problems["coding-drone-farm"];
 
+const STARTERS: Record<number, string> = {
+  1: "for step in range(get_world_size() * get_world_size()):\n    if can_harvest():\n        harvest()\n    move(North)\n    if num_items(Items.Hay) >= 8:\n        break\n",
+  2: "for step in range(20):\n    if get_ground_type() != Grounds.Soil:\n        till()\n    plant(Entities.Carrot)\n    if can_harvest():\n        harvest()\n    if get_entity_type() == None:\n        plant(Entities.Tree)\n    move(North)\n",
+  3: "for step in range(get_world_size() * get_world_size()):\n    if can_harvest():\n        harvest()\n    plant(Entities.Pumpkin)\n    move(North)\n    move(East)\n",
+  4: "for step in range(get_world_size() * get_world_size()):\n    if can_harvest():\n        harvest()\n    plant(Entities.Cactus)\n    move(North)\n",
+  5: "for step in range(get_world_size()):\n    if can_harvest():\n        harvest()\n    plant(Entities.Bush)\n    move(North)\n",
+};
+
+function friendlyFarmError(raw: string) {
+  const text = raw.toLowerCase();
+  if (text.includes("action budget") || text.includes("tick limit")) {
+    return "Your program used all its actions before reaching the target. Add a stop condition, or check that you are on the right crop.";
+  }
+  if (text.includes("syntax") || text.includes("indentation")) {
+    return "Python could not read that program. Check the indentation and the colons.";
+  }
+  const line = raw.split("\n").map((part) => part.trim()).filter(Boolean).pop() ?? "The program stopped.";
+  return line.replace(/^.*Error:\s*/, "").slice(0, 180);
+}
+
 type Win = { id: string; name: string; code: string; x: number; y: number; w: number; h: number; min: boolean };
 
 const WORDS = [
@@ -41,7 +61,7 @@ const highlight = HighlightStyle.define([
   { tag: tags.string, color: "#b7d37a" },
   { tag: tags.number, color: "#f0a36a" },
   { tag: tags.bool, color: "#8fce6a" },
-  { tag: tags.comment, color: "#7f9468" },
+  { tag: tags.comment, color: "#d5e6b0" },
   { tag: tags.operator, color: "#d7d7d7" },
 ]);
 
@@ -52,7 +72,7 @@ const editorTheme = EditorView.theme({
   ".cm-gutters": { background: "#3a3d40", color: "#9aa0a6", border: "none" },
   ".cm-activeLine": { background: "rgba(255,255,255,0.06)" },
   ".cm-activeLineGutter": { background: "transparent" },
-  "&.cm-focused": { outline: "none" },
+  "&.cm-focused": { outline: "3px solid #fff", outlineOffset: "2px" },
   ".cm-tooltip-autocomplete": { background: "#1e1e1e", color: "#eee", border: "1px solid #111" },
 });
 
@@ -190,7 +210,7 @@ export function FarmGame() {
   const [cleared, setCleared] = useState(0);
   const [wins, setWins] = useState<Win[]>([
     { id: "clear", name: "Clear", code: "clear()\n", x: 200, y: 56, w: 420, h: 132, min: false },
-    { id: "main", name: "main", code: "while True:\n    for i in range(get_world_size()):\n        move(North)\n        if can_harvest():\n            harvest()\n        if num_items(Items.Hay) < 500:\n            plant(Entities.Bush)\n        move(East)\n", x: 24, y: 188, w: 540, h: 300, min: false },
+    { id: "main", name: "main", code: STARTERS[1], x: 24, y: 188, w: 540, h: 300, min: false },
   ]);
   const [frame, setFrame] = useState<DroneFrame | null>(null);
   const [log, setLog] = useState<DroneFrame[]>([]);
@@ -436,6 +456,11 @@ export function FarmGame() {
     setTutorial(withTutorial);
     setUnlocks(false);
     setError(null);
+    setWins((current) => current.map((win) => {
+      if (win.id !== "main") return win;
+      const known = win.code.startsWith("while True:") || Object.values(STARTERS).includes(win.code);
+      return known ? { ...win, code: STARTERS[next] ?? STARTERS[1] } : win;
+    }));
     setMode("play");
   }
 
@@ -523,7 +548,11 @@ export function FarmGame() {
           {error ? (
             <div className="gw-error" role="alert">
               <b>ERROR</b>
-              <p>{error}</p>
+              <p>{friendlyFarmError(error)}</p>
+              <details>
+                <summary>Details</summary>
+                <pre>{error}</pre>
+              </details>
             </div>
           ) : null}
           {tutorial ? (

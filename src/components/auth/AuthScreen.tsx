@@ -30,6 +30,7 @@ export function AuthScreen() {
   const [entryNumber, setEntryNumber] = useState("");
   const [hostel, setHostel] = useState("");
   const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -45,6 +46,11 @@ export function AuthScreen() {
     setError(null);
     try {
       const entry = entryNumber.trim();
+      if (mode === "register" && password !== confirm) {
+        setError("Those passwords do not match.");
+        setBusy(false);
+        return;
+      }
       const user = mode === "login"
         ? await login(entry, password)
         : await register({ name, mobile, entryNumber: entry, hostel, password });
@@ -80,12 +86,18 @@ export function AuthScreen() {
             <span>Password</span>
             <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} required />
           </label>
+          {mode === "register" ? (
+            <label className="field">
+              <span>Confirm password</span>
+              <input type="password" value={confirm} onChange={(event) => setConfirm(event.target.value)} autoComplete="new-password" required />
+            </label>
+          ) : null}
           {error && <p className="form-error" role="alert">{error}</p>}
           <button className="btn row" type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "login" ? "Login" : "Register"}</button>
           {mode === "login" ? (
-            <p className="gate-switch">New here? <button type="button" onClick={() => setMode("register")}>Register</button></p>
+            <p className="gate-switch">New here? <button type="button" onClick={() => { setError(null); setMode("register"); }}>Register</button></p>
           ) : (
-            <p className="gate-switch">Have an account? <button type="button" onClick={() => setMode("login")}>Login</button></p>
+            <p className="gate-switch">Have an account? <button type="button" onClick={() => { setError(null); setMode("login"); }}>Login</button></p>
           )}
         </form>
       </section>

@@ -51,7 +51,7 @@ function approachBox(): Box {
 }
 
 function coverBox(): Box {
-  const size = Math.max(window.innerWidth, window.innerHeight) * 2.4;
+  const size = Math.min(window.innerWidth, window.innerHeight) * 0.92;
   return {
     left: (window.innerWidth - size) / 2,
     top: (window.innerHeight - size) / 2,
