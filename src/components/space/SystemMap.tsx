@@ -3,6 +3,7 @@
 import type { MouseEvent } from "react";
 import { planets, type PlanetId } from "./planets";
 import { useFlight } from "./Flight";
+import { SpaceNav } from "./SpaceNav";
 
 const order: PlanetId[] = ["earth", "mars", "neptune"];
 
@@ -37,6 +38,7 @@ export function SystemMap() {
 
   return (
     <main className="px-sky">
+      <SpaceNav crumbs={[{ label: "Planets" }]} floating />
       <div className="px-stars" aria-hidden>
         {stars.map((star) => (
           <i

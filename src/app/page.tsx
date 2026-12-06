@@ -14,7 +14,8 @@ export default function EntryPage() {
     router.replace(session.user.isAdmin ? "/admin" : "/home");
   }, [ready, session, router]);
 
-  if (!ready || session) {
+  // Show the form straight away so the card never swaps size; a stored session redirects as soon as it is read.
+  if (ready && session) {
     return (
       <main className="pixel-gate">
         <section className="gate-card" aria-busy="true">

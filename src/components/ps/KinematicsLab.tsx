@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { problems } from "@/content/problem-statements";
-import { CodePane } from "@/components/editor/CodePane";
+import { PyEditor } from "@/components/editor/PyEditor";
 import { ArmViz } from "@/components/ps/ArmViz";
 import { saveProgress } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -130,19 +130,19 @@ export function KinematicsLab() {
             }}
           />
         </label>
-        <button type="button" className="btn" onClick={() => { setMessage("Loading Python…"); onRun(); }} disabled={busy !== null}>
+        <button type="button" className="btn is-green" onClick={() => { setMessage("Loading Python…"); onRun(); }} disabled={busy !== null}>
           {busy === "run" ? "Running…" : "Run"}
         </button>
-        <button type="button" className="btn secondary" onClick={onSubmit} disabled={busy !== null}>
+        <button type="button" className="btn is-amber" onClick={onSubmit} disabled={busy !== null}>
           {busy === "submit" ? "Submitting…" : "Submit"}
         </button>
-        <button type="button" className="btn secondary" onClick={stop}>Stop</button>
+        <button type="button" className="btn is-red" onClick={stop} disabled={busy === null}>Stop</button>
       </div>
       {message && <p className="lead">{message}</p>}
       {error && <p className="form-error">{error}</p>}
       {summary && <p className="form-ok">{summary}</p>}
       <div className="split">
-        <CodePane value={code} onChange={setCode} label="Python editor" />
+        <PyEditor value={code} onChange={setCode} label="Python editor" />
         <div className="arm-grid">
           {visible.map((test, index) => {
             const result = visibleResults[index];

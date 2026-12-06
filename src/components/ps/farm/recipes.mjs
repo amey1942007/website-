@@ -180,14 +180,15 @@ function vineLeaves(o, s) {
   [[2, 3], [12, 2], [13, 12], [3, 12]].forEach(([x, z], i) => { if (rnd(s, i, 91) < 0.25) return; o.push([x, 0, z, 3, 1, 3, R.leaf[3]], [x + 1, 1, z + 1, 1, 0.5, 1, R.leaf[5]], [x, 0, z + 3, 1, 0.5, 2, R.leaf[2]]); });
 }
 // Pumpkin (engine "Pumpkin" / "Dead_Pumpkin"): vine -> green gourd -> ribbed orange
-export function pumpkin(stage, s, dead = false) {
+export function pumpkin(stage, s, dead = false, lod = false) {
+  const step = lod ? 2 : 1; // LOD: 2 u voxels (~1/4 the instances) when a field would pass the instance budget
   const o = [];
   vineLeaves(o, s);
   if (stage === 0) { o.push([7, 0, 7, 2, 3, 2, R.leaf[3]], [5, 2, 7, 2, 1, 2, R.leaf[4]], [9, 3, 7, 2, 1, 2, R.leaf[5]], [8, 4, 8, 1, 1, 1, ACC.bloom]); return o; }
-  if (stage === 1) return o.concat(blob(8, 3, 8, 3.6, 2.8, 3.6, R.pumpG, { ribs: 8, floor: 0, seed: s }), [[7.5, 5.5, 7.5, 1, 2, 1, R.leaf[2]]]);
+  if (stage === 1) return o.concat(blob(8, 3, 8, 3.6, 2.8, 3.6, R.pumpG, { ribs: 8, floor: 0, seed: s, step }), [[7.5, 5.5, 7.5, 1, 2, 1, R.leaf[2]]]);
   const ramp = dead ? R.dead : R.pump.slice(1, 7);
   const ry = dead ? 3.4 : 4.4;
-  o.push(...blob(8, ry, 8, 6.2, ry, 6.2, ramp, { ribs: 8, floor: 0, seed: s, cullDown: true }));
+  o.push(...blob(8, ry, 8, 6.2, ry, 6.2, ramp, { ribs: 8, floor: 0, seed: s, cullDown: true, step }));
   if (!dead) o.push([7, ry * 2 - 0.5, 7, 2, 2.5, 2, R.bark[3]], [8, ry * 2 + 1.5, 7, 2, 1, 1, R.bark[2]], [10, ry * 2 + 0.5, 7, 1, 1, 1, R.leaf[4]], [9, ry * 2, 9, 3, 0.5, 2, R.leaf[4]]);
   else o.push([7.5, ry * 2 - 0.5, 7.5, 1, 1, 1, R.dead[1]]);
   return o;
@@ -216,11 +217,13 @@ export function cactus(extra, s) {
   return o;
 }
 // Sunflower (engine "Sunflower"): stem, two leaves, head facing south-west toward the camera
-export function sunflower(stage, s) {
-  const h = [4, 9, 14][stage];
+// petals (7..15, optional): a ripe flower with more petals stands taller and has a wider head.
+export function sunflower(stage, s, petals = 0) {
+  const k = petals ? Math.max(0, Math.min(8, petals - 7)) : 4;
+  const h = [4, 9, 8 + k][stage];
   const o = [[7.5, 0, 7.5, 1, h, 1, R.leaf[3]], [8.5, 4, 7.5, 3, 1, 2, R.leaf[4]], [4.5, 6, 7.5, 3, 1, 2, R.leaf[4]]];
   if (stage === 0) return o;
-  const r = stage === 1 ? 2 : 3;
+  const r = stage === 1 ? 2 : k < 3 ? 2 : k < 6 ? 3 : 4;
   for (let x = -r - 1; x <= r + 1; x += 1) for (let y = -r - 1; y <= r + 1; y += 1) {
     const d = Math.hypot(x, y); if (d > r + 1.2) continue;
     o.push([7.5 + x, h + y + r, 9, 1, 1, 1, d < r - 0.3 ? R.bark[(x + y) & 1 ? 1 : 2] : R.petal[Math.max(1, Math.min(4, Math.round(3 - y * 0.4 + (x < 0 ? 0.6 : -0.4))))]]);

@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
-import { problemBySlug, verticals } from "@/content/problem-statements";
+import { problemBySlug } from "@/content/problem-statements";
 import { SubmissionForm } from "@/components/ps/SubmissionForm";
-import { useAuth } from "@/lib/auth";
+import { SpaceNav } from "@/components/space/SpaceNav";
+import { planets } from "@/components/space/planets";
 import { themeStyle } from "@/lib/themes";
 
 const KinematicsLab = dynamic(() => import("@/components/ps/KinematicsLab").then((mod) => mod.KinematicsLab), { ssr: false });
@@ -14,29 +13,24 @@ const FilterLab = dynamic(() => import("@/components/ps/FilterLab").then((mod) =
 
 export function PsWorkbench({ slug }: { slug: string }) {
   const problem = problemBySlug(slug);
-  const router = useRouter();
-  const { logout } = useAuth();
   if (!problem) {
-    return <p className="gate-status">That problem does not exist.</p>;
+    return (
+      <div className="theme-root px-work">
+        <SpaceNav crumbs={[{ label: "Planets", href: "/home" }, { label: "Not found" }]} />
+        <main className="page-wrap">
+          <section className="workbench">
+            <h1>That problem isn&apos;t here</h1>
+            <p className="lead">Pick a planet to see its two problems.</p>
+          </section>
+        </main>
+      </div>
+    );
   }
-  const vertical = verticals[problem.vertical];
   const world = problem.vertical === "coding" ? "earth" : problem.vertical === "mechanical" ? "mars" : "neptune";
   if (problem.slug === "coding-drone-farm") return <FarmGame />;
   return (
     <div className="theme-root px-work" data-accent={problem.vertical} data-world={world} style={themeStyle(problem.vertical)}>
-      <header className="chrome">
-        <Link href={`/planet/${world}`}>← Back to {vertical.name}</Link>
-        <button
-          type="button"
-          className="text-btn"
-          onClick={async () => {
-            await logout();
-            router.push("/");
-          }}
-        >
-          Sign out
-        </button>
-      </header>
+      <SpaceNav crumbs={[{ label: "Planets", href: "/home" }, { label: planets[world].name, href: `/planet/${world}` }, { label: problem.title }]} />
       <main className="page-wrap">
         <section className="workbench">
           {problem.slug === "coding-kinematics" && <KinematicsLab />}

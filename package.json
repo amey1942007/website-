@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node scripts/test-kinematics.mjs && node scripts/test-filter.mjs && node scripts/test-drone.mjs && node scripts/test-farm.mjs && node scripts/test-grade.mjs && node scripts/test-audit-copy.mjs"
+    "test": "node scripts/test-kinematics.mjs && node scripts/test-filter.mjs && node scripts/test-drone.mjs && node scripts/test-levels.mjs && node scripts/test-grade.mjs && node scripts/test-audit-copy.mjs",
+    "prebuild": "node scripts/copy-pyodide.mjs && node scripts/gen-drone-worker.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
@@ -39,6 +40,7 @@
     "@types/three": "^0.180.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
+    "pyodide": "0.27.7",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
