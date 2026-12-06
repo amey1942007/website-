@@ -1,13 +1,25 @@
 /* global importScripts, loadPyodide, DroneEngine */
 importScripts("/workers/farm-engine.js");
 
-const PYODIDE_BASE = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+// Same-origin copy first (scripts/copy-pyodide.mjs puts it there at build time), CDN only as a fallback.
+const PYODIDE_LOCAL = "/pyodide/";
+const PYODIDE_CDN = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
 let pyodidePromise = null;
+
+function loadFrom(base) {
+  importScripts(base + "pyodide.js");
+  return loadPyodide({ indexURL: base });
+}
 
 function loadPython() {
   if (!pyodidePromise) {
-    importScripts(PYODIDE_BASE + "pyodide.js");
-    pyodidePromise = loadPyodide({ indexURL: PYODIDE_BASE });
+    let local;
+    try {
+      local = loadFrom(PYODIDE_LOCAL);
+    } catch {
+      local = Promise.reject(new Error("no local pyodide"));
+    }
+    pyodidePromise = local.catch(() => loadFrom(PYODIDE_CDN));
   }
   return pyodidePromise;
 }
