@@ -7,6 +7,7 @@ import { defaultKeymap, indentWithTab } from "@codemirror/commands";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { python } from "@codemirror/lang-python";
 import { SpaceNav } from "@/components/space/SpaceNav";
+import { PixelIcon } from "@/components/ui/PixelIcon";
 import { EditorState, type Extension } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
@@ -52,29 +53,35 @@ const WORDS = [
 ].map((label) => ({ label, type: "function" }));
 
 const highlight = HighlightStyle.define([
-  { tag: tags.keyword, color: "#e39a3c" },
-  { tag: tags.controlKeyword, color: "#e39a3c" },
+  { tag: tags.keyword, color: "#ffb03a" },
+  { tag: tags.controlKeyword, color: "#ffb03a" },
   { tag: tags.function(tags.variableName), color: "#f0d080" },
-  { tag: tags.standard(tags.name), color: "#e6c15a" },
-  { tag: tags.className, color: "#c792ea" },
-  { tag: tags.propertyName, color: "#c792ea" },
+  { tag: tags.standard(tags.name), color: "#8fc1ff" },
+  { tag: tags.className, color: "#8fc1ff" },
+  { tag: tags.propertyName, color: "#b5d8ff" },
   { tag: tags.string, color: "#b7d37a" },
   { tag: tags.number, color: "#f0a36a" },
-  { tag: tags.bool, color: "#8fce6a" },
-  { tag: tags.comment, color: "#d5e6b0" },
-  { tag: tags.operator, color: "#d7d7d7" },
+  { tag: tags.bool, color: "#9fe07a" },
+  { tag: tags.comment, color: "#a9b8cc", fontStyle: "italic" },
+  { tag: tags.operator, color: "#d7dde6" },
 ]);
 
-const editorTheme = EditorView.theme({
-  "&": { height: "100%", background: "#3a3d40", color: "#f4f4f4", fontSize: "16px" },
-  ".cm-scroller": { fontFamily: '"IBM Plex Mono", ui-monospace, monospace', lineHeight: "1.45" },
-  ".cm-content": { padding: "8px 12px" },
-  ".cm-gutters": { background: "#3a3d40", color: "#9aa0a6", border: "none" },
-  ".cm-activeLine": { background: "rgba(255,255,255,0.06)" },
-  ".cm-activeLineGutter": { background: "transparent" },
-  "&.cm-focused": { outline: "3px solid #fff", outlineOffset: "2px" },
-  ".cm-tooltip-autocomplete": { background: "#1e1e1e", color: "#eee", border: "1px solid #111" },
-});
+const editorTheme = EditorView.theme(
+  {
+    "&": { height: "100%", background: "transparent", color: "#eef2f7", fontSize: "15px" },
+    ".cm-scroller": { fontFamily: "var(--font-mono), 'IBM Plex Mono', ui-monospace, monospace", lineHeight: "1.5" },
+    ".cm-content": { padding: "8px 12px", caretColor: "#ffb03a" },
+    ".cm-cursor": { borderLeftColor: "#ffb03a", borderLeftWidth: "2px" },
+    ".cm-gutters": { background: "transparent", color: "#8796ab", border: "none" },
+    ".cm-activeLine": { background: "rgba(143,193,255,0.08)" },
+    ".cm-activeLineGutter": { background: "transparent" },
+    ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": { background: "rgba(255,176,58,0.28) !important" },
+    "&.cm-focused": { outline: "none" },
+    ".cm-tooltip": { background: "#0c1424", color: "#eef2f7", border: "2px solid #3b4d68", borderRadius: "0" },
+    ".cm-tooltip-autocomplete ul li[aria-selected]": { background: "#ffb03a", color: "#14181f" },
+  },
+  { dark: true },
+);
 
 function editorExtensions(onChange: (value: string) => void): Extension[] {
   return [
@@ -520,9 +527,9 @@ export function FarmGame() {
             {itemTip ? <div className="gw-tip">{itemTip}</div> : null}
           </div> : null}
           <div className="gw-top">
-            <button type="button" className="gw-olive" aria-label="Rotate view left" onClick={() => setViewYaw((value) => value - Math.PI / 2)}>‹</button>
-            <button type="button" className="gw-olive" aria-label="Rotate view right" onClick={() => setViewYaw((value) => value + Math.PI / 2)}>›</button>
-            <button type="button" className="gw-olive gw-plus" onClick={addWindow} aria-label="New window">+</button>
+            <button type="button" className="gw-olive is-icon" aria-label="Rotate view left" onClick={() => setViewYaw((value) => value - Math.PI / 2)}><PixelIcon name="rotl" /></button>
+            <button type="button" className="gw-olive is-icon" aria-label="Rotate view right" onClick={() => setViewYaw((value) => value + Math.PI / 2)}><PixelIcon name="rotr" /></button>
+            <button type="button" className="gw-olive is-icon" onClick={addWindow} aria-label="New window"><PixelIcon name="plus" size={14} /></button>
             <button type="button" className="gw-olive" onClick={() => setUnlocks(true)}>Unlocks</button>
           </div>
           {!unlocks ? <aside className="gw-objective">
@@ -587,7 +594,7 @@ export function FarmGame() {
             </div>
           ) : null}
           {unlocks ? <UnlockBoard nodes={UNLOCKS} links={LINKS} onClose={() => setUnlocks(false)} /> : null}
-          <button type="button" className="gw-back" onClick={() => { setPlaying(false); setMode("menu"); }}><span aria-hidden>‹ </span>Menu</button>
+          <button type="button" className="gw-back" onClick={() => { setPlaying(false); setMode("menu"); }}><PixelIcon name="left" size={14} />Menu</button>
         </div>
       ) : null}
     </div>
@@ -623,7 +630,7 @@ function CodeWindow({
 }) {
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
   return (
-    <section className="gw-win" style={{ left: win.x, top: win.y, width: win.w, height: win.min ? 36 : win.h }}>
+    <section className="gw-win" style={{ left: win.x, top: win.y, width: win.w, height: win.min ? 48 : win.h }}>
       <header
         className="gw-bar"
         onPointerDown={(event) => {
@@ -640,12 +647,12 @@ function CodeWindow({
         }}
       >
         <button type="button" className={running || busy ? "is-stop" : "is-play"} onPointerDown={(event) => event.stopPropagation()} onClick={running ? onStop : onRun} aria-label={running ? "Stop" : "Run"}>
-          {running || busy ? "■" : "▶▶"}
+          <PixelIcon name={running || busy ? "stop" : "run"} />
         </button>
-        {running ? <button type="button" className="is-pause" onPointerDown={(event) => event.stopPropagation()} onClick={onStep} aria-label="Step">❚❚</button> : null}
+        {running ? <button type="button" className="is-pause" onPointerDown={(event) => event.stopPropagation()} onClick={onStep} aria-label="Step"><PixelIcon name="step" /></button> : null}
         <span>{win.name}</span>
-        <button type="button" className="is-olive" onPointerDown={(event) => event.stopPropagation()} onClick={onMin} aria-label="Minimise">–</button>
-        <button type="button" className="is-olive" onPointerDown={(event) => event.stopPropagation()} onClick={onClose} aria-label="Close">×</button>
+        <button type="button" className="is-quiet" onPointerDown={(event) => event.stopPropagation()} onClick={onMin} aria-label="Minimise"><PixelIcon name="min" size={14} /></button>
+        <button type="button" className="is-quiet" onPointerDown={(event) => event.stopPropagation()} onClick={onClose} aria-label="Close"><PixelIcon name="close" size={14} /></button>
       </header>
       {win.min ? null : <CodeSurface value={win.code} onChange={onChange} runningLine={runningLine} />}
       {win.min ? null : (
@@ -666,7 +673,9 @@ function CodeWindow({
           onPointerUp={() => {
             drag.current = null;
           }}
-        />
+        >
+          <PixelIcon name="grip" />
+        </button>
       )}
     </section>
   );
