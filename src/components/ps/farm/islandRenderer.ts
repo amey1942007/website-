@@ -227,7 +227,7 @@ function cropRecipe(t: Tile, seed: number, lod: boolean): RBox[] {
   if (e === "Carrot") return carrot(st, seed) as RBox[];
   if (e === "Tree") return tree(st, seed) as RBox[];
   if (e === "Bush") return bush(st, seed) as RBox[];
-  if (e === "Sunflower") return sunflower(st, seed) as RBox[];
+  if (e === "Sunflower") return sunflower(st, seed, t.extra ?? 0) as RBox[];
   if (e === "Cactus") {
     const out = cactus(t.extra ?? 0, seed) as RBox[];
     const n = Math.max(0, Math.min(10, Math.round(t.extra ?? 0)));
@@ -241,6 +241,7 @@ function cropRecipe(t: Tile, seed: number, lod: boolean): RBox[] {
 function cropSig(t: Tile) {
   if (t.entity === "Cactus") return `C${t.extra ?? 0}`;
   if (t.entity === "Hedge") return "H";
+  if (t.entity === "Sunflower") return `S${stageOf(t)}:${t.extra ?? 0}`;
   return `${t.entity ?? "-"}${stageOf(t)}`;
 }
 
@@ -576,7 +577,10 @@ export class IslandRenderer {
     const left = visible(".gw-win, .gw-objective").filter((r) => r.l < W * 0.45);
     const leftR = left.length ? Math.max(...left.map((r) => r.r)) : 0;
     const x0 = Math.min(W * 0.5, leftR + 20);
-    return { x0, y0: topB + 10, x1: W - 20, y1: H - 28 };
+    // the methods panel and the level-clear card dock on the right
+    const right = visible(".gw-methods, .gw-clear").filter((r) => r.l > W * 0.5);
+    const x1 = right.length ? Math.max(x0 + 240, Math.min(...right.map((r) => r.l)) - 20) : W - 20;
+    return { x0, y0: topB + 10, x1, y1: H - 28 };
   }
 
   private rebuildTerrain(frame: DroneFrame) {
@@ -794,6 +798,7 @@ export class IslandRenderer {
     if (t.entity === "Tree") return [0.9, 1.35, 1.75][st];
     if (t.entity === "Pumpkin" || t.entity === "Dead_Pumpkin") return 1.05;
     if (t.entity === "Cactus") return 0.75 + (6 + (t.extra ?? 0) * 1.3) * U;
+    if (t.entity === "Sunflower" && st === 2) return 0.75 + (16 + Math.max(0, (t.extra ?? 11) - 7)) * U;
     if (!t.entity || t.entity === "Grass") return [0.8, 1.05, 1.42][st];
     return 1.0;
   }

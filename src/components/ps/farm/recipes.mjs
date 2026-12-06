@@ -217,11 +217,13 @@ export function cactus(extra, s) {
   return o;
 }
 // Sunflower (engine "Sunflower"): stem, two leaves, head facing south-west toward the camera
-export function sunflower(stage, s) {
-  const h = [4, 9, 14][stage];
+// petals (7..15, optional): a ripe flower with more petals stands taller and has a wider head.
+export function sunflower(stage, s, petals = 0) {
+  const k = petals ? Math.max(0, Math.min(8, petals - 7)) : 4;
+  const h = [4, 9, 8 + k][stage];
   const o = [[7.5, 0, 7.5, 1, h, 1, R.leaf[3]], [8.5, 4, 7.5, 3, 1, 2, R.leaf[4]], [4.5, 6, 7.5, 3, 1, 2, R.leaf[4]]];
   if (stage === 0) return o;
-  const r = stage === 1 ? 2 : 3;
+  const r = stage === 1 ? 2 : k < 3 ? 2 : k < 6 ? 3 : 4;
   for (let x = -r - 1; x <= r + 1; x += 1) for (let y = -r - 1; y <= r + 1; y += 1) {
     const d = Math.hypot(x, y); if (d > r + 1.2) continue;
     o.push([7.5 + x, h + y + r, 9, 1, 1, 1, d < r - 0.3 ? R.bark[(x + y) & 1 ? 1 : 2] : R.petal[Math.max(1, Math.min(4, Math.round(3 - y * 0.4 + (x < 0 ? 0.6 : -0.4))))]]);

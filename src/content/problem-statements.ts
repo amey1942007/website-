@@ -2,7 +2,7 @@
  * All student-facing problem text lives in this file.
  * Swap the placeholder strings when the final problem statements arrive.
  * Theme colours live in src/lib/themes.ts.
- * Drone win conditions live in public/workers/drone-engine.js.
+ * Drone-farm levels and win conditions live in src/lib/drone/levels.mjs.
  * Filter pass thresholds live in src/lib/filter/levels.mjs.
  */
 
@@ -99,14 +99,19 @@ export const problems = {
     vertical: "coding" as const,
     difficulty: "hard" as const,
     title: "Drone farm",
-    lead: "Program the drone. The field wraps.",
-    body: "Same verbs as the farming programming game: move, till, plant, harvest, can_harvest, can_move, swap, measure, use_item, num_items, get_pos_x, get_pos_y, get_world_size.",
+    lead: "Program the drone in Python. Ten levels.",
+    body: "Each level gives the drone a few methods, like Drone.move(right), Drone.harvest() and Drone.flip(), and a goal for the field. Write plain Python with loops, conditions, functions and lists to reach it. Submit runs the same code on hidden fields.",
     levels: [
-      { id: 1, title: "Hay", brief: "Cut 8 hay. The drone wraps." },
-      { id: 2, title: "Trees and carrots", brief: "Till, plant carrots, grow trees." },
-      { id: 3, title: "Pumpkins", brief: "Merge a pumpkin patch." },
-      { id: 4, title: "Cactus", brief: "Sort cacti with swap, then harvest." },
-      { id: 5, title: "Maze", brief: "Spawn a maze and take the treasure." },
+      { id: 1, title: "First cut", brief: "Harvest 3 hay." },
+      { id: 2, title: "Long row", brief: "Harvest 8 hay in at most 4 lines." },
+      { id: 3, title: "Ripe only", brief: "Harvest 15 hay without cutting unripe grass." },
+      { id: 4, title: "Break ground", brief: "Get a carrot on every tile." },
+      { id: 5, title: "Checkerboard", brief: "Trees on even tiles, bushes on odd ones." },
+      { id: 6, title: "Tend", brief: "Harvest 3 carrots per tile with a tend() function." },
+      { id: 7, title: "Sunflowers", brief: "Harvest the sunflowers, biggest first." },
+      { id: 8, title: "Giant pumpkin", brief: "Grow one pumpkin over the whole field." },
+      { id: 9, title: "Cactus sort", brief: "Sort the cactus row, then harvest." },
+      { id: 10, title: "Maze", brief: "Find the treasure in the maze." },
     ],
   },
   "mech-basketball": {

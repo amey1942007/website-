@@ -16,41 +16,33 @@ import { Sprite } from "@/components/ps/sprites";
 import { fetchMyProgress, saveProgress } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { usePythonWorker, type DroneFrame } from "@/lib/usePythonWorker";
+import { LEVELS, METHODS, PREVIEW_DIR } from "@/lib/drone/levels.mjs";
 
 const FarmWorld = dynamic(() => import("./farm/FarmScene").then((mod) => mod.FarmWorld), { ssr: false });
-const UnlockBoard = dynamic(() => import("./farm/UnlockBoard").then((mod) => mod.UnlockBoard), { ssr: false });
 
 const ps = problems["coding-drone-farm"];
 
-const STARTERS: Record<number, string> = {
-  1: "for step in range(get_world_size() * get_world_size()):\n    if can_harvest():\n        harvest()\n    move(North)\n    if num_items(Items.Hay) >= 8:\n        break\n",
-  2: "for step in range(20):\n    if get_ground_type() != Grounds.Soil:\n        till()\n    plant(Entities.Carrot)\n    if can_harvest():\n        harvest()\n    if get_entity_type() == None:\n        plant(Entities.Tree)\n    move(North)\n",
-  3: "for step in range(get_world_size() * get_world_size()):\n    if can_harvest():\n        harvest()\n    plant(Entities.Pumpkin)\n    move(North)\n    move(East)\n",
-  4: "for step in range(get_world_size() * get_world_size()):\n    if can_harvest():\n        harvest()\n    plant(Entities.Cactus)\n    move(North)\n",
-  5: "for step in range(get_world_size()):\n    if can_harvest():\n        harvest()\n    plant(Entities.Bush)\n    move(North)\n",
-};
+const LAST = LEVELS.length;
+const ENGINE = "drone-levels-1";
+const starterFor = (id: number) => (LEVELS[id - 1] ?? LEVELS[0]).starter;
+/** The item each level is about, always shown in the counters. */
+const LEVEL_ITEM = ["Hay", "Hay", "Hay", "Carrot", "Wood", "Carrot", "Power", "Pumpkin", "Cactus", "Gold"];
 
 function friendlyFarmError(raw: string) {
   const text = raw.toLowerCase();
-  if (text.includes("action budget") || text.includes("tick limit")) {
-    return "Your program used all its actions before reaching the target. Add a stop condition, or check that you are on the right crop.";
-  }
-  if (text.includes("syntax") || text.includes("indentation")) {
+  if (text.includes("syntaxerror") || text.includes("indentationerror")) {
     return "Python could not read that program. Check the indentation and the colons.";
   }
-  const line = raw.split("\n").map((part) => part.trim()).filter(Boolean).pop() ?? "The program stopped.";
-  return line.replace(/^.*Error:\s*/, "").slice(0, 180);
+  return raw.split("\n")[0].slice(0, 220);
 }
 
 type Win = { id: string; name: string; code: string; x: number; y: number; w: number; h: number; min: boolean };
 
 const WORDS = [
-  "move", "harvest", "can_harvest", "plant", "till", "do_a_flip", "swap", "can_move", "measure",
-  "use_item", "num_items", "get_water", "get_pos_x", "get_pos_y", "get_world_size", "get_entity_type",
-  "get_ground_type", "clear", "change_hat", "unlock", "while", "for", "if", "else", "def", "return",
-  "True", "False", "None", "North", "South", "East", "West", "Entities", "Items", "Grounds", "Hats",
-  "break", "continue", "range",
-].map((label) => ({ label, type: "function" }));
+  ...Object.keys(METHODS).map((label) => ({ label, type: "method" })),
+  ...["Drone", "left", "right", "up", "down", "grass", "soil", "carrot", "tree", "bush", "pumpkin", "dead_pumpkin", "sunflower", "cactus", "treasure"].map((label) => ({ label, type: "constant" })),
+  ...["while", "for", "in", "if", "elif", "else", "def", "return", "True", "False", "None", "break", "continue", "range", "len", "max", "min", "print", "not", "and", "or"].map((label) => ({ label, type: "keyword" })),
+];
 
 const highlight = HighlightStyle.define([
   { tag: tags.keyword, color: "#ffb03a" },
@@ -144,46 +136,11 @@ function CodeSurface({ value, onChange, runningLine }: { value: string; onChange
   return <div className="gw-code" ref={host} />;
 }
 
-const UNLOCKS: { id: string; x: number; y: number; tone: "green" | "brown" | "grey"; label: string; cost: string; blurb: string }[] = [
-  { id: "Speed", x: 38, y: 6, tone: "brown", label: "Upgrade", cost: "Hay", blurb: "The drone acts faster." },
-  { id: "Grass", x: 54, y: 6, tone: "grey", label: "Max level", cost: "Hay", blurb: "Grass yields more hay." },
-  { id: "Plant", x: 16, y: 22, tone: "grey", label: "Unlocked", cost: "Hay", blurb: "Plant entities on a tile." },
-  { id: "Expand", x: 70, y: 22, tone: "brown", label: "Upgrade", cost: "Hay", blurb: "Expands the farm. This also clears the farm." },
-  { id: "Senses", x: 16, y: 38, tone: "grey", label: "Unlocked", cost: "Hay", blurb: "Read the tile under the drone." },
-  { id: "Operators", x: 70, y: 38, tone: "grey", label: "Unlocked", cost: "Hay", blurb: "Comparisons and arithmetic." },
-  { id: "Debug", x: 4, y: 54, tone: "green", label: "Unlock", cost: "Hay", blurb: "Step through a program." },
-  { id: "Carrots", x: 28, y: 54, tone: "brown", label: "Upgrade", cost: "Wood", blurb: "Plant carrots on soil." },
-  { id: "Variables", x: 62, y: 54, tone: "grey", label: "Unlocked", cost: "Hay", blurb: "Store values in names." },
-  { id: "Trees", x: 22, y: 70, tone: "brown", label: "Upgrade", cost: "Carrot", blurb: "Trees take longer beside other trees and pay more wood." },
-  { id: "Watering", x: 40, y: 70, tone: "grey", label: "Unlocked", cost: "Wood", blurb: "Water speeds growth." },
-  { id: "Functions", x: 70, y: 70, tone: "grey", label: "Unlocked", cost: "Hay", blurb: "Name a block of code." },
-  { id: "Sunflowers", x: 18, y: 86, tone: "brown", label: "Upgrade", cost: "Carrot", blurb: "Petals from 7 to 15. The fullest one pays more." },
-  { id: "Pumpkins", x: 48, y: 86, tone: "brown", label: "Upgrade", cost: "Carrot", blurb: "A full square of pumpkins merges." },
-  { id: "Cactus", x: 66, y: 86, tone: "grey", label: "Locked", cost: "Pumpkin", blurb: "Sort cacti, then harvest." },
-  { id: "Mazes", x: 34, y: 98, tone: "grey", label: "Locked", cost: "Weird substance", blurb: "A bush and weird substance grow a maze." },
-  { id: "Dinosaurs", x: 78, y: 98, tone: "grey", label: "Locked", cost: "Cactus", blurb: "The dinosaur hat grows a tail and eats apples." },
-];
-
-const LINKS: [string, string][] = [
-  ["Speed", "Expand"],
-  ["Grass", "Expand"],
-  ["Plant", "Carrots"],
-  ["Carrots", "Trees"],
-  ["Carrots", "Pumpkins"],
-  ["Pumpkins", "Sunflowers"],
-  ["Pumpkins", "Cactus"],
-  ["Cactus", "Dinosaurs"],
-  ["Expand", "Variables"],
-  ["Senses", "Watering"],
-];
-
 function assemble(entryId: string, list: Win[]) {
   const entry = list.find((win) => win.id === entryId) ?? list.find((win) => win.id === "main") ?? list[0];
   const map: { id: string; start: number }[] = [];
   if (!entry) return { code: "", map };
-  const soloClear = (win: Win) => /^clear\(\)\s*$/.test(win.code.trim());
-  if (soloClear(entry)) return { code: entry.code, map: [{ id: entry.id, start: 1 }] };
-  const libs = list.filter((win) => win.id !== entry.id && !soloClear(win));
+  const libs = list.filter((win) => win.id !== entry.id);
   let line = 1;
   const chunks: string[] = [];
   [...libs, entry].forEach((win) => {
@@ -216,9 +173,9 @@ export function FarmGame() {
   const [level, setLevel] = useState(1);
   const [cleared, setCleared] = useState(0);
   const [wins, setWins] = useState<Win[]>([
-    { id: "clear", name: "Clear", code: "clear()\n", x: 200, y: 56, w: 420, h: 132, min: false },
-    { id: "main", name: "main", code: STARTERS[1], x: 24, y: 188, w: 540, h: 300, min: false },
+    { id: "main", name: "main", code: starterFor(1), x: 24, y: 188, w: 540, h: 300, min: false },
   ]);
+  const [codeByLevel, setCodeByLevel] = useState<Record<string, string>>({});
   const [frame, setFrame] = useState<DroneFrame | null>(null);
   const [log, setLog] = useState<DroneFrame[]>([]);
   const [cursor, setCursor] = useState(0);
@@ -226,15 +183,16 @@ export function FarmGame() {
   const [speed, setSpeed] = useState(6);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [brief, setBrief] = useState<string>(ps.levels[0].brief);
+  const [budget, setBudget] = useState(0);
+  const [printed, setPrinted] = useState<string[]>([]);
   const [ranId, setRanId] = useState("main");
-  const [unlocks, setUnlocks] = useState(false);
+  const [methodsOpen, setMethodsOpen] = useState(false);
   const [itemTip, setItemTip] = useState<string | null>(null);
-  const [tutorial, setTutorial] = useState(false);
   const [done, setDone] = useState(false);
   const [viewYaw, setViewYaw] = useState(-Math.PI / 4);
   const [hiddenNote, setHiddenNote] = useState<string | null>(null);
   const seq = useRef(1);
+  const spec = LEVELS[level - 1] ?? LEVELS[0];
 
   useEffect(() => {
     if (!session) return;
@@ -244,36 +202,18 @@ export function FarmGame() {
         if (cancelled) return;
         const row = rows.find((item) => item.psSlug === ps.slug);
         if (!row) return;
-        setCleared(Math.max(0, row.currentLevel || 0));
-        const payload = (row.payload ?? {}) as { windows?: Win[]; levelCode?: Record<string, string> };
-        if (Array.isArray(payload.windows) && payload.windows.length > 0) {
-          setWins(payload.windows.map((win) => {
-            if (win.name === "main" || win.id === "main") return { ...win, x: 24, y: 188, w: Math.max(win.w, 540), h: 300 };
-            if (win.name === "Clear" || win.id === "clear") return { ...win, x: 200, y: 56, w: Math.max(win.w, 420), h: Math.max(win.h, 132) };
-            return win;
-          }));
-          seq.current = payload.windows.length;
-          return;
-        }
-        const saved = payload.levelCode;
-        if (saved && Object.keys(saved).length > 0) {
-          setWins(
-            Object.entries(saved).map(([name, code], index) => ({
-              id: name,
-              name,
-              code,
-              x: 72 + index * 28,
-              y: 120 + index * 24,
-              w: 440,
-              h: 300,
-              min: false,
-            })),
-          );
-          return;
-        }
-        if (row.code) {
-          setWins((current) => current.map((win) => (win.id === "main" ? { ...win, code: row.code as string } : win)));
-        }
+        const payload = (row.payload ?? {}) as { engine?: string; windows?: Win[]; levelCode?: Record<string, string> };
+        // Progress saved by the earlier farm game used another API; start those players fresh.
+        if (payload.engine !== ENGINE) return;
+        setCleared(Math.max(0, Math.min(LAST, row.currentLevel || 0)));
+        const saved = payload.levelCode ?? {};
+        setCodeByLevel(saved);
+        const extra = Array.isArray(payload.windows) ? payload.windows.filter((win) => win.id !== "main") : [];
+        setWins((current) => [
+          ...current.map((win) => (win.id === "main" ? { ...win, code: saved["1"] ?? win.code } : win)),
+          ...extra,
+        ]);
+        seq.current = 1 + extra.length;
       })
       .catch(() => undefined);
     return () => {
@@ -291,8 +231,9 @@ export function FarmGame() {
       setCursor(0);
       setPlaying(false);
       setDone(false);
-      const meta = response.meta as { brief?: string } | undefined;
-      if (meta?.brief) setBrief(meta.brief);
+      setPrinted([]);
+      const meta = response.meta as { maxTicks?: number } | undefined;
+      setBudget(meta?.maxTicks ?? 0);
     });
     return () => {
       cancelled = true;
@@ -328,39 +269,47 @@ export function FarmGame() {
     return global - start + 1;
   }
 
+  function savedPayload(extra: Record<string, unknown> = {}) {
+    const main = wins.find((win) => win.id === "main");
+    return {
+      engine: ENGINE,
+      levelCode: { ...codeByLevel, [String(level)]: main?.code ?? "" },
+      windows: wins.filter((win) => win.id !== "main"),
+      ...extra,
+    };
+  }
+
   async function onRun(entryId = "main") {
     setRanId(entryId);
     if (!session) {
-      setError("Log in before running a sheet.");
+      setError("Log in before running your code.");
       return;
     }
     setBusy(true);
     setError(null);
     setDone(false);
     setPlaying(false);
+    setMethodsOpen(false);
     try {
-      const response = await run({ kind: "drone", levelId: level, code: assemble(entryId, wins).code });
+      const code = assemble(entryId, wins).code;
+      const response = await run({ kind: "drone", levelId: level, code });
       const nextLog = (response.log as DroneFrame[]) || [];
       setLog(nextLog);
       setCursor(0);
       if (nextLog[0]) setFrame(nextLog[0]);
       setPlaying(nextLog.length > 0);
+      setPrinted(((response.out as string[]) || []).slice(-6));
       const won = Boolean(response.won);
-      if (!won) setError(response.error ? String(response.error) : null);
-      const clearedNow = Math.max(cleared, won ? level : 0);
-      if (won) setCleared(clearedNow);
+      if (!won) setError(response.error ? String(response.error) : "The program stopped.");
+      if (won) setCleared((current) => Math.max(current, level));
       try {
         await saveProgress(session.token, {
           psSlug: ps.slug,
-          status: won && level === 5 ? "completed" : "in_progress",
+          status: won && level === LAST ? "completed" : "in_progress",
           score: won ? level : null,
           level: won ? level : null,
-        code: assemble(entryId, wins).code,
-        payload: {
-          levelCode: Object.fromEntries(wins.map((win) => [win.name, win.code])),
-          windows: wins,
-          engine: "farmer-1.0",
-        },
+          code,
+          payload: savedPayload(),
           attempt: true,
         });
       } catch (err) {
@@ -382,27 +331,17 @@ export function FarmGame() {
     setError(null);
     setHiddenNote("Running hidden checks…");
     try {
-      const spec = await fetch("/api/grade/farm", {
+      const checks = await fetch("/api/grade/farm", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ action: "cases", level }),
-      }).then((response) => response.json() as Promise<{ cases?: { seed: number; size: number; startX: number; startY: number; maxTicks: number }[]; error?: string }>);
-      if (!spec.cases?.length) throw new Error(spec.error || "Could not load hidden checks");
-      const outcomes: { won: boolean; ticks: number }[] = [];
-      for (const item of spec.cases) {
-        const response = await run({
-          kind: "drone",
-          levelId: level,
-          code: assemble("main", wins).code,
-          seed: item.seed,
-          size: item.size,
-          startX: item.startX,
-          startY: item.startY,
-          maxTicks: item.maxTicks,
-        });
-        const log = (response.log as DroneFrame[]) || [];
-        const last = log[log.length - 1];
-        outcomes.push({ won: Boolean(response.won), ticks: last?.ticks ?? 0 });
+      }).then((response) => response.json() as Promise<{ cases?: { seed: number; size: number; startX: number; startY: number }[]; error?: string }>);
+      if (!checks.cases?.length) throw new Error(checks.error || "Could not load hidden checks");
+      const code = assemble("main", wins).code;
+      const outcomes: { won: boolean }[] = [];
+      for (const item of checks.cases) {
+        const response = await run({ kind: "drone", levelId: level, code, seed: item.seed, size: item.size, startX: item.startX, startY: item.startY });
+        outcomes.push({ won: Boolean(response.won) });
       }
       const grade = await fetch("/api/grade/farm", {
         method: "POST",
@@ -410,22 +349,17 @@ export function FarmGame() {
         body: JSON.stringify({ action: "grade", level, outcomes }),
       }).then((response) => response.json() as Promise<{ passed: number; total: number }>);
       const completed = grade.passed === grade.total && grade.total > 0;
-      setHiddenNote(`${grade.passed}/${grade.total} hidden checks passed`);
+      setHiddenNote(`${grade.passed}/${grade.total} hidden fields passed`);
       if (completed) setCleared((current) => Math.max(current, level));
       await saveProgress(session.token, {
         psSlug: ps.slug,
-        status: completed && level === 5 ? "completed" : "in_progress",
+        status: completed && level === LAST ? "completed" : "in_progress",
         score: grade.passed,
         testsPassed: grade.passed,
         testsTotal: grade.total,
         level: completed ? level : null,
-        code: assemble("main", wins).code,
-        payload: {
-          levelCode: Object.fromEntries(wins.map((win) => [win.name, win.code])),
-          windows: wins,
-          engine: "farmer-1.0",
-          hidden: true,
-        },
+        code,
+        payload: savedPayload({ hidden: true }),
         attempt: true,
       });
     } catch (err) {
@@ -441,7 +375,7 @@ export function FarmGame() {
     const name = `f${seq.current}`;
     setWins((current) => [
       ...current,
-      { id: name, name, code: "def step():\n    move(North)\n", x: 140 + current.length * 24, y: 80 + current.length * 24, w: 380, h: 240, min: false },
+      { id: name, name, code: "def step():\n    Drone.move(right)\n", x: 140 + current.length * 24, y: 80 + current.length * 24, w: 380, h: 240, min: false },
     ]);
   }
 
@@ -452,25 +386,32 @@ export function FarmGame() {
         event.preventDefault();
         document.querySelector<HTMLButtonElement>("button[aria-label='Run'], button[aria-label='Stop']")?.click();
       } else if (event.key === "Escape") {
-        document.querySelector<HTMLButtonElement>("button[aria-label='Stop']")?.click();
+        if (methodsOpen) setMethodsOpen(false);
+        else document.querySelector<HTMLButtonElement>("button[aria-label='Stop']")?.click();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [mode]);
+  }, [mode, methodsOpen]);
 
-  function startLevel(next: number, withTutorial = false) {
+  function startLevel(next: number, showMethods = false) {
+    const main = wins.find((win) => win.id === "main");
+    const store = { ...codeByLevel, ...(mode === "play" && main ? { [String(level)]: main.code } : {}) };
+    setCodeByLevel(store);
     setLevel(next);
-    setTutorial(withTutorial);
-    setUnlocks(false);
+    setMethodsOpen(showMethods);
     setError(null);
-    setWins((current) => current.map((win) => {
-      if (win.id !== "main") return win;
-      const known = win.code.startsWith("while True:") || Object.values(STARTERS).includes(win.code);
-      return known ? { ...win, code: STARTERS[next] ?? STARTERS[1] } : win;
-    }));
+    setHiddenNote(null);
+    setWins((current) => current.map((win) => (win.id === "main" ? { ...win, code: store[String(next)] ?? starterFor(next) } : win)));
     setMode("play");
   }
+
+  const nextSpec = LEVELS[level] ?? null;
+  const items = Array.from(new Set([LEVEL_ITEM[level - 1] ?? "Hay", ...Object.keys(shown.inventory || {}).filter((name) => (shown.inventory?.[name] ?? 0) > 0)]));
+  const rules = [
+    spec.lineLimit ? `At most ${spec.lineLimit} lines of code.` : null,
+    spec.requireFunction ? `Define ${spec.requireFunction}() and call it on every tile.` : null,
+  ].filter(Boolean) as string[];
 
   return (
     <div className="gw-root" data-screen={mode} data-level={level} data-ticks={shown.ticks ?? 0} data-won={shown.won ? "yes" : "no"} data-drone={`${shown.drone.x},${shown.drone.y}`}>
@@ -490,24 +431,27 @@ export function FarmGame() {
       ) : null}
       {mode === "menu" ? (
         <div className="gw-menu">
-          <button type="button" className="is-green" onClick={() => startLevel(Math.max(1, cleared || 1))}>Play</button>
-          <button type="button" className="is-blue" onClick={() => startLevel(1, true)}>Tutorial</button>
+          <button type="button" className="is-green" onClick={() => startLevel(Math.min(LAST, cleared + 1), cleared === 0)}>Play</button>
           <button type="button" onClick={() => setMode("levels")}>Levels</button>
         </div>
       ) : null}
       {mode === "levels" ? (
-        <div className="gw-menu">
-          {ps.levels.map((item) => (
-            <button key={item.id} type="button" onClick={() => startLevel(item.id, item.id === 1)}>
-              {item.id}. {item.title}
-            </button>
-          ))}
+        <div className="gw-menu gw-levels">
+          {LEVELS.map((item) => {
+            const open = item.id <= cleared + 1;
+            return (
+              <button key={item.id} type="button" disabled={!open} className={item.id <= cleared ? "is-done" : undefined} onClick={() => startLevel(item.id, item.id === cleared + 1)}>
+                {item.id}. {item.title}
+                {!open ? <span className="sr-only"> (locked: clear level {item.id - 1} first)</span> : null}
+              </button>
+            );
+          })}
         </div>
       ) : null}
       {mode === "play" ? (
         <div className="gw-hud">
-          {!unlocks ? <div className="gw-items">
-            {(["Hay", "Wood", ...Object.keys(shown.inventory || {}).filter((name) => name !== "Hay" && name !== "Wood" && (shown.inventory?.[name] ?? 0) > 0)]).map((name) => {
+          <div className="gw-items">
+            {items.map((name) => {
               const count = shown.inventory?.[name] ?? 0;
               return (
                 <button
@@ -525,25 +469,33 @@ export function FarmGame() {
               );
             })}
             {itemTip ? <div className="gw-tip">{itemTip}</div> : null}
-          </div> : null}
+          </div>
           <div className="gw-top">
             <button type="button" className="gw-olive is-icon" aria-label="Rotate view left" onClick={() => setViewYaw((value) => value - Math.PI / 2)}><PixelIcon name="rotl" /></button>
             <button type="button" className="gw-olive is-icon" aria-label="Rotate view right" onClick={() => setViewYaw((value) => value + Math.PI / 2)}><PixelIcon name="rotr" /></button>
             <button type="button" className="gw-olive is-icon" onClick={addWindow} aria-label="New window"><PixelIcon name="plus" size={14} /></button>
-            <button type="button" className="gw-olive" onClick={() => setUnlocks(true)}>Unlocks</button>
+            <button type="button" className={methodsOpen ? "gw-olive is-blue is-on" : "gw-olive is-blue"} aria-expanded={methodsOpen} aria-controls="gw-methods" onClick={() => setMethodsOpen((value) => !value)}>
+              Methods{spec.newMethods.length ? <span className="gw-new-dot" aria-label={`${spec.newMethods.length} new`}>{spec.newMethods.length}</span> : null}
+            </button>
           </div>
-          {!unlocks ? <aside className="gw-objective">
-            <h2>{ps.levels[level - 1]?.title}</h2>
-            <p>{brief}</p>
-            <p>{shown.ticks ?? 0} ticks</p>
+          <aside className="gw-objective">
+            <h2>{level}. {spec.title}</h2>
+            <p>{spec.goal}</p>
+            {rules.map((rule) => <p key={rule} className="gw-rule">{rule}</p>)}
+            <p className="gw-ticks">{shown.ticks ?? 0} / {budget || "…"} ticks</p>
+            <details className="gw-hint">
+              <summary>Hint</summary>
+              <p>{spec.hint}</p>
+            </details>
+            {printed.length ? <pre className="gw-out" aria-label="Printed output">{printed.join("\n")}</pre> : null}
             {hiddenNote ? <p>{hiddenNote}</p> : null}
             <label className="gw-speed">
               Speed
               <input type="range" min={1} max={12} value={speed} onChange={(event) => setSpeed(Number(event.target.value))} />
             </label>
             <button type="button" className="gw-olive is-amber" onClick={() => void onSubmitHidden()} disabled={busy}>Submit</button>
-          </aside> : null}
-          {!unlocks && wins.map((win) => (
+          </aside>
+          {wins.map((win) => (
             <CodeWindow
               key={win.id}
               win={win}
@@ -563,41 +515,79 @@ export function FarmGame() {
               onMove={(x, y) => setWins((current) => current.map((item) => (item.id === win.id ? { ...item, x, y } : item)))}
               onResize={(w, h) => setWins((current) => current.map((item) => (item.id === win.id ? { ...item, w, h } : item)))}
               onMin={() => setWins((current) => current.map((item) => (item.id === win.id ? { ...item, min: !item.min } : item)))}
-              onClose={() => setWins((current) => (current.length === 1 ? current : current.filter((item) => item.id !== win.id)))}
+              onClose={() => setWins((current) => (win.id === "main" ? current : current.filter((item) => item.id !== win.id)))}
             />
           ))}
           {error ? (
             <div className="gw-error is-shake" role="alert">
               <b>ERROR</b>
               <p>{friendlyFarmError(error)}</p>
-              <details>
-                <summary>Details</summary>
-                <pre>{error}</pre>
-              </details>
+              {friendlyFarmError(error) !== error ? (
+                <details>
+                  <summary>Details</summary>
+                  <pre>{error}</pre>
+                </details>
+              ) : null}
             </div>
           ) : null}
-          {tutorial ? (
-            <div className="gw-doc">
-              <h2>Move Drone</h2>
-              <p>move(North) walks one tile and wraps at the edge. can_harvest() then harvest() cuts grass into hay.</p>
-              <pre>{`while True:\n    if can_harvest():\n        harvest()\n    move(North)`}</pre>
-              <button type="button" className="gw-olive is-slate" onClick={() => setTutorial(false)}>Close</button>
-            </div>
+          {methodsOpen ? (
+            <section className="gw-doc gw-methods" id="gw-methods" aria-label={`Methods for level ${level}`}>
+              <header>
+                <h2>Methods</h2>
+                <button type="button" className="gw-olive is-slate is-icon" aria-label="Close methods" onClick={() => setMethodsOpen(false)}><PixelIcon name="close" size={14} /></button>
+              </header>
+              <p className="gw-methods-note">This level uses only these. Constants: left, right, up, down{spec.methods.includes("plant") || spec.methods.includes("ground") || spec.methods.includes("crop") ? ", and crop names like carrot" : ""}.</p>
+              {spec.methods.map((name) => (
+                <MethodCard key={name} name={name} fresh={spec.newMethods.includes(name)} />
+              ))}
+            </section>
           ) : null}
           {done ? (
-            <div className="gw-doc">
-              <h2>Target met</h2>
-              <p>{level === 5 ? "The treasure sheet is complete." : `Level ${level} is clear.`}</p>
-              <button type="button" className="gw-olive is-amber" onClick={() => (level < 5 ? startLevel(level + 1) : setDone(false))}>
-                {level < 5 ? "Next" : "Close"}
+            <div className="gw-doc gw-clear" role="status">
+              <h2>Level {level} clear</h2>
+              {nextSpec ? (
+                nextSpec.newMethods.length ? (
+                  <>
+                    <p>Level {nextSpec.id}, {nextSpec.title}, adds {nextSpec.newMethods.length === 1 ? "a new method" : `${nextSpec.newMethods.length} new methods`}.</p>
+                    {nextSpec.newMethods.map((name) => <MethodCard key={name} name={name} fresh />)}
+                  </>
+                ) : (
+                  <p>Level {nextSpec.id}, {nextSpec.title}, uses the same methods: {nextSpec.concept.toLowerCase()} this time.</p>
+                )
+              ) : (
+                <p>All {LAST} levels are clear. Submit each one to run the hidden fields.</p>
+              )}
+              <button type="button" className="gw-olive is-amber" onClick={() => (nextSpec ? startLevel(nextSpec.id) : setDone(false))}>
+                {nextSpec ? `Next: level ${nextSpec.id}` : "Close"}
               </button>
             </div>
           ) : null}
-          {unlocks ? <UnlockBoard nodes={UNLOCKS} links={LINKS} onClose={() => setUnlocks(false)} /> : null}
           <button type="button" className="gw-back" onClick={() => { setPlaying(false); setMode("menu"); }}><PixelIcon name="left" size={14} />Menu</button>
         </div>
       ) : null}
     </div>
+  );
+}
+
+function MethodCard({ name, fresh }: { name: string; fresh: boolean }) {
+  const doc = METHODS[name];
+  if (!doc) return null;
+  return (
+    <article className={fresh ? "gw-method is-new" : "gw-method"}>
+      <h3>
+        <code>{doc.sig}</code>
+        {fresh ? <span className="gw-new">New</span> : null}
+      </h3>
+      <p>{doc.does} <span className="gw-returns">Returns {doc.returns}.</span></p>
+      <figure className="gw-preview">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="gw-preview-anim" src={`${PREVIEW_DIR}/${name}.webp`} alt="" width={305} height={260} loading="lazy" decoding="async" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="gw-preview-still" src={`${PREVIEW_DIR}/${name}-poster.webp`} alt="" width={305} height={260} loading="lazy" decoding="async" />
+        <figcaption>{doc.steps}</figcaption>
+      </figure>
+      <pre>{doc.example}</pre>
+    </article>
   );
 }
 
@@ -630,7 +620,7 @@ function CodeWindow({
 }) {
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
   return (
-    <section className="gw-win" style={{ left: win.x, top: win.y, width: win.w, height: win.min ? 72 : win.h }}>
+    <section className={win.id === "main" ? "gw-win is-main" : "gw-win"} style={{ left: win.x, top: win.y, width: win.w, height: win.min ? 72 : win.h }}>
       <header
         className="gw-bar"
         onPointerDown={(event) => {

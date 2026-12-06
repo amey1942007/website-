@@ -845,7 +845,7 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
 @media (max-width: 800px) {
   .gw-menu { top: auto; bottom: 12px; left: 12px; transform: none; }
   .gw-win { position: fixed !important; left: 0 !important; right: 0; width: 100% !important; top: auto !important; bottom: 0; height: 34vh !important; max-height: 34vh; z-index: 8; }
-  .gw-win:first-of-type { bottom: 34vh; height: 72px !important; max-height: 72px; overflow: hidden; }
+  .gw-win:not(.is-main) { bottom: 34vh; height: 72px !important; max-height: 72px; overflow: hidden; }
   .gw-objective { left: auto; right: 8px; top: 58px; bottom: auto; width: min(210px, 58vw); max-height: 24vh; overflow: auto; }
   .gw-doc { left: 8px; right: 8px; width: auto; top: 58px; bottom: auto; max-height: 24vh; }
   .gw-error { left: 8px; right: 8px; width: auto; bottom: calc(34vh + 56px); max-height: 24vh; }
@@ -1565,3 +1565,65 @@ input[type="range"]::-moz-range-thumb {
   .px-btn:active:not(:disabled), .btn:active:not(:disabled), .gw-olive:active:not(:disabled), .gw-menu button:active:not(:disabled), .gw-back:active:not(:disabled), .px-sheet a:active, .px-work .level-tabs button:active:not(:disabled), .react-flow .react-flow__controls-button:active:not(:disabled), .gw-bar button:active:not(:disabled) { transform: none; }
 }
 .px-crumbs a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
+
+/* ---------- Drone levels: level list, methods panel, new-method card ---------- */
+.gw-levels { gap: 8px; width: min(320px, 80vw); }
+.gw-levels button { min-height: 44px; font-size: 16px; justify-content: flex-start; text-align: left; }
+.gw-levels button.is-done::after { content: "✓"; margin-left: auto; color: #8ee0b0; }
+.gw-levels button:disabled { opacity: 0.55; cursor: not-allowed; filter: grayscale(0.6); }
+@media (max-width: 800px) {
+  .gw-levels { grid-template-columns: 1fr 1fr; width: auto; right: 12px; gap: 6px; max-height: calc(100dvh - 140px); overflow: auto; }
+  .gw-levels button { font-size: 13px; padding: 0 10px; min-height: 44px; }
+}
+.gw-new-dot {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 8px; padding: 0 4px;
+  background: #ffb03a; color: #14181f; border: 2px solid #000; font-size: 12px; line-height: 1;
+}
+.gw-objective .gw-rule { color: #ffd08a; font-size: 13px; }
+.gw-objective .gw-ticks { color: var(--px-dim); font-size: 13px; font-variant-numeric: tabular-nums; }
+.gw-hint { margin: 0 0 8px; font-size: 13px; color: var(--px-dim); }
+.gw-hint summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; font-family: var(--font-pixel), sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
+.gw-hint p { margin: 4px 0 0; }
+.gw-out { margin: 0 0 8px; padding: 6px 8px; background: var(--px-well); color: #b7d37a; border: 1px solid #33445f; font: 12px/1.4 var(--font-mono), monospace; white-space: pre-wrap; max-height: 96px; overflow: auto; }
+.gw-hud .gw-methods, .gw-hud .gw-clear { pointer-events: auto; }
+.gw-methods, .gw-clear {
+  left: auto; right: 16px; top: 72px; bottom: 16px; width: min(380px, 40vw); max-height: none; overflow: auto; z-index: 7;
+}
+.gw-clear { bottom: auto; max-height: calc(100% - 96px); }
+.gw-methods header { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: -6px; background: var(--px-panel); z-index: 1; padding: 4px 0; }
+.gw-methods header h2 { margin: 0; }
+.gw-methods-note { font-size: 13px !important; color: var(--px-dim) !important; margin: 0 0 10px; }
+.gw-method { margin: 0 0 14px; padding: 10px; background: var(--px-well); border: 2px solid #2b3a54; }
+.gw-method.is-new { border-color: #ffb03a; box-shadow: 3px 3px 0 #000; }
+.gw-method h3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 6px; font-size: 15px; }
+.gw-method h3 code { font-family: var(--font-mono), monospace; color: #f0d080; font-weight: 700; }
+.gw-new {
+  flex: none; padding: 2px 6px; background: #ffb03a; color: #14181f; border: 2px solid #000;
+  font-family: var(--font-pixel), sans-serif; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+}
+.gw-method p { margin: 0 0 8px; font-size: 14px; line-height: 1.45; color: #dde4ee; }
+.gw-returns { color: var(--px-dim); }
+.gw-method pre { margin: 8px 0 0; }
+.gw-preview { margin: 0; }
+.gw-preview img { display: block; width: 100%; max-width: 305px; height: auto; margin: 0 auto; border: 2px solid #000; background: #0d1420; }
+.gw-preview figcaption { margin-top: 6px; font-size: 12px; line-height: 1.4; color: var(--px-dim); }
+.gw-preview-still { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .gw-preview-anim { display: none !important; }
+  .gw-preview-still { display: block !important; }
+}
+.gw-clear .gw-olive { width: 100%; margin-top: 4px; }
+@media (max-width: 800px) {
+  .gw-methods, .gw-clear { position: fixed; left: 8px; right: 8px; top: 58px; bottom: 8px; width: auto; max-height: none; z-index: 9; }
+  .gw-clear { bottom: auto; max-height: calc(100dvh - 66px); }
+  .gw-preview img { max-width: 260px; }
+}
+@media (min-width: 801px) {
+  /* keep run errors beside the level panel instead of on top of it */
+  .gw-error { left: calc(min(260px, 42vw) + 40px); }
+}
+/* The pixel button base sets position: relative; the Menu button has to stay pinned in the HUD. */
+.gw-hud .gw-back { position: absolute; }
+@media (max-width: 800px) {
+  .gw-hud .gw-back { top: 118px; left: 8px; right: auto; bottom: auto; min-height: 44px; }
+}
