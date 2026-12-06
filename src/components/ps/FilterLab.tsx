@@ -348,6 +348,7 @@ export function FilterLab() {
       )}
       <div className="flow-wrap">
         <ReactFlow
+          key={`${level}-${booted ? "saved" : "starter"}`}
           nodes={nodes}
           edges={edges}
           onNodesChange={onNodesChange}
