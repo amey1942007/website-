@@ -320,7 +320,7 @@ export function FilterLab() {
           <button key={kind} type="button" className="btn secondary" onClick={() => addBlock(kind)}>{labels[kind]}</button>
         ))}
         <button type="button" className="btn secondary" onClick={removeSelected}>Remove</button>
-        <button type="button" className="btn" onClick={simulate}>Simulate</button>
+        <button type="button" className="btn is-green" onClick={simulate}>Simulate</button>
       </div>
       {selected && ["R", "C", "L", "OPAMP"].includes(selected.data.kind) && (
         <label className="field">

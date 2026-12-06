@@ -130,13 +130,13 @@ export function KinematicsLab() {
             }}
           />
         </label>
-        <button type="button" className="btn" onClick={() => { setMessage("Loading Python…"); onRun(); }} disabled={busy !== null}>
+        <button type="button" className="btn is-green" onClick={() => { setMessage("Loading Python…"); onRun(); }} disabled={busy !== null}>
           {busy === "run" ? "Running…" : "Run"}
         </button>
-        <button type="button" className="btn secondary" onClick={onSubmit} disabled={busy !== null}>
+        <button type="button" className="btn is-amber" onClick={onSubmit} disabled={busy !== null}>
           {busy === "submit" ? "Submitting…" : "Submit"}
         </button>
-        <button type="button" className="btn secondary" onClick={stop} disabled={busy === null}>Stop</button>
+        <button type="button" className="btn is-red" onClick={stop} disabled={busy === null}>Stop</button>
       </div>
       {message && <p className="lead">{message}</p>}
       {error && <p className="form-error">{error}</p>}

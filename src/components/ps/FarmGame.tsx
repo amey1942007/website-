@@ -490,8 +490,8 @@ export function FarmGame() {
       ) : null}
       {mode === "menu" ? (
         <div className="gw-menu">
-          <button type="button" onClick={() => startLevel(Math.max(1, cleared || 1))}>Play</button>
-          <button type="button" onClick={() => startLevel(1, true)}>Tutorial</button>
+          <button type="button" className="is-green" onClick={() => startLevel(Math.max(1, cleared || 1))}>Play</button>
+          <button type="button" className="is-blue" onClick={() => startLevel(1, true)}>Tutorial</button>
           <button type="button" onClick={() => setMode("levels")}>Levels</button>
         </div>
       ) : null}
@@ -541,7 +541,7 @@ export function FarmGame() {
               Speed
               <input type="range" min={1} max={12} value={speed} onChange={(event) => setSpeed(Number(event.target.value))} />
             </label>
-            <button type="button" className="gw-olive" onClick={() => void onSubmitHidden()} disabled={busy}>Submit</button>
+            <button type="button" className="gw-olive is-amber" onClick={() => void onSubmitHidden()} disabled={busy}>Submit</button>
           </aside> : null}
           {!unlocks && wins.map((win) => (
             <CodeWindow
@@ -581,14 +581,14 @@ export function FarmGame() {
               <h2>Move Drone</h2>
               <p>move(North) walks one tile and wraps at the edge. can_harvest() then harvest() cuts grass into hay.</p>
               <pre>{`while True:\n    if can_harvest():\n        harvest()\n    move(North)`}</pre>
-              <button type="button" className="gw-olive" onClick={() => setTutorial(false)}>Close</button>
+              <button type="button" className="gw-olive is-slate" onClick={() => setTutorial(false)}>Close</button>
             </div>
           ) : null}
           {done ? (
             <div className="gw-doc">
               <h2>Target met</h2>
               <p>{level === 5 ? "The treasure sheet is complete." : `Level ${level} is clear.`}</p>
-              <button type="button" className="gw-olive" onClick={() => (level < 5 ? startLevel(level + 1) : setDone(false))}>
+              <button type="button" className="gw-olive is-amber" onClick={() => (level < 5 ? startLevel(level + 1) : setDone(false))}>
                 {level < 5 ? "Next" : "Close"}
               </button>
             </div>
@@ -630,7 +630,7 @@ function CodeWindow({
 }) {
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
   return (
-    <section className="gw-win" style={{ left: win.x, top: win.y, width: win.w, height: win.min ? 48 : win.h }}>
+    <section className="gw-win" style={{ left: win.x, top: win.y, width: win.w, height: win.min ? 72 : win.h }}>
       <header
         className="gw-bar"
         onPointerDown={(event) => {
@@ -649,10 +649,10 @@ function CodeWindow({
         <button type="button" className={running || busy ? "is-stop" : "is-play"} onPointerDown={(event) => event.stopPropagation()} onClick={running ? onStop : onRun} aria-label={running ? "Stop" : "Run"}>
           <PixelIcon name={running || busy ? "stop" : "run"} />
         </button>
-        {running ? <button type="button" className="is-pause" onPointerDown={(event) => event.stopPropagation()} onClick={onStep} aria-label="Step"><PixelIcon name="step" /></button> : null}
+        {running ? <button type="button" className="is-step" onPointerDown={(event) => event.stopPropagation()} onClick={onStep} aria-label="Step"><PixelIcon name="step" /></button> : null}
         <span>{win.name}</span>
-        <button type="button" className="is-quiet" onPointerDown={(event) => event.stopPropagation()} onClick={onMin} aria-label="Minimise"><PixelIcon name="min" size={14} /></button>
-        <button type="button" className="is-quiet" onPointerDown={(event) => event.stopPropagation()} onClick={onClose} aria-label="Close"><PixelIcon name="close" size={14} /></button>
+        <button type="button" className="is-slate" onPointerDown={(event) => event.stopPropagation()} onClick={onMin} aria-label="Minimise"><PixelIcon name="min" size={14} /></button>
+        <button type="button" className="is-slate" onPointerDown={(event) => event.stopPropagation()} onClick={onClose} aria-label="Close"><PixelIcon name="close" size={14} /></button>
       </header>
       {win.min ? null : <CodeSurface value={win.code} onChange={onChange} runningLine={runningLine} />}
       {win.min ? null : (
