@@ -499,6 +499,11 @@ export class IslandRenderer {
     this.running = running;
   }
 
+  /** Preview/capture only: how long a move is expected to take, in seconds. Caps the drone tween. */
+  setPace(seconds: number) {
+    this.interval = MathUtils.clamp(seconds, 0.03, 0.6);
+  }
+
   stats() {
     return { calls: this.maxCalls, instances: this.instanceCount() };
   }
@@ -518,6 +523,9 @@ export class IslandRenderer {
 
   /* ---------------- internals ---------------- */
   private now() {
+    const hook = typeof window !== "undefined" ? (window as unknown as { __farmNow?: number | (() => number) }).__farmNow : undefined;
+    if (typeof hook === "function") return hook();
+    if (typeof hook === "number") return hook;
     return (performance.now() - this.clock0) / 1000;
   }
 
@@ -1113,6 +1121,8 @@ export class IslandRenderer {
       this.shadowDirty = false;
     }
     this.renderer.render(this.scene, this.cam);
+    const after = typeof window !== "undefined" ? (window as unknown as { __afterFarmRender?: () => void }).__afterFarmRender : undefined;
+    after?.();
     this.maxCalls = Math.max(this.maxCalls, this.renderer.info.render.calls);
     const stage = this.host;
     stage.setAttribute("data-draws", String(this.maxCalls));

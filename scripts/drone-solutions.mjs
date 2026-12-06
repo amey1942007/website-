@@ -39,6 +39,6 @@ export const SOLUTIONS = {
   },
   "10": {
     "solution": "turns = [up, right, down, left]\nfacing = 0\nwhile Drone.crop() != treasure:\n    for turn in [1, 0, 3, 2]:\n        d = (facing + turn) % 4\n        if Drone.can_move(turns[d]):\n            facing = d\n            break\n    Drone.move(turns[facing])\nDrone.harvest()\n",
-    "naive": "import random\nturns = [up, right, down, left]\nwhile Drone.crop() != treasure:\n    Drone.move(random.choice(turns))\nDrone.harvest()\n"
+    "naive": "while Drone.crop() != treasure:\n    Drone.move(left)\nDrone.harvest()\n"
   }
 };

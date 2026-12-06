@@ -71,7 +71,9 @@ export function FarmWorld({
     r.setRunning(now.running);
     r.setFrame(now.frame);
     engine.current = r;
-    (window as unknown as { __farmStats?: () => { calls: number; instances: number } }).__farmStats = () => r.stats();
+    const w = window as unknown as { __farmStats?: () => { calls: number; instances: number }; __farmSetPace?: (seconds: number) => void };
+    w.__farmStats = () => r.stats();
+    w.__farmSetPace = (seconds: number) => r.setPace(seconds);
     return () => {
       r.dispose();
       engine.current = null;

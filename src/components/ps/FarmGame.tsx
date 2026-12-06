@@ -580,10 +580,22 @@ function MethodCard({ name, fresh }: { name: string; fresh: boolean }) {
       </h3>
       <p>{doc.does} <span className="gw-returns">Returns {doc.returns}.</span></p>
       <figure className="gw-preview">
+        <video
+          className="gw-preview-anim"
+          width={480}
+          height={360}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster={`${PREVIEW_DIR}/${name}-poster.webp`}
+        >
+          <source src={`${PREVIEW_DIR}/${name}.webm`} type="video/webm" />
+          <source src={`${PREVIEW_DIR}/${name}.mp4`} type="video/mp4" />
+        </video>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="gw-preview-anim" src={`${PREVIEW_DIR}/${name}.webp`} alt="" width={305} height={260} loading="lazy" decoding="async" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="gw-preview-still" src={`${PREVIEW_DIR}/${name}-poster.webp`} alt="" width={305} height={260} loading="lazy" decoding="async" />
+        <img className="gw-preview-still" src={`${PREVIEW_DIR}/${name}-poster.webp`} alt="" width={480} height={360} loading="lazy" decoding="async" />
         <figcaption>{doc.steps}</figcaption>
       </figure>
       <pre>{doc.example}</pre>

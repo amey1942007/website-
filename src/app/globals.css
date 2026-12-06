@@ -1605,7 +1605,8 @@ input[type="range"]::-moz-range-thumb {
 .gw-returns { color: var(--px-dim); }
 .gw-method pre { margin: 8px 0 0; }
 .gw-preview { margin: 0; }
-.gw-preview img { display: block; width: 100%; max-width: 305px; height: auto; margin: 0 auto; border: 2px solid #000; background: #0d1420; }
+.gw-preview img, .gw-preview video { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; border: 2px solid #000; background: #0d1420; }
+.gw-preview video { pointer-events: none; }
 .gw-preview figcaption { margin-top: 6px; font-size: 12px; line-height: 1.4; color: var(--px-dim); }
 .gw-preview-still { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
@@ -1616,7 +1617,7 @@ input[type="range"]::-moz-range-thumb {
 @media (max-width: 800px) {
   .gw-methods, .gw-clear { position: fixed; left: 8px; right: 8px; top: 58px; bottom: 8px; width: auto; max-height: none; z-index: 9; }
   .gw-clear { bottom: auto; max-height: calc(100dvh - 66px); }
-  .gw-preview img { max-width: 260px; }
+  .gw-preview img, .gw-preview video { max-width: 260px; }
 }
 @media (min-width: 801px) {
   /* keep run errors beside the level panel instead of on top of it */
