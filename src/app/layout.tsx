@@ -3,6 +3,7 @@ import { IBM_Plex_Mono, IBM_Plex_Sans, Pixelify_Sans } from "next/font/google";
 import { AuthProvider } from "@/lib/auth";
 import { SiteChrome } from "@/components/theme/SiteChrome";
 import "./globals.css";
+import "./planet-frames.css";
 
 const plexSans = IBM_Plex_Sans({
   variable: "--font-sans",

@@ -66,7 +66,7 @@ export function SystemMap() {
       </header>
       <div className="px-orbit">
         {order.map((id) => (
-          <button key={id} type="button" data-planet={id} className="px-world" onClick={(event) => pick(id, event)}>
+          <button key={id} type="button" data-planet={id} data-world={id} className="px-world" onClick={(event) => pick(id, event)}>
             <img src={`/space/planet-${id}.webp`} alt="" width={460} height={460} />
             <b>{planets[id].name}</b>
             <small>{planets[id].title}</small>
