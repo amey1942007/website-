@@ -1387,12 +1387,12 @@ input[type="range"]::-moz-range-progress { height: 8px; background: #7d6230; }
 }
 .gw-win:focus-within { border-image-source: var(--pxi-win-f); }
 .gw-bar {
-  --bar: #a974ff; --bar-h: #d6b8ff; --bar-s: #6a35c4;
+  --bar: #1c6b47; --bar-h: #8ee0b0; --bar-s: #0b3d28;
   margin: -9px -9px 0; min-height: 57px; padding: 0 12px; gap: 6px; border-bottom: 3px solid #07080e;
   background: var(--bar); box-shadow: inset 0 3px 0 var(--bar-h), inset 0 -3px 0 var(--bar-s);
   clip-path: polygon(3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% 100%, 0 100%, 0 3px, 3px 3px);
 }
-.gw-bar span { color: #07080e; font-weight: 700; letter-spacing: 0.08em; }
+.gw-bar span { color: #f4f6f8; font-weight: 700; letter-spacing: 0.08em; }
 .gw-bar button { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; }
 .gw-bar button.is-play { --i: var(--pxi-b-green); --ih: var(--pxi-b-green-h); --id: var(--pxi-b-green-d); --f: #4fcf4a; --fh: #75d971; --fd: #48be44; --tc: #07080e; --ish: rgba(255,255,255,.5); }
 .gw-bar button.is-stop { --i: var(--pxi-b-red); --ih: var(--pxi-b-red-h); --id: var(--pxi-b-red-d); --f: #ff5a4a; --fh: #ff7e71; --fd: #ea5244; --tc: #07080e; --ish: rgba(255,255,255,.5); }
