@@ -39,7 +39,7 @@ export function PlanetSurface({ id }: { id: PlanetId }) {
   ];
 
   return (
-    <main className="px-surface">
+    <main className="px-surface" data-world={id}>
       <div className="px-art">
         <img src={art[id]} alt="" />
         {sites.map((site) => {
