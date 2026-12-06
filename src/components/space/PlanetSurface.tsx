@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { planets, type PlanetId } from "./planets";
 import { useMyProgress } from "@/lib/useProgress";
-import { useAuth } from "@/lib/auth";
 import { useFlight } from "./Flight";
+import { SpaceNav } from "./SpaceNav";
 
 type Place = "beside" | "above";
 
@@ -30,20 +29,9 @@ const art: Record<PlanetId, string> = {
   neptune: "/space/06-neptune-surface.webp",
 };
 
-function Arrow({ dir }: { dir: "left" | "right" }) {
-  const d = dir === "left" ? "M8 1 L3 6 L8 11 M3 6 H11" : "M4 1 L9 6 L4 11 M1 6 H9";
-  return (
-    <svg className="px-arrow" viewBox="0 0 12 12" aria-hidden>
-      <path d={d} />
-    </svg>
-  );
-}
-
 export function PlanetSurface({ id }: { id: PlanetId }) {
   const planet = planets[id];
-  const router = useRouter();
   const flight = useFlight();
-  const { logout } = useAuth();
   const { rows } = useMyProgress();
   const sites = [
     { kind: "EASY", slug: planet.easy, name: planet.easyName, pin: pins[id].easy },
@@ -72,10 +60,7 @@ export function PlanetSurface({ id }: { id: PlanetId }) {
           );
         })}
       </div>
-      <button type="button" className="px-back" onClick={() => flight.returning(id)}>
-        <Arrow dir="left" />
-        Back
-      </button>
+      <SpaceNav crumbs={[{ label: "Planets", onClick: () => flight.returning(id) }, { label: planet.name }]} floating />
       <header className="px-name">
         <h1>{planet.name}</h1>
         <p>{planet.title}</p>
@@ -93,17 +78,6 @@ export function PlanetSurface({ id }: { id: PlanetId }) {
           );
         })}
       </nav>
-      <button
-        type="button"
-        className="px-out"
-        onClick={async () => {
-          await logout();
-          router.push("/");
-        }}
-      >
-        Sign out
-        <Arrow dir="right" />
-      </button>
     </main>
   );
 }

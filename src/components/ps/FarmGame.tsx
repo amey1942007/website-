@@ -2,11 +2,11 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { autocompletion, completeFromList } from "@codemirror/autocomplete";
 import { defaultKeymap, indentWithTab } from "@codemirror/commands";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { python } from "@codemirror/lang-python";
+import { SpaceNav } from "@/components/space/SpaceNav";
 import { EditorState, type Extension } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
@@ -83,6 +83,7 @@ function editorExtensions(onChange: (value: string) => void): Extension[] {
     keymap.of([...defaultKeymap, indentWithTab]),
     autocompletion({ override: [completeFromList(WORDS)] }),
     editorTheme,
+    EditorView.contentAttributes.of({ "aria-label": "Python code" }),
     EditorView.updateListener.of((update) => {
       if (update.docChanged) onChange(update.state.doc.toString());
     }),
@@ -202,7 +203,6 @@ function menuFrame(): DroneFrame {
 }
 
 export function FarmGame() {
-  const router = useRouter();
   const { session } = useAuth();
   const { run, stop } = usePythonWorker();
   const [mode, setMode] = useState<"menu" | "levels" | "play">("menu");
@@ -471,12 +471,21 @@ export function FarmGame() {
         <div className="gw-earth" aria-hidden />
         <FarmWorld frame={shown} menu={mode !== "play"} yaw={viewYaw} alarm={Boolean(error)} running={playing || busy} />
       </div>
+      {mode !== "play" ? (
+        <SpaceNav
+          floating
+          crumbs={[
+            { label: "Planets", href: "/home" },
+            { label: "Earth", href: "/planet/earth" },
+            ...(mode === "levels" ? [{ label: "Drone farm", onClick: () => setMode("menu") }, { label: "Levels" }] : [{ label: "Drone farm" }]),
+          ]}
+        />
+      ) : null}
       {mode === "menu" ? (
         <div className="gw-menu">
           <button type="button" onClick={() => startLevel(Math.max(1, cleared || 1))}>Play</button>
           <button type="button" onClick={() => startLevel(1, true)}>Tutorial</button>
           <button type="button" onClick={() => setMode("levels")}>Levels</button>
-          <button type="button" onClick={() => router.push("/planet/earth")}>Back</button>
         </div>
       ) : null}
       {mode === "levels" ? (
@@ -486,7 +495,6 @@ export function FarmGame() {
               {item.id}. {item.title}
             </button>
           ))}
-          <button type="button" onClick={() => setMode("menu")}>Back</button>
         </div>
       ) : null}
       {mode === "play" ? (
@@ -579,7 +587,7 @@ export function FarmGame() {
             </div>
           ) : null}
           {unlocks ? <UnlockBoard nodes={UNLOCKS} links={LINKS} onClose={() => setUnlocks(false)} /> : null}
-          <button type="button" className="gw-back" onClick={() => { setPlaying(false); setMode("menu"); }}>Menu</button>
+          <button type="button" className="gw-back" onClick={() => { setPlaying(false); setMode("menu"); }}><span aria-hidden>‹ </span>Menu</button>
         </div>
       ) : null}
     </div>

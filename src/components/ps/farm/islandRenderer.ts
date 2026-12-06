@@ -553,12 +553,14 @@ export class IslandRenderer {
     const visible = (sel: string) => Array.from(root.querySelectorAll(sel)).map(rel).filter((r) => r.w > 0 && r.h > 0);
     if (this.menu) {
       const menu = visible(".gw-menu");
+      const nav = visible(".px-nav");
+      const navB = nav.length ? Math.max(...nav.map((r) => r.b)) : 0;
       if (W < 800) {
         const top = menu.length ? Math.min(...menu.map((m) => m.t)) : H;
-        return { x0: 8, y0: 24, x1: W - 8, y1: Math.max(H * 0.45, top - 16) };
+        return { x0: 8, y0: Math.max(24, navB), x1: W - 8, y1: Math.max(H * 0.45, top - 16) };
       }
       const right = menu.length ? Math.max(...menu.map((m) => m.r)) : 0;
-      return { x0: Math.min(W * 0.5, right + 32), y0: 40, x1: W - 24, y1: H - 24 };
+      return { x0: Math.min(W * 0.5, right + 32), y0: Math.max(40, navB + 8), x1: W - 24, y1: H - 24 };
     }
     const top = visible(".gw-top, .gw-items");
     const topB = top.length ? Math.max(...top.map((r) => r.b)) : 58;

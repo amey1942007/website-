@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { problemList } from "@/content/problem-statements";
 import { downloadSubmissionFile, fetchAdminOverview } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { SpaceNav } from "@/components/space/SpaceNav";
 import type { AdminUser, ProgressRow } from "@/lib/types";
 
 function cell(row: ProgressRow | undefined, slug: string) {
@@ -25,8 +25,7 @@ function csvEscape(value: unknown) {
 }
 
 export function AdminDashboard() {
-  const { session, logout } = useAuth();
-  const router = useRouter();
+  const { session } = useAuth();
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -100,20 +99,10 @@ export function AdminDashboard() {
   }
 
   return (
+    <div className="admin-shell">
+    <SpaceNav crumbs={[{ label: "Admin" }]} />
     <main className="pixel-desk page-wrap" style={{ width: "min(1200px, calc(100% - 24px))" }}>
-      <header className="admin-bar">
-        <h1>Admin</h1>
-        <button
-          type="button"
-          className="btn secondary"
-          onClick={async () => {
-            await logout();
-            router.push("/");
-          }}
-        >
-          Sign out
-        </button>
-      </header>
+      <h1 className="admin-title">Applicants</h1>
       <div className="admin-tools">
         <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, entry, mobile, hostel" aria-label="Search" />
         <select value={hostel} onChange={(event) => setHostel(event.target.value)} aria-label="Hostel">
@@ -206,5 +195,6 @@ export function AdminDashboard() {
         </section>
       )}
     </main>
+    </div>
   );
 }

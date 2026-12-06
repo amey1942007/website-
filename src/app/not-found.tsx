@@ -5,8 +5,8 @@ export default function NotFound() {
     <main className="pixel-gate">
       <section className="gate-card not-found-card">
         <h1>Page not found</h1>
-        <p>That page isn&apos;t here. Back to the planets.</p>
-        <p><Link href="/home">Back to the planets</Link></p>
+        <p>That page isn&apos;t here.</p>
+        <Link href="/home" className="px-btn is-primary">Back to the planets</Link>
       </section>
     </main>
   );
