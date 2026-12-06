@@ -160,21 +160,8 @@ button { cursor: pointer; }
 
 .gate-card .title-block { margin: 18px -22px 0; }
 
-.btn {
-  border: 1px solid var(--ink);
-  border-radius: 0;
-  min-height: 44px;
-  padding: 0 16px;
-  background: var(--ink);
-  color: var(--paper);
-}
 
-.btn:disabled { opacity: 0.5; cursor: wait; }
 
-.btn.secondary {
-  background: var(--paper);
-  color: var(--ink);
-}
 
 .btn.row { width: 100%; margin-bottom: 18px; }
 
@@ -354,17 +341,6 @@ button { cursor: pointer; }
 .toolbar, .palette { margin-bottom: 12px; }
 .admin-tools { margin: 12px 0; }
 
-.level-tabs button {
-  min-height: 44px;
-  color: #14181f;
-  background: #fff;
-  border: 1px solid #14181f;
-}
-.level-tabs button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--paper);
-}
-.px-work .level-tabs button { color: #14181f; }
 
 .code-pane { min-height: 40vh; }
 .code-pane, pre.code-read {
@@ -556,118 +532,24 @@ tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--rule) 25%,
 }
 .gw-stage canvas { z-index: 1; }
 .gw-menu { position: absolute; left: 8vw; top: 50%; transform: translateY(-50%); display: grid; gap: 12px; width: min(280px, 70vw); }
-.gw-menu button, .gw-olive {
-  position: relative;
-  background: #10182a;
-  color: #f7f8f2;
-  border: 3px solid #d7e7c8;
-  min-height: 52px;
-  padding: 0 22px;
-  font-family: var(--font-pixel), var(--font-mono), sans-serif;
-  font-size: 22px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
-  box-shadow: 4px 4px 0 #05070d;
-}
-.gw-menu button:hover, .gw-olive:hover { transform: translateY(-1px); filter: brightness(1.06); }
-.gw-menu button:active, .gw-olive:active { transform: translateY(2px); box-shadow: inset 0 3px 0 #3c4d14; }
-.gw-menu button:disabled { opacity: 0.45; }
 .gw-hud { position: absolute; inset: 0; pointer-events: none; }
 .gw-hud button, .gw-hud label, .gw-hud .gw-win, .gw-hud .gw-doc, .gw-hud .gw-error, .gw-hud .gw-objective, .gw-hud .gw-item { pointer-events: auto; }
 .gw-items { position: absolute; top: 14px; left: 14px; display: flex; gap: 10px; align-items: center; }
-.gw-item {
-  display: flex; align-items: center; gap: 6px; color: #f4f6f8; font: inherit; cursor: pointer;
-  background: transparent; border: 0; box-shadow: none; padding: 0 4px;
-}
-.gw-item img { width: 32px; height: 32px; image-rendering: pixelated; }
-.gw-item b { font-weight: 700; font-size: 28px; line-height: 1; text-shadow: 0 2px 0 #070910; color: #f4f6f8; font-family: var(--font-sans), "IBM Plex Sans", sans-serif; }
-.gw-item .sprite { width: 28px; height: 28px; }
 .gw-top { position: absolute; top: 14px; right: 14px; display: flex; gap: 8px; align-items: center; }
-.gw-top .gw-olive { min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 16px; background: #7dce4a; border: 2px solid #d7e38a; color: #0a1020; box-shadow: none; text-transform: none; letter-spacing: 0; font-family: var(--font-sans), sans-serif; font-weight: 700; }
-.gw-top .gw-plus { width: 36px; padding: 0; font-size: 22px; }
-.gw-speed { display: flex; align-items: center; gap: 8px; color: #f4f4f4; background: transparent; border: 0; box-shadow: none; padding: 0 0 6px; font-size: 12px; }
-.gw-speed input { accent-color: #6b7f2a; }
-.gw-objective, .gw-doc, .gw-error, .gw-tip-card {
-  background: #10182a;
-  color: #f4f6f8;
-  border: 3px solid #d7e7c8;
-  padding: 16px 18px;
-  width: min(340px, 80vw);
-  box-shadow: 4px 4px 0 #05070d;
-}
-.gw-objective {
-  position: absolute; left: 16px; bottom: 12px; right: auto;
-  width: min(240px, 42vw);
-  background: #3a3d40; color: #f4f4f4;
-  border: 2px solid #2a2c2e;
-  box-shadow: 0 6px 0 rgba(0,0,0,0.18);
-  padding: 8px 10px;
-}
-.gw-objective h2 { margin: 0 0 4px; font-size: 14px; text-transform: none; letter-spacing: 0; font-family: var(--font-sans), sans-serif; text-align: left; }
-.gw-objective p { margin: 0 0 6px; font-size: 12px; }
-.gw-objective .gw-olive, .gw-doc .gw-olive { min-height: 44px; font-size: 16px; padding: 0 14px; background: #7dce4a; border: 2px solid #d7e38a; color: #0a1020; box-shadow: none; text-transform: none; letter-spacing: 0; font-family: var(--font-sans), sans-serif; font-weight: 700; }
 .gw-error.is-shake { animation: gw-shake 240ms steps(3, end); }
 @keyframes gw-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-.gw-objective h2, .gw-doc h2, .gw-tip-card h3, .gw-bar span {
-  margin: 0 0 8px;
-  font-family: var(--font-pixel), var(--font-mono), sans-serif;
-  font-size: 18px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  text-align: center;
-}
-.gw-bar span { margin: 0; font-size: 15px; }
 .gw-doc { position: absolute; left: 360px; bottom: 16px; top: auto; transform: none; width: min(340px, 36vw); max-height: 36vh; overflow: auto; z-index: 5; }
-.gw-doc pre { background: #1e1e1e; color: #e6c15a; padding: 10px; overflow: auto; }
 .gw-error { position: absolute; left: 16px; bottom: 16px; right: auto; border: 2px solid #d4541c; width: min(340px, 86vw); max-height: 40vh; overflow: auto; z-index: 6; }
-.gw-error b { color: #ffb4a8; }
-.gw-error details { margin-top: 8px; font-size: 12px; color: #d7e3b0; }
-.gw-win {
-  position: absolute; background: #3a3d40; display: flex; flex-direction: column; z-index: 3;
-  border: 2px solid #2a2c2e;
-  box-shadow: 0 8px 0 rgba(0,0,0,0.18);
-  color: #f4f4f4;
-}
-.gw-bar {
-  display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; color: #f7f8f2; cursor: grab;
-  background: #5c6166;
-  border-bottom: 0;
-}
-.gw-bar span { flex: 1; text-align: center; text-transform: none; letter-spacing: 0; font-family: var(--font-sans), "IBM Plex Sans", sans-serif; font-weight: 600; font-size: 15px; }
-.gw-bar { min-height: 44px; }
-.gw-bar button { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: #f4f6f4; cursor: pointer; font-size: 16px; padding: 0; }
-.gw-bar button.is-stop { background: #d4541c; color: #14181f; font-weight: 700; }
-.gw-bar button.is-pause { color: #ffb03a; font-weight: 700; width: auto; }
-.gw-bar button.is-play { color: #d5e6b0; letter-spacing: -1px; width: auto; font-size: 16px; font-weight: 700; }
-.gw-bar button.is-olive { background: #c5d67a; color: #14181f; border: 1px solid #24300c; }
 .gw-code { flex: 1; min-height: 0; overflow: hidden; }
 .gw-code .cm-editor { height: 100%; }
-.gw-resize { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; border: 0; background: linear-gradient(135deg, transparent 50%, #6d8a2e 50%); cursor: nwse-resize; }
 .gw-unlocks { position: absolute; inset: 0; background: rgba(7, 9, 16, 0.94); pointer-events: auto; z-index: 8; }
 .gw-unlocks .react-flow { background: transparent; }
 .gw-node-card { width: 140px; min-height: 64px; border: 0; color: #f4f4f4; display: grid; place-items: center; text-align: center; padding: 8px; font-size: 13px; }
 .gw-node-card.grey { background: #3a3a3a; }
 .gw-node-card.brown { background: #6e4c24; }
 .gw-node-card.green { background: #4f5f1c; }
-.gw-badge {
-  width: 148px; min-height: 88px; color: #f6f6f2; display: grid; justify-items: center; gap: 2px; padding: 8px 8px 6px;
-  background: #10182a;
-  border: 3px solid #d7e7c8;
-  box-shadow: 4px 4px 0 #05070d;
-  font-family: var(--font-pixel), var(--font-mono), sans-serif;
-  letter-spacing: 0.04em;
-}
-.gw-badge i { font-style: normal; font-size: 16px; }
-.gw-badge strong { font-size: 13px; }
-.gw-badge em { font-style: normal; font-size: 11px; opacity: 0.85; }
-.gw-badge span { font-size: 11px; background: #1c1c1c; padding: 1px 6px; border: 1px solid #6b7f2a; }
-.gw-badge.brown { background: linear-gradient(#7a5528, #5a3c1a); }
-.gw-badge.green { background: linear-gradient(#5b6d22, #3f4c16); }
-.gw-badge:hover { transform: translateY(-2px); }
 .react-flow__edge-path { stroke: #d5d8cc; stroke-width: 2; }
-.react-flow__edge.is-live .react-flow__edge-path { stroke: #d7e38a; stroke-dasharray: 7; animation: gw-flow 0.7s linear infinite; }
+.react-flow__edge.is-live .react-flow__edge-path { stroke: #ffb03a; stroke-dasharray: 7; animation: gw-flow 0.7s linear infinite; }
 @keyframes gw-flow { to { stroke-dashoffset: -14; } }
 
 .px-sky {
@@ -882,12 +764,7 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
   text-transform: uppercase; font-size: 28px; font-weight: 500;
 }
 .pixel-gate .field span { color: #f4f6f8; }
-.pixel-gate .field input {
-  background: #10161f; color: #fff; border: 1px solid #9aabbd; min-height: 40px;
-}
-.pixel-gate .btn.row { background: #e07a1a; color: #14181f; border: 0; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; }
 .pixel-gate .gate-switch { text-align: center; margin: 0 0 16px; color: #f4f6f8; }
-.pixel-gate .gate-switch button { background: none; border: 0; color: #fff; cursor: pointer; font: inherit; text-decoration: underline; }
 .px-work { background: #070b16 url("/space/04-earth-surface.webp") center/cover no-repeat; overflow-x: clip; }
 .px-work[data-world="mars"] { background-image: url("/space/05-mars-surface.webp"); }
 .px-work[data-world="neptune"] { background-image: url("/space/06-neptune-surface.webp"); }
@@ -924,7 +801,6 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
   text-transform: uppercase;
   color: #ffb03a;
 }
-.pixel-desk .btn { background: #f4f6f8; color: #14181f; }
 .table-scroll { overflow-x: auto; max-width: 100%; }
 .table-scroll:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .table-scroll th:first-child, .table-scroll td:first-child {
@@ -940,7 +816,6 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
 }
 .react-flow__handle { width: 10px; height: 10px; }
 .react-flow__attribution { display: none; }
-.react-flow__controls-button { width: 44px !important; height: 44px !important; }
 .flow-wrap { min-height: 420px; height: 56vh; border: 2px solid #d5deea; }
 .react-flow__node { overflow: visible; }
 .px-back, .px-out { min-height: 44px; min-width: 44px; padding: 8px 4px; }
@@ -966,12 +841,7 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
 .gw-node.grey { background: #3a3a3a; }
 .gw-node.brown { background: #6e4c24; }
 .gw-node.green { background: #4f5f1c; }
-.gw-tip, .gw-tip-card { position: absolute; left: 18px; top: 52px; background: #2a2a2a; color: #eee; padding: 8px 10px; z-index: 4; }
 .gw-tip-card { left: 50%; top: 40%; transform: translate(-50%, -50%); }
-.gw-back {
-  position: absolute; left: 16px; top: 56px; bottom: auto; pointer-events: auto; background: transparent; border: 0; color: #d7e7c8; cursor: pointer;
-  font-family: var(--font-sans), sans-serif; font-size: 16px; letter-spacing: 0; min-height: 44px; min-width: 44px;
-}
 @media (max-width: 800px) {
   .gw-menu { top: auto; bottom: 12px; left: 12px; transform: none; }
   .gw-win { position: fixed !important; left: 0 !important; right: 0; width: 100% !important; top: auto !important; bottom: 0; height: 34vh !important; max-height: 34vh; z-index: 8; }
@@ -986,11 +856,6 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
 .px-sheet { display: none; position: fixed; left: 12px; right: 12px; bottom: 18px; z-index: 6; gap: 10px; }
 @media (max-width: 800px) {
   .px-sheet { display: grid; }
-}
-.px-sheet a {
-  display: grid; gap: 2px; min-height: 64px; padding: 10px 12px;
-  background: rgba(8, 12, 20, 0.88); color: #fff; text-decoration: none;
-  border: 2px solid #d5deea;
 }
 .px-sheet b { font-family: var(--font-pixel), sans-serif; font-size: 22px; letter-spacing: 0.06em; }
 .px-sheet span, .px-sheet em { font-style: normal; font-size: 14px; }
@@ -1147,22 +1012,6 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
 }
 
 /* Pixel buttons, used on problem pages, admin and the not-found page. */
-.px-work .btn, .pixel-desk .btn, .px-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 44px; padding: 0 18px;
-  background: #121b2e; color: var(--px-ink);
-  border: 2px solid var(--px-line);
-  font-family: var(--font-pixel), sans-serif; font-size: 15px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
-  text-decoration: none; cursor: pointer;
-  transition: background-color 120ms ease-out, color 120ms ease-out, transform 120ms ease-out;
-}
-.px-work .btn:not(.secondary), .pixel-desk .btn:not(.secondary), .px-btn.is-primary {
-  background: var(--px-amber); color: #14181f; border-color: var(--px-amber);
-}
-.px-work .btn:hover:not(:disabled), .pixel-desk .btn:hover:not(:disabled), .px-btn:hover { transform: translateY(-1px); background-color: #1d2a46; }
-.px-work .btn:not(.secondary):hover:not(:disabled), .pixel-desk .btn:not(.secondary):hover:not(:disabled), .px-btn.is-primary:hover { background-color: #ffc163; }
-.px-work .btn:disabled, .pixel-desk .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
-.px-work .btn:has(input:focus-visible) { outline: 3px solid #fff; outline-offset: 3px; }
 .px-work .toolbar { gap: 10px; margin: 6px 0 16px; }
 .px-work .stack > .btn[type="submit"] { justify-self: start; min-width: 160px; }
 
@@ -1181,20 +1030,12 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
 .px-work .fail { color: var(--px-bad); font-weight: 600; }
 
 /* Filter lab: dark circuit board instead of white graph paper. */
-.px-work .level-tabs button {
-  color: var(--px-ink); background: #121b2e; border: 2px solid var(--px-line-soft);
-}
-.px-work .level-tabs button[aria-pressed="true"] { background: var(--px-amber); color: #14181f; border-color: var(--px-amber); }
-.px-work .level-tabs button:disabled { opacity: 1; color: #8796ab; border-style: dashed; background: transparent; }
-.px-work .palette .btn { font-size: 14px; padding: 0 14px; }
 .px-work .flow-wrap { background: #080e1a; border: 1px solid #3b4d68; }
 .px-work .block-node { background: #13203a; color: var(--px-ink); border: 1px solid #8fa6c4; font-size: 14px; }
 .px-work .block-node span { color: #b9c6d8; font-size: 13px; }
 .px-work .block-node.is-selected { outline: 2px solid var(--px-amber); outline-offset: 2px; }
 .px-work .react-flow__handle { background: var(--px-amber); border: 1px solid #14181f; }
 .px-work .react-flow__edge-path { stroke: #8fc1ff; }
-.px-work .react-flow__controls-button { background: #13203a; color: var(--px-ink); border-bottom: 1px solid #33445f; fill: var(--px-ink); }
-.px-work .react-flow__controls-button svg { fill: var(--px-ink); }
 .px-work .wave { background: #080e1a; border: 1px solid #3b4d68; }
 
 /* Coming soon (Mars placeholders) keeps its notice but loses the dashed costume. */
@@ -1226,19 +1067,12 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
 
 /* --- Auth and not-found --------------------------------------------------- */
 .pixel-gate .gate-card { padding: 26px 24px 4px; }
-.pixel-gate .gate-switch button { min-height: 44px; padding: 0 6px; font-weight: 600; }
 .pixel-gate .gate-switch button:hover { color: var(--px-amber); }
 .not-found-card { padding: 26px 24px; }
 .not-found-card .px-btn { margin-top: 6px; }
 
 /* --- Farm ----------------------------------------------------------------- */
 .gw-root .px-nav.is-floating { z-index: 12; }
-.gw-back {
-  display: inline-flex; align-items: center; gap: 6px; padding: 0 12px;
-  background: rgba(16, 24, 42, 0.86); border: 2px solid #d7e7c8; color: #f4f6f8;
-  font-family: var(--font-pixel), sans-serif; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase;
-}
-.gw-back:hover { background: #1d2a46; }
 @media (max-width: 800px) {
   /* Counters drop under the view buttons so they never collide at 390px. */
   .gw-items { top: 66px; left: 8px; gap: 6px; }
@@ -1256,10 +1090,301 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
 .px-nav :focus-visible, .admin-shell :focus-visible, .gate-status :focus-visible {
   outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 6px #14181f;
 }
-.gw-resize { width: 24px; height: 24px; }
 @media (max-width: 800px) {
   .gw-items { max-width: calc(100% - min(210px, 58vw) - 24px); flex-wrap: wrap; row-gap: 2px; }
   .gw-item { padding: 0 2px; gap: 4px; }
   .gw-item b { font-size: 20px; }
   .gw-item img, .gw-item .sprite { width: 22px; height: 22px; }
 }
+
+/* ==========================================================================
+   Controls v3 (theme pass): one button, input, slider, select and tab style
+   for the whole site, farm included.
+   ========================================================================== */
+:root {
+  --px-btn: #121b2e;
+  --px-btn-hover: #1b2844;
+  --px-edge: #6f8199;
+  --px-ink-dark: #14181f;
+  --px-press: 2px;
+}
+
+/* --- Buttons -------------------------------------------------------------- */
+.px-btn, .btn, .gw-olive, .gw-menu button, .gw-back, .px-sheet a,
+.px-work .level-tabs button, .react-flow__controls-button {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; min-width: 44px; padding: 0 18px;
+  background: var(--px-btn); color: var(--px-ink);
+  border: 2px solid var(--px-line); border-radius: 0;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.45);
+  font-family: var(--font-pixel), sans-serif; font-size: 15px; font-weight: 500; line-height: 1;
+  letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none;
+  cursor: pointer; user-select: none;
+  transition: background-color 110ms ease-out, border-color 110ms ease-out, color 110ms ease-out, transform 80ms ease-out, box-shadow 80ms ease-out;
+}
+.px-btn:hover, .btn:hover, .gw-olive:hover, .gw-menu button:hover, .gw-back:hover, .px-sheet a:hover,
+.px-work .level-tabs button:hover, .react-flow__controls-button:hover {
+  background-color: var(--px-btn-hover); border-color: var(--px-amber);
+}
+.px-btn:active, .btn:active, .gw-olive:active, .gw-menu button:active, .gw-back:active, .px-sheet a:active,
+.px-work .level-tabs button:active, .react-flow__controls-button:active {
+  transform: translateY(var(--px-press)); box-shadow: inset 0 0 0 rgba(0, 0, 0, 0);
+}
+/* Primary: one amber action per surface. */
+.px-btn.is-primary, .btn:not(.secondary), .gw-objective .gw-olive, .gw-doc .gw-olive,
+.px-work .level-tabs button[aria-pressed="true"] {
+  background: var(--px-amber); color: var(--px-ink-dark); border-color: var(--px-amber);
+  box-shadow: inset 0 -3px 0 rgba(120, 64, 0, 0.55);
+}
+.px-btn.is-primary:hover, .btn:not(.secondary):hover, .gw-objective .gw-olive:hover, .gw-doc .gw-olive:hover,
+.px-work .level-tabs button[aria-pressed="true"]:hover {
+  background-color: #ffc163; border-color: #ffc163;
+}
+.px-btn:disabled, .btn:disabled, .gw-olive:disabled, .gw-menu button:disabled {
+  opacity: 0.5; cursor: not-allowed; transform: none;
+}
+.px-work .level-tabs button:disabled {
+  opacity: 1; background: transparent; color: #8796ab; border-style: dashed; border-color: #5b6b82; box-shadow: none; cursor: not-allowed;
+}
+.px-icon { flex: none; display: block; }
+.btn.row { width: 100%; margin-bottom: 18px; }
+.btn:has(input:focus-visible) { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* Keyboard focus: one white ring with a dark halo, everywhere. */
+.px-btn:focus-visible, .btn:focus-visible, .gw-olive:focus-visible, .gw-menu button:focus-visible, .gw-back:focus-visible,
+.px-sheet a:focus-visible, .level-tabs button:focus-visible, .react-flow__controls-button:focus-visible,
+.gw-bar button:focus-visible, .gw-item:focus-visible, .gw-resize:focus-visible,
+.px-input:focus-visible, .field input:focus-visible, .field textarea:focus-visible, .field select:focus-visible,
+.pixel-desk input:focus-visible, .pixel-desk select:focus-visible, input[type="range"]:focus-visible {
+  outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 6px var(--px-ink-dark);
+}
+
+/* --- Inputs, selects, textareas ------------------------------------------ */
+.pixel-gate .field input, .px-work input:not(.sr-only):not([type="range"]):not([type="file"]),
+.px-work textarea, .px-work select, .pixel-desk input, .pixel-desk select, .px-input {
+  width: 100%; min-height: 44px; padding: 10px 12px;
+  background: var(--px-well); color: #fff;
+  border: 2px solid var(--px-edge); border-radius: 0;
+  font-family: var(--font-sans), sans-serif; font-size: 16px;
+  transition: border-color 110ms ease-out;
+}
+.pixel-gate .field input:hover, .px-work input:hover, .px-work textarea:hover, .px-work select:hover,
+.pixel-desk input:hover, .pixel-desk select:hover { border-color: #9aabbd; }
+.pixel-gate .field input:focus, .px-work input:focus, .px-work textarea:focus, .px-work select:focus,
+.pixel-desk input:focus, .pixel-desk select:focus { border-color: var(--px-amber); }
+::placeholder { color: #9aa8bb; opacity: 1; }
+.pixel-desk select, .px-work select {
+  appearance: none; padding-right: 40px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--px-ink) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--px-ink) 50%);
+  background-size: 6px 6px, 6px 6px;
+  background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%;
+  background-repeat: no-repeat;
+}
+.pixel-desk select option, .px-work select option { background: var(--px-well); color: #fff; }
+.px-work input[type="file"] { padding: 6px; min-height: 44px; width: 100%; background: var(--px-well); color: var(--px-ink); border: 2px solid var(--px-edge); }
+.px-work input[type="file"]::file-selector-button, .pixel-desk input[type="file"]::file-selector-button {
+  margin-right: 12px; min-height: 30px; padding: 0 12px;
+  background: var(--px-btn); color: var(--px-ink); border: 2px solid var(--px-line); border-radius: 0;
+  font-family: var(--font-pixel), sans-serif; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+}
+
+/* Range: square amber thumb on a dark rail. */
+input[type="range"] {
+  appearance: none; -webkit-appearance: none; height: 28px; background: transparent; cursor: pointer; min-width: 120px;
+}
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; background: #24324a; border: 2px solid var(--px-edge); }
+input[type="range"]::-moz-range-track { height: 8px; background: #24324a; border: 2px solid var(--px-edge); }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px;
+  background: var(--px-amber); border: 2px solid var(--px-ink-dark); border-radius: 0;
+}
+input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; background: var(--px-amber); border: 2px solid var(--px-ink-dark); border-radius: 0; }
+input[type="range"]::-moz-range-progress { height: 8px; background: #7d6230; }
+
+/* Quiet text actions (Register/Login switch). */
+.pixel-gate .gate-switch button {
+  min-height: 44px; padding: 0 6px; background: none; border: 0; color: #fff; cursor: pointer;
+  font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px;
+}
+.pixel-gate .gate-switch button:hover { color: var(--px-amber); }
+.pixel-gate .gate-switch button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* React Flow zoom controls (filter lab). */
+.react-flow__controls { box-shadow: none !important; gap: 4px; display: flex; flex-direction: column; }
+.react-flow__controls-button { width: 44px; height: 44px; padding: 0; border-bottom: 2px solid var(--px-line); }
+.react-flow__controls-button svg { fill: var(--px-ink); max-width: 14px; max-height: 14px; }
+
+/* Planet mobile sheet rows. */
+.px-sheet a {
+  display: grid; justify-items: start; gap: 4px; min-height: 64px; padding: 10px 14px;
+  background: rgba(9, 14, 26, 0.9); text-transform: none; letter-spacing: 0; font-family: var(--font-sans), sans-serif;
+}
+
+/* --- Farm: menu, HUD, panels --------------------------------------------- */
+.gw-menu button { min-height: 52px; font-size: 20px; padding: 0 22px; }
+@media (max-width: 800px) { .gw-menu button { font-size: 18px; min-height: 48px; } }
+.gw-top .gw-olive { padding: 0 14px; }
+.gw-top .gw-olive.is-icon, .gw-olive.is-icon { width: 44px; padding: 0; }
+.gw-back {
+  position: absolute; left: 16px; top: 64px; bottom: auto; pointer-events: auto; padding: 0 14px 0 10px;
+  background: rgba(18, 27, 46, 0.92);
+}
+@media (max-width: 800px) { .gw-back { top: auto; bottom: calc(34vh + 56px); left: auto; right: 8px; } }
+
+/* Counters: one chip per item. */
+.gw-items { gap: 8px; }
+.gw-item {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 8px;
+  background: rgba(9, 14, 26, 0.82); border: 2px solid var(--px-line-soft); color: var(--px-ink); cursor: default;
+  font: inherit;
+}
+.gw-item img, .gw-item .sprite { width: 26px; height: 26px; image-rendering: pixelated; }
+.gw-item b { font-family: var(--font-pixel), sans-serif; font-weight: 500; font-size: 22px; line-height: 1; color: var(--px-ink); font-variant-numeric: tabular-nums; text-shadow: none; }
+@media (max-width: 800px) {
+  .gw-items { gap: 4px; }
+  .gw-item { min-height: 36px; padding: 0 8px 0 6px; gap: 5px; }
+  .gw-item b { font-size: 18px; }
+  .gw-item img, .gw-item .sprite { width: 20px; height: 20px; }
+}
+
+/* Panels: level brief, tutorial, error, tips, code windows share the bracket panel. */
+.gw-objective, .gw-doc, .gw-error, .gw-tip, .gw-tip-card, .gw-win {
+  background: rgba(9, 14, 26, 0.9); color: var(--px-ink);
+  border: 2px solid var(--px-line-soft); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+}
+.gw-objective::before, .gw-doc::before, .gw-error::before, .gw-win::before {
+  content: ""; position: absolute; inset: -6px; pointer-events: none; z-index: 1;
+  --c: #9fe07a; --l: 14px; --t: 3px;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--l) var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--t) var(--l) no-repeat;
+}
+.gw-error { border-color: var(--px-bad); }
+.gw-error::before { --c: var(--px-bad); }
+.gw-objective {
+  position: absolute; left: 16px; bottom: 16px; right: auto; width: min(260px, 42vw); padding: 14px 16px 16px;
+}
+.gw-objective h2, .gw-doc h2, .gw-tip-card h3 {
+  margin: 0 0 8px; font-family: var(--font-pixel), sans-serif; font-size: 17px; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase; text-align: left; color: var(--px-ink);
+}
+.gw-objective p { margin: 0 0 8px; font-size: 14px; line-height: 1.45; color: #dde4ee; }
+.gw-objective .gw-olive { width: 100%; margin-top: 4px; }
+.gw-speed {
+  display: flex; align-items: center; gap: 10px; margin: 2px 0 8px; color: var(--px-dim);
+  font-family: var(--font-pixel), sans-serif; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.gw-speed input { flex: 1; }
+.gw-doc { padding: 16px 18px; }
+.gw-doc p { font-size: 15px; line-height: 1.5; color: #dde4ee; }
+.gw-doc pre, .gw-error pre { background: var(--px-well); color: #f0d080; border: 1px solid #33445f; padding: 10px 12px; overflow: auto; font-family: var(--font-mono), monospace; font-size: 14px; }
+.gw-error { padding: 14px 16px; }
+.gw-error b { color: var(--px-bad); font-family: var(--font-pixel), sans-serif; font-weight: 500; letter-spacing: 0.1em; }
+.gw-error details { margin-top: 8px; font-size: 13px; color: var(--px-dim); }
+.gw-error summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+.gw-tip, .gw-tip-card { position: absolute; left: 14px; top: 64px; padding: 8px 12px; z-index: 4; font-size: 14px; }
+.gw-tip-card { left: 50%; top: 40%; transform: translate(-50%, -50%); padding: 14px 16px; }
+
+/* --- Farm code windows ("terminal") -------------------------------------- */
+.gw-win {
+  position: absolute; display: flex; flex-direction: column; z-index: 3; color: var(--px-ink);
+  background: rgba(8, 13, 24, 0.86);
+}
+.gw-bar {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px;
+  background: rgba(18, 27, 46, 0.96); border-bottom: 2px solid var(--px-line-soft);
+  cursor: grab; touch-action: none;
+}
+.gw-bar:active { cursor: grabbing; }
+.gw-bar span {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center;
+  font-family: var(--font-pixel), sans-serif; font-size: 15px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--px-ink);
+}
+.gw-bar button {
+  display: inline-grid; place-items: center; flex: none;
+  width: 36px; height: 36px; min-width: 36px; min-height: 36px; padding: 0;
+  background: var(--px-btn); color: var(--px-ink); border: 2px solid var(--px-line-soft); border-radius: 0;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.45); cursor: pointer;
+  transition: background-color 110ms ease-out, border-color 110ms ease-out, transform 80ms ease-out;
+}
+.gw-bar button:hover { background: var(--px-btn-hover); border-color: var(--px-amber); }
+.gw-bar button:active { transform: translateY(var(--px-press)); box-shadow: none; }
+.gw-bar button.is-play { background: var(--px-amber); color: var(--px-ink-dark); border-color: var(--px-amber); }
+.gw-bar button.is-play:hover { background: #ffc163; }
+.gw-bar button.is-stop { background: var(--px-bad); color: var(--px-ink-dark); border-color: var(--px-bad); }
+.gw-bar button.is-pause { color: var(--px-amber); }
+@media (max-width: 800px) {
+  .gw-bar button { width: 44px; height: 44px; }
+  .gw-bar { min-height: 48px; }
+}
+.gw-code { flex: 1; min-height: 0; overflow: hidden; position: relative; z-index: 2; }
+.gw-code .cm-editor { height: 100%; }
+.gw-resize {
+  position: absolute; right: 2px; bottom: 2px; z-index: 3; width: 24px; height: 24px; padding: 4px;
+  display: grid; place-items: center; background: transparent; border: 0; color: #9aabbd; cursor: nwse-resize;
+}
+.gw-resize:hover { color: var(--px-amber); }
+@media (max-width: 800px) { .gw-resize { display: none; } }
+
+/* --- Unlocks -------------------------------------------------------------- */
+.gw-unlocks { background: rgba(7, 9, 16, 0.97); }
+.gw-unlocks .gw-top { z-index: 3; }
+.gw-badge {
+  width: 150px; min-height: 92px; padding: 10px 8px; display: grid; justify-items: center; gap: 4px; text-align: center;
+  background: #0c1424; color: var(--px-ink); border: 2px solid #3b4d68; cursor: default;
+}
+.gw-badge .px-icon { color: var(--px-ink); }
+.gw-badge strong { font-family: var(--font-pixel), sans-serif; font-weight: 500; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; }
+.gw-badge em { font-style: normal; font-size: 13px; color: var(--px-dim); }
+.gw-badge span { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; padding: 2px 8px; background: var(--px-well); border: 1px solid #3b4d68; color: var(--px-ink); }
+.gw-badge.green { border-color: var(--px-amber); }
+.gw-badge.green em, .gw-badge.green .px-icon { color: var(--px-amber); }
+.gw-badge.brown { border-color: #8fc1ff; }
+.gw-badge.brown em, .gw-badge.brown .px-icon { color: #8fc1ff; }
+.gw-badge.grey em { color: #a9b6c8; }
+
+@media (prefers-reduced-motion: reduce) {
+  .px-btn, .btn, .gw-olive, .gw-menu button, .gw-back, .px-sheet a, .level-tabs button, .react-flow__controls-button, .gw-bar button {
+    transition: none;
+  }
+  .px-btn:active, .btn:active, .gw-olive:active, .gw-menu button:active, .gw-back:active, .px-sheet a:active,
+  .level-tabs button:active, .react-flow__controls-button:active, .gw-bar button:active { transform: none; }
+}
+.gw-win:focus-within { border-color: var(--px-amber); }
+.gw-win:focus-within::before { --c: var(--px-amber); }
+.gw-bar button.is-quiet { background: transparent; box-shadow: none; }
+.gw-bar button.is-quiet:hover { background: var(--px-btn-hover); }
+.gw-speed input { min-width: 0; }
+@media (max-width: 800px) {
+  .gw-objective { left: auto; right: 8px; top: 66px; bottom: auto; width: min(220px, 58vw); max-height: none; overflow: visible; padding: 12px 12px 12px; }
+  .gw-objective p { font-size: 13px; margin-bottom: 6px; }
+  .gw-objective h2 { font-size: 15px; margin-bottom: 6px; }
+  .gw-objective .gw-olive { min-height: 44px; }
+}
+.react-flow {
+  --xy-controls-button-background-color: var(--px-btn);
+  --xy-controls-button-background-color-hover: var(--px-btn-hover);
+  --xy-controls-button-color: var(--px-ink);
+  --xy-controls-button-color-hover: var(--px-ink);
+  --xy-controls-button-border-color: var(--px-line);
+  --xy-controls-box-shadow: none;
+}
+.react-flow .react-flow__controls-button {
+  width: 44px !important; height: 44px !important; padding: 0;
+  background: var(--px-btn); color: var(--px-ink); border: 2px solid var(--px-line);
+}
+.react-flow .react-flow__controls-button:hover { background: var(--px-btn-hover); border-color: var(--px-amber); }
+.react-flow .react-flow__controls-button svg { fill: var(--px-ink); }
+.gw-bar { min-height: 48px; padding: 0 2px; gap: 2px; }
+.gw-bar button { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+@media (max-width: 800px) { .gw-item { min-height: 44px; } }
