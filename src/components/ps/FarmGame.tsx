@@ -467,9 +467,9 @@ export function FarmGame() {
 
   return (
     <div className="gw-root" data-screen={mode} data-level={level} data-ticks={shown.ticks ?? 0} data-won={shown.won ? "yes" : "no"} data-drone={`${shown.drone.x},${shown.drone.y}`}>
-      <div className="gw-stage">
+      <div className={error ? "gw-stage is-shake" : "gw-stage"}>
         <div className="gw-earth" aria-hidden />
-        <FarmWorld frame={shown} menu={mode !== "play"} yaw={viewYaw} alarm={Boolean(error)} />
+        <FarmWorld frame={shown} menu={mode !== "play"} yaw={viewYaw} alarm={Boolean(error)} running={playing || busy} />
       </div>
       {mode === "menu" ? (
         <div className="gw-menu">
@@ -499,6 +499,8 @@ export function FarmGame() {
                   key={name}
                   type="button"
                   className="gw-item"
+                  data-item={name}
+                  aria-label={`${name}, ${count}`}
                   onMouseEnter={() => setItemTip(`${name}: ${count}`)}
                   onMouseLeave={() => setItemTip(null)}
                 >

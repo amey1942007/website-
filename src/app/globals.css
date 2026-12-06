@@ -540,7 +540,20 @@ tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--rule) 25%,
 .gw-stage { z-index: 0; }
 .gw-stage canvas, .gw-canvas { image-rendering: pixelated; background: transparent; pointer-events: none; }
 .gw-menu, .gw-hud { z-index: 3; }
-.gw-earth { position: absolute; right: -18%; bottom: -46%; width: max(105vw, 105vh); height: max(105vw, 105vh); background: url("/space/planet-earth.webp") center / contain no-repeat; image-rendering: pixelated; filter: brightness(0.8) drop-shadow(0 0 40px rgba(58, 160, 216, 0.45)); pointer-events: none; z-index: 0; }
+.gw-earth { position: absolute; --ew: max(105vw, 105vh); width: var(--ew); height: var(--ew); right: calc(var(--ew) * -0.28); bottom: calc(var(--ew) * -0.74); background: url("/space/planet-earth.webp") center / contain no-repeat; image-rendering: pixelated; filter: brightness(0.8) drop-shadow(0 0 40px rgba(58, 160, 216, 0.45)); opacity: 0.9; pointer-events: none; z-index: 0; }
+.gw-scene { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.gw-scene canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; image-rendering: pixelated; pointer-events: none; }
+.gw-scene .gw-fade { opacity: 0; z-index: 2; }
+.gw-stars { position: absolute; inset: 0; pointer-events: none; }
+.gw-stars i { position: absolute; width: 2px; height: 2px; background: #f4f7ff; opacity: 0.8; }
+.gw-stars i.p { width: 6px; height: 6px; background: linear-gradient(#f4f7ff, #f4f7ff) center / 2px 6px no-repeat, linear-gradient(#f4f7ff, #f4f7ff) center / 6px 2px no-repeat; }
+.gw-halo { position: absolute; left: 50%; top: 50%; width: 900px; height: 900px; border-radius: 50%; background: radial-gradient(circle, rgba(58, 160, 216, 0.2), rgba(29, 78, 143, 0.1) 40%, rgba(29, 78, 143, 0) 68%); pointer-events: none; transform: translate(-50%, -50%); }
+.gw-fly { position: fixed; left: 0; top: 0; width: 28px; height: 28px; z-index: 20; pointer-events: none; }
+.gw-fly img, .gw-fly svg { width: 28px; height: 28px; image-rendering: pixelated; }
+.gw-stage.is-shake { animation: gw-shake 240ms steps(3, end); }
+@media (prefers-reduced-motion: reduce) {
+  .gw-stage.is-shake, .gw-error.is-shake { animation: none; }
+}
 .gw-stage canvas { z-index: 1; }
 .gw-menu { position: absolute; left: 8vw; top: 50%; transform: translateY(-50%); display: grid; gap: 12px; width: min(280px, 70vw); }
 .gw-menu button, .gw-olive {
@@ -564,11 +577,11 @@ tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--rule) 25%,
 .gw-hud button, .gw-hud label, .gw-hud .gw-win, .gw-hud .gw-doc, .gw-hud .gw-error, .gw-hud .gw-objective, .gw-hud .gw-item { pointer-events: auto; }
 .gw-items { position: absolute; top: 14px; left: 14px; display: flex; gap: 10px; align-items: center; }
 .gw-item {
-  display: flex; align-items: center; gap: 6px; color: #2a2a2a; font: inherit; cursor: pointer;
+  display: flex; align-items: center; gap: 6px; color: #f4f6f8; font: inherit; cursor: pointer;
   background: transparent; border: 0; box-shadow: none; padding: 0 4px;
 }
 .gw-item img { width: 32px; height: 32px; image-rendering: pixelated; }
-.gw-item b { font-weight: 700; font-size: 28px; line-height: 1; text-shadow: none; color: #2a2a2a; font-family: var(--font-sans), "IBM Plex Sans", sans-serif; }
+.gw-item b { font-weight: 700; font-size: 28px; line-height: 1; text-shadow: 0 2px 0 #070910; color: #f4f6f8; font-family: var(--font-sans), "IBM Plex Sans", sans-serif; }
 .gw-item .sprite { width: 28px; height: 28px; }
 .gw-top { position: absolute; top: 14px; right: 14px; display: flex; gap: 8px; align-items: center; }
 .gw-top .gw-olive { min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 16px; background: #7dce4a; border: 2px solid #d7e38a; color: #0a1020; box-shadow: none; text-transform: none; letter-spacing: 0; font-family: var(--font-sans), sans-serif; font-weight: 700; }
@@ -636,8 +649,8 @@ tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--rule) 25%,
 .gw-unlocks .react-flow { background: transparent; }
 .gw-node-card { width: 140px; min-height: 64px; border: 0; color: #f4f4f4; display: grid; place-items: center; text-align: center; padding: 8px; font-size: 13px; }
 .gw-node-card.grey { background: #3a3a3a; }
-.gw-node-card.brown { background: #8a6232; }
-.gw-node-card.green { background: #6b7f2a; }
+.gw-node-card.brown { background: #6e4c24; }
+.gw-node-card.green { background: #4f5f1c; }
 .gw-badge {
   width: 148px; min-height: 88px; color: #f6f6f2; display: grid; justify-items: center; gap: 2px; padding: 8px 8px 6px;
   background: #10182a;
@@ -650,8 +663,8 @@ tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--rule) 25%,
 .gw-badge strong { font-size: 13px; }
 .gw-badge em { font-style: normal; font-size: 11px; opacity: 0.85; }
 .gw-badge span { font-size: 11px; background: #1c1c1c; padding: 1px 6px; border: 1px solid #6b7f2a; }
-.gw-badge.brown { background: linear-gradient(#a8783e, #6d4a22); }
-.gw-badge.green { background: linear-gradient(#8aaa46, #54661f); }
+.gw-badge.brown { background: linear-gradient(#7a5528, #5a3c1a); }
+.gw-badge.green { background: linear-gradient(#5b6d22, #3f4c16); }
 .gw-badge:hover { transform: translateY(-2px); }
 .react-flow__edge-path { stroke: #d5d8cc; stroke-width: 2; }
 .react-flow__edge.is-live .react-flow__edge-path { stroke: #d7e38a; stroke-dasharray: 7; animation: gw-flow 0.7s linear infinite; }
@@ -951,12 +964,12 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
 .gw-node { position: absolute; width: 120px; min-height: 58px; transform: translate(-50%, 0); border: 0; color: #f4f4f4; display: grid; place-items: center; padding: 8px; cursor: pointer; }
 .gw-node strong, .gw-node span { display: block; }
 .gw-node.grey { background: #3a3a3a; }
-.gw-node.brown { background: #8a6232; }
-.gw-node.green { background: #6d8a2e; }
+.gw-node.brown { background: #6e4c24; }
+.gw-node.green { background: #4f5f1c; }
 .gw-tip, .gw-tip-card { position: absolute; left: 18px; top: 52px; background: #2a2a2a; color: #eee; padding: 8px 10px; z-index: 4; }
 .gw-tip-card { left: 50%; top: 40%; transform: translate(-50%, -50%); }
 .gw-back {
-  position: absolute; left: 16px; top: 56px; bottom: auto; pointer-events: auto; background: transparent; border: 0; color: #14181f; cursor: pointer;
+  position: absolute; left: 16px; top: 56px; bottom: auto; pointer-events: auto; background: transparent; border: 0; color: #d7e7c8; cursor: pointer;
   font-family: var(--font-sans), sans-serif; font-size: 16px; letter-spacing: 0; min-height: 44px; min-width: 44px;
 }
 @media (max-width: 800px) {
@@ -965,8 +978,9 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
   .gw-win:first-of-type { bottom: 34vh; height: 48px !important; max-height: 48px; overflow: hidden; }
   .gw-objective { left: auto; right: 8px; top: 58px; bottom: auto; width: min(210px, 58vw); max-height: 24vh; overflow: auto; }
   .gw-doc { left: 8px; right: 8px; width: auto; top: 58px; bottom: auto; max-height: 24vh; }
-  .gw-error { left: 8px; right: 8px; width: auto; bottom: calc(34vh + 8px); max-height: 24vh; }
-  .gw-back { top: auto; bottom: calc(34vh + 8px); left: auto; right: 8px; }
+  .gw-error { left: 8px; right: 8px; width: auto; bottom: calc(34vh + 56px); max-height: 24vh; }
+  .gw-back { top: auto; bottom: calc(34vh + 56px); left: auto; right: 8px; }
+  .gw-earth { --ew: 170vw; right: auto; bottom: auto; left: -30vw; top: 36vh; }
   .gw-menu button { font-size: 18px; min-height: 44px; }
 }
 .px-sheet { display: none; position: fixed; left: 12px; right: 12px; bottom: 18px; z-index: 6; gap: 10px; }
