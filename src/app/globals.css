@@ -994,3 +994,272 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
 }
 .px-sheet b { font-family: var(--font-pixel), sans-serif; font-size: 22px; letter-spacing: 0.06em; }
 .px-sheet span, .px-sheet em { font-style: normal; font-size: 14px; }
+
+/* ==========================================================================
+   Space system v2 (site-audit-v2): one nav, bracketed panels, pixel controls
+   on every signed-in screen.
+   ========================================================================== */
+:root {
+  --px-ink: #f4f6f8;
+  --px-dim: #c3ccd8;
+  --px-line: #d5deea;
+  --px-line-soft: rgba(213, 222, 234, 0.32);
+  --px-panel: rgba(9, 14, 26, 0.93);
+  --px-well: #0a101c;
+  --px-amber: #ffb03a;
+  --px-green: #7dce4a;
+  --px-bad: #ff8a7a;
+  --px-sky: #070b16;
+}
+
+/* Starfield used behind admin, loading states and the not-found page. */
+.gate-status, .admin-shell, .px-work:not([data-world]) {
+  background-color: var(--px-sky);
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 68% 9%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 83% 41%, #dfe8ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 37% 62%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 91% 77%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 22% 85%, #cfe0ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 55% 33%, #fff 50%, transparent 51%);
+  background-size: 420px 420px;
+}
+.gate-status {
+  color: var(--px-ink);
+  font-family: var(--font-pixel), sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 18px;
+}
+
+/* --- Nav ------------------------------------------------------------------ */
+.px-nav {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; gap: 14px;
+  min-height: 56px; padding: 6px 18px;
+  background: rgba(7, 11, 22, 0.94);
+  border-bottom: 2px solid var(--px-line-soft);
+  color: var(--px-ink);
+}
+.px-nav.is-floating {
+  position: fixed; left: 0; right: 0;
+  background: linear-gradient(rgba(7, 9, 16, 0.82), rgba(7, 9, 16, 0));
+  border-bottom: 0;
+  padding-bottom: 18px;
+}
+.px-nav-back, .px-nav-out {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; min-width: 44px; padding: 0 6px;
+  background: none; border: 0; color: var(--px-ink); text-decoration: none; cursor: pointer;
+  font-family: var(--font-pixel), sans-serif; font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase;
+  flex: none;
+}
+.px-nav-out { margin-left: auto; font-family: var(--font-sans), sans-serif; letter-spacing: 0; text-transform: none; font-size: 15px; }
+.px-nav-back:hover, .px-nav-out:hover { color: var(--px-amber); }
+.px-nav-back:hover .px-arrow, .px-nav-out:hover .px-arrow { stroke: var(--px-amber); }
+.px-crumbs {
+  display: flex; align-items: center; flex-wrap: nowrap; min-width: 0;
+  margin: 0; padding: 0 0 0 14px; list-style: none;
+  border-left: 2px solid var(--px-line-soft);
+  font-family: var(--font-pixel), sans-serif; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.px-crumbs li { display: flex; align-items: center; min-width: 0; white-space: nowrap; }
+.px-crumbs li + li::before { content: "/"; margin: 0 10px; color: #8796ab; }
+.px-crumbs a, .px-crumbs button {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: var(--px-dim); text-decoration: none; background: none; border: 0; padding: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer;
+}
+.px-crumbs a:hover, .px-crumbs button:hover { color: var(--px-ink); text-decoration: underline; text-underline-offset: 4px; }
+.px-crumbs [aria-current="page"] { color: var(--px-amber); overflow: hidden; text-overflow: ellipsis; }
+.px-nav:not(:has(.px-nav-back)) .px-crumbs { border-left: 0; padding-left: 4px; }
+@media (max-width: 640px) {
+  .px-nav { gap: 6px; padding: 6px 10px; }
+  .px-crumbs { padding-left: 10px; font-size: 14px; }
+  .px-crumbs li:not(:last-child) { display: none; }
+  .px-crumbs li + li::before { display: none; }
+  .px-nav-out span { font-size: 14px; }
+}
+
+/* Home and planet surfaces sit under the floating nav. */
+.px-sky { padding-top: 48px; }
+.px-name { top: 66px; }
+@media (max-width: 800px) {
+  .px-sky { padding-top: 56px; }
+}
+
+/* --- Bracketed panel ------------------------------------------------------ */
+.px-work .workbench,
+.pixel-desk,
+.pixel-gate .gate-card,
+.not-found-card {
+  position: relative;
+  background: var(--px-panel);
+  color: var(--px-ink);
+  border: 2px solid var(--px-line-soft);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.px-work .workbench::before,
+.pixel-desk::before,
+.pixel-gate .gate-card::before,
+.not-found-card::before {
+  content: ""; position: absolute; inset: -6px; pointer-events: none;
+  --c: var(--px-line); --l: 18px; --t: 3px;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--l) var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--t) var(--l) no-repeat;
+}
+.px-work[data-world="earth"] .workbench::before { --c: #9fe07a; }
+.px-work[data-world="mars"] .workbench::before { --c: #ffb07a; }
+.px-work[data-world="neptune"] .workbench::before { --c: #8fd3ff; }
+
+/* --- Problem pages -------------------------------------------------------- */
+.px-work { background-attachment: fixed; }
+.px-work .page-wrap {
+  background: none; border: 0; box-shadow: none;
+  width: min(1120px, calc(100% - 32px)); padding: 28px 0 48px;
+}
+.px-work .workbench { padding: 26px 28px 30px; }
+.px-work .workbench h1 {
+  margin: 0 0 14px;
+  font-family: var(--font-pixel), sans-serif; font-weight: 500;
+  font-size: clamp(26px, 3vw, 38px); line-height: 1.1; letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--px-ink);
+}
+.px-work .lead { color: #dde4ee; font-size: 16px; line-height: 1.6; max-width: 72ch; }
+.px-work .muted { color: var(--px-dim); }
+.px-work .field span { color: var(--px-ink); font-weight: 500; }
+.px-work .form-ok { color: var(--px-green); }
+.px-work input:not(.sr-only), .px-work textarea, .px-work select {
+  background: var(--px-well); color: #fff; border: 1px solid #6f8199; min-height: 44px;
+}
+.px-work input[type="file"] { padding: 6px; }
+.px-work input[type="file"]::file-selector-button {
+  margin-right: 12px; min-height: 32px; padding: 0 12px;
+  background: #1a2640; color: var(--px-ink); border: 1px solid var(--px-line); cursor: pointer;
+  font-family: var(--font-sans), sans-serif;
+}
+
+/* Pixel buttons, used on problem pages, admin and the not-found page. */
+.px-work .btn, .pixel-desk .btn, .px-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 18px;
+  background: #121b2e; color: var(--px-ink);
+  border: 2px solid var(--px-line);
+  font-family: var(--font-pixel), sans-serif; font-size: 15px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+  text-decoration: none; cursor: pointer;
+  transition: background-color 120ms ease-out, color 120ms ease-out, transform 120ms ease-out;
+}
+.px-work .btn:not(.secondary), .pixel-desk .btn:not(.secondary), .px-btn.is-primary {
+  background: var(--px-amber); color: #14181f; border-color: var(--px-amber);
+}
+.px-work .btn:hover:not(:disabled), .pixel-desk .btn:hover:not(:disabled), .px-btn:hover { transform: translateY(-1px); background-color: #1d2a46; }
+.px-work .btn:not(.secondary):hover:not(:disabled), .pixel-desk .btn:not(.secondary):hover:not(:disabled), .px-btn.is-primary:hover { background-color: #ffc163; }
+.px-work .btn:disabled, .pixel-desk .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.px-work .btn:has(input:focus-visible) { outline: 3px solid #fff; outline-offset: 3px; }
+.px-work .toolbar { gap: 10px; margin: 6px 0 16px; }
+.px-work .stack > .btn[type="submit"] { justify-self: start; min-width: 160px; }
+
+/* Kinematics: CodeMirror editor and dark test cards. */
+.py-editor { min-height: 44vh; border: 1px solid #3b4d68; background: var(--px-well); overflow: hidden; }
+.py-editor .cm-editor { height: 100%; min-height: 44vh; }
+.py-editor .cm-editor.cm-focused { outline: 3px solid #fff; outline-offset: 2px; }
+.px-work .split { gap: 16px; align-items: start; }
+.px-work .arm-grid { gap: 12px; }
+.px-work .arm-card {
+  background: #0c1424; color: var(--px-ink); border: 1px solid #33445f; padding: 12px;
+}
+.px-work .arm-card header strong { font-family: var(--font-pixel), sans-serif; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+.px-work .arm-card .muted { font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.px-work .pass { color: var(--px-green); font-weight: 600; }
+.px-work .fail { color: var(--px-bad); font-weight: 600; }
+
+/* Filter lab: dark circuit board instead of white graph paper. */
+.px-work .level-tabs button {
+  color: var(--px-ink); background: #121b2e; border: 2px solid var(--px-line-soft);
+}
+.px-work .level-tabs button[aria-pressed="true"] { background: var(--px-amber); color: #14181f; border-color: var(--px-amber); }
+.px-work .level-tabs button:disabled { opacity: 1; color: #8796ab; border-style: dashed; background: transparent; }
+.px-work .palette .btn { font-size: 14px; padding: 0 14px; }
+.px-work .flow-wrap { background: #080e1a; border: 1px solid #3b4d68; }
+.px-work .block-node { background: #13203a; color: var(--px-ink); border: 1px solid #8fa6c4; font-size: 14px; }
+.px-work .block-node span { color: #b9c6d8; font-size: 13px; }
+.px-work .block-node.is-selected { outline: 2px solid var(--px-amber); outline-offset: 2px; }
+.px-work .react-flow__handle { background: var(--px-amber); border: 1px solid #14181f; }
+.px-work .react-flow__edge-path { stroke: #8fc1ff; }
+.px-work .react-flow__controls-button { background: #13203a; color: var(--px-ink); border-bottom: 1px solid #33445f; fill: var(--px-ink); }
+.px-work .react-flow__controls-button svg { fill: var(--px-ink); }
+.px-work .wave { background: #080e1a; border: 1px solid #3b4d68; }
+
+/* Coming soon (Mars placeholders) keeps its notice but loses the dashed costume. */
+.px-work .coming-soon { border: 1px solid #ffb03a; background: rgba(255, 176, 58, 0.1); }
+
+/* --- Admin ---------------------------------------------------------------- */
+.admin-shell { min-height: 100dvh; }
+.admin-shell .pixel-desk { margin: 28px auto 48px; padding: 24px; }
+.admin-title {
+  margin: 0 0 6px;
+  font-family: var(--font-pixel), sans-serif; font-weight: 500; font-size: clamp(26px, 3vw, 36px);
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.pixel-desk .table-wrap { background: transparent; border: 1px solid #33445f; }
+.pixel-desk table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.pixel-desk th {
+  text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--px-line-soft);
+  font-family: var(--font-pixel), sans-serif; font-weight: 500; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--px-dim);
+  white-space: nowrap;
+}
+.pixel-desk td { padding: 10px 12px; border-bottom: 1px solid #1f2b40; }
+.pixel-desk tbody tr { cursor: pointer; }
+.pixel-desk tbody tr:hover td { background: #16223a; }
+.pixel-desk .table-scroll th:first-child, .pixel-desk .table-scroll td:first-child { background: #0b1222; }
+.pixel-desk input, .pixel-desk select { min-height: 44px; border: 1px solid #6f8199; padding: 0 12px; }
+.pixel-desk .detail { background: transparent; border: 0; border-top: 2px solid var(--px-line-soft); margin-top: 20px; padding-top: 16px; }
+.pixel-desk .detail h2, .pixel-desk .detail h3 { font-family: var(--font-pixel), sans-serif; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+.pixel-desk pre.code-read { background: var(--px-well); color: #eef2f7; border: 1px solid #33445f; }
+
+/* --- Auth and not-found --------------------------------------------------- */
+.pixel-gate .gate-card { padding: 26px 24px 4px; }
+.pixel-gate .gate-switch button { min-height: 44px; padding: 0 6px; font-weight: 600; }
+.pixel-gate .gate-switch button:hover { color: var(--px-amber); }
+.not-found-card { padding: 26px 24px; }
+.not-found-card .px-btn { margin-top: 6px; }
+
+/* --- Farm ----------------------------------------------------------------- */
+.gw-root .px-nav.is-floating { z-index: 12; }
+.gw-back {
+  display: inline-flex; align-items: center; gap: 6px; padding: 0 12px;
+  background: rgba(16, 24, 42, 0.86); border: 2px solid #d7e7c8; color: #f4f6f8;
+  font-family: var(--font-pixel), sans-serif; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.gw-back:hover { background: #1d2a46; }
+@media (max-width: 800px) {
+  /* Counters drop under the view buttons so they never collide at 390px. */
+  .gw-items { top: 66px; left: 8px; gap: 6px; }
+  .gw-item b { font-size: 22px; }
+  .gw-item img { width: 26px; height: 26px; }
+  .gw-top { top: 10px; right: 8px; left: 8px; justify-content: flex-end; gap: 6px; }
+  .gw-objective { top: 66px; }
+  .gw-resize { display: none; }
+}
+.px-work .arm-card .arm-link { stroke: #8fc1ff; stroke-width: 4; stroke-linecap: square; }
+.pixel-desk { min-height: 0; }
+.admin-shell .pixel-desk { border-width: 2px; }
+.pixel-desk th { white-space: normal; min-width: 88px; vertical-align: bottom; line-height: 1.3; }
+.pixel-desk th:first-child { min-width: 0; }
+.px-nav :focus-visible, .admin-shell :focus-visible, .gate-status :focus-visible {
+  outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 6px #14181f;
+}
+.gw-resize { width: 24px; height: 24px; }
+@media (max-width: 800px) {
+  .gw-items { max-width: calc(100% - min(210px, 58vw) - 24px); flex-wrap: wrap; row-gap: 2px; }
+  .gw-item { padding: 0 2px; gap: 4px; }
+  .gw-item b { font-size: 20px; }
+  .gw-item img, .gw-item .sprite { width: 22px; height: 22px; }
+}

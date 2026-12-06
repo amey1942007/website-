@@ -305,9 +305,11 @@ export function FilterLab() {
               className="btn secondary"
               aria-pressed={item.id === level}
               disabled={item.id > cleared + 1}
+              title={item.id > cleared + 1 ? `Clear level ${item.id - 1} first` : undefined}
               onClick={() => switchLevel(item.id)}
             >
               {item.id}. {item.title}
+              {item.id > cleared + 1 ? <span className="sr-only"> (locked: clear level {item.id - 1} first)</span> : null}
             </button>
           ))}
         </div>
@@ -354,10 +356,11 @@ export function FilterLab() {
           nodeTypes={nodeTypes}
           connectionMode={ConnectionMode.Loose}
           fitView
+          fitViewOptions={{ padding: 0.25 }}
           deleteKeyCode={["Backspace", "Delete"]}
           isValidConnection={(connection) => !(connection.source === connection.target && connection.sourceHandle === connection.targetHandle)}
         >
-          <Background variant={BackgroundVariant.Lines} color="#8aafc9" gap={24} />
+          <Background variant={BackgroundVariant.Lines} color="#1f2d45" gap={24} />
           <Controls />
         </ReactFlow>
       </div>

@@ -31,13 +31,13 @@ export function ArmViz({
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Arm pose">
-      <path className="arm-link" d={d} fill="none" stroke="#1d4e89" strokeWidth="4" strokeLinecap="round" />
+      <path className="arm-link" d={d} fill="none" stroke="#8fc1ff" strokeWidth="4" strokeLinecap="square" />
       {joints.map((p, i) => (
-        <circle key={i} cx={sx(p.x)} cy={sy(p.y)} r={i === 0 ? 5 : 4} fill="#102033" />
+        <circle key={i} cx={sx(p.x)} cy={sy(p.y)} r={i === 0 ? 5 : 4} fill="#e8eef6" />
       ))}
-      <circle cx={sx(expected.x)} cy={sy(expected.y)} r="7" fill="none" stroke="#0f7a4a" strokeWidth="3" />
+      <circle cx={sx(expected.x)} cy={sy(expected.y)} r="7" fill="none" stroke="#7dce4a" strokeWidth="3" />
       {actual && (
-        <circle cx={sx(actual.x)} cy={sy(actual.y)} r="5" fill={passed ? "#0f7a4a" : "#b42318"} />
+        <circle cx={sx(actual.x)} cy={sy(actual.y)} r="5" fill={passed ? "#7dce4a" : "#ff8a7a"} />
       )}
     </svg>
   );
