@@ -19,6 +19,7 @@ export type DroneFrame = {
   tail?: { x: number; y: number }[];
   apple?: { x: number; y: number } | null;
   maze?: { treasure: { x: number; y: number }; walls: Record<string, boolean> } | null;
+  sense?: { name: string; value: unknown } | null;
 };
 
 type Job = {
@@ -30,7 +31,6 @@ type Job = {
   size?: number;
   startX?: number;
   startY?: number;
-  maxTicks?: number;
 };
 
 export function usePythonWorker() {

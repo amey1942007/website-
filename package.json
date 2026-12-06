@@ -7,8 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node scripts/test-kinematics.mjs && node scripts/test-filter.mjs && node scripts/test-drone.mjs && node scripts/test-farm.mjs && node scripts/test-grade.mjs && node scripts/test-audit-copy.mjs",
-    "prebuild": "node scripts/copy-pyodide.mjs"
+    "test": "node scripts/test-kinematics.mjs && node scripts/test-filter.mjs && node scripts/test-drone.mjs && node scripts/test-levels.mjs && node scripts/test-grade.mjs && node scripts/test-audit-copy.mjs",
+    "prebuild": "node scripts/copy-pyodide.mjs && node scripts/gen-drone-worker.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
