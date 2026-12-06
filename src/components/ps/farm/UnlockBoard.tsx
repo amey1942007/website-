@@ -4,38 +4,19 @@ import { useMemo, useState } from "react";
 import dagre from "@dagrejs/dagre";
 import { Background, Handle, Position, ReactFlow, type Edge, type Node } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
+import { PixelIcon } from "@/components/ui/PixelIcon";
 
 type Unlock = { id: string; tone: "green" | "brown" | "grey"; label: string; cost: string; blurb: string };
-
-const ICONS: Record<string, string> = {
-  Speed: "»",
-  Grass: "∥",
-  Plant: "✻",
-  Expand: "⛶",
-  Senses: "◉",
-  Operators: "≠",
-  Debug: "▷",
-  Carrots: "▾",
-  Variables: "x",
-  Trees: "▲",
-  Watering: "≈",
-  Functions: "ƒ",
-  Sunflowers: "✿",
-  Pumpkins: "●",
-  Cactus: "┃",
-  Mazes: "▦",
-  Dinosaurs: "♞",
-};
 
 function Badge({ data }: { data: Unlock & { icon: string } }) {
   const locked = data.tone === "grey" && data.label === "Locked";
   return (
     <div className={`gw-badge ${data.tone}`} title={data.blurb}>
       <Handle type="target" position={Position.Top} />
-      <i>{data.icon}</i>
+      <PixelIcon name={data.icon} size={18} />
       <strong>{data.id}</strong>
       <em>{locked ? "Locked" : data.label}</em>
-      <span>{locked ? "⊘" : ""} {data.cost}</span>
+      <span>{locked ? <PixelIcon name="lock" size={10} /> : null}{data.cost}</span>
       <Handle type="source" position={Position.Bottom} />
     </div>
   );
@@ -66,7 +47,7 @@ export function UnlockBoard({
         id: node.id,
         type: "badge",
         position: { x: pos.x - 75, y: pos.y - 46 },
-        data: { ...node, icon: ICONS[node.id] ?? "•" },
+        data: { ...node, icon: node.id.toLowerCase() },
         draggable: false,
       };
     });
@@ -79,7 +60,7 @@ export function UnlockBoard({
         target: to,
         type: "step",
         className: live ? "is-live" : "",
-        style: { stroke: live ? "#d7e38a" : "#c5cbb8", strokeWidth: 2 },
+        style: { stroke: live ? "#ffb03a" : "#5b6b82", strokeWidth: 2 },
       };
     });
     return { nodes, edges };
@@ -100,7 +81,7 @@ export function UnlockBoard({
         onNodeMouseLeave={() => setTip(null)}
         proOptions={{ hideAttribution: true }}
       >
-        <Background color="#9aa08a" gap={22} />
+        <Background color="#24324a" gap={22} />
       </ReactFlow>
       {active ? (
         <div className="gw-tip gw-tip-card">
@@ -110,7 +91,7 @@ export function UnlockBoard({
         </div>
       ) : null}
       <div className="gw-top">
-        <button type="button" className="gw-olive" onClick={onClose}>Farm</button>
+        <button type="button" className="gw-olive" onClick={onClose}><PixelIcon name="left" size={14} />Farm</button>
       </div>
     </div>
   );
