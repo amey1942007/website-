@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { problemList } from "@/content/problem-statements";
 import { downloadSubmissionFile, fetchAdminOverview } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -20,7 +20,7 @@ function cell(row: ProgressRow | undefined, slug: string) {
 
 function csvEscape(value: unknown) {
   const text = value == null ? "" : String(value);
-  if (/[",\n]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+  if (/[",\r\n]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
   return text;
 }
 
@@ -33,6 +33,15 @@ export function AdminDashboard() {
   const [sort, setSort] = useState("newest");
   const [selected, setSelected] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const detailRef = useRef<HTMLElement | null>(null);
+
+  // On a phone the detail sits below the long table; bring it into view when a row is picked.
+  useEffect(() => {
+    const node = detailRef.current;
+    if (!selected || !node) return;
+    const box = node.getBoundingClientRect();
+    if (box.top > window.innerHeight - 80) node.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [selected]);
 
   useEffect(() => {
     if (!session) return;
@@ -95,7 +104,7 @@ export function AdminDashboard() {
     anchor.href = url;
     anchor.download = "recruitment-submissions.csv";
     anchor.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   return (
@@ -133,7 +142,18 @@ export function AdminDashboard() {
           </thead>
           <tbody>
             {visible.map((user) => (
-              <tr key={user.id} aria-selected={user.id === selected} onClick={() => setSelected(user.id)}>
+              <tr
+                key={user.id}
+                aria-selected={user.id === selected}
+                tabIndex={0}
+                onClick={() => setSelected(user.id)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setSelected(user.id);
+                  }
+                }}
+              >
                 <td>{user.name}{user.isAdmin ? " · admin" : ""}</td>
                 <td>{user.entryNumber}</td>
                 <td>{user.mobile}</td>
@@ -149,7 +169,7 @@ export function AdminDashboard() {
         </table>
       </div>
       {active && (
-        <section className="detail">
+        <section className="detail" ref={detailRef}>
           <h2>{active.name}</h2>
           <p>{active.entryNumber} · {active.mobile} · {active.hostel}</p>
           <p>Gmail: {active.personalGmail || "—"}</p>

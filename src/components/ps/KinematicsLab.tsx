@@ -91,7 +91,6 @@ export function KinematicsLab() {
       const visibleResultsNow = await execute(visible);
       setVisibleResults(visibleResultsNow);
       const completed = grade.passed === grade.total && grade.total > 0;
-      setSummary(`${grade.passed}/${grade.total} hidden checks passed`);
       await saveProgress(session.token, {
         psSlug: ps.slug,
         status: completed ? "completed" : "submitted",
@@ -102,6 +101,7 @@ export function KinematicsLab() {
         attempt: true,
         payload: { tolerance: TOLERANCE, hidden: true },
       });
+      setSummary(`${grade.passed}/${grade.total} hidden checks passed. Saved.`);
       setMessage(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Submit failed");

@@ -1042,6 +1042,9 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
 .pixel-desk td { padding: 10px 12px; border-bottom: 1px solid #1f2b40; }
 .pixel-desk tbody tr { cursor: pointer; }
 .pixel-desk tbody tr:hover td { background: #16223a; }
+.pixel-desk tbody tr:focus-visible { outline: 2px solid var(--px-amber); outline-offset: -2px; }
+.pixel-desk tbody tr:focus-visible td { background: #16223a; }
+.pixel-desk .detail { scroll-margin-top: 76px; }
 .pixel-desk .table-scroll th:first-child, .pixel-desk .table-scroll td:first-child { background: #0b1222; }
 .pixel-desk input, .pixel-desk select { min-height: 44px; border: 1px solid #6f8199; padding: 0 12px; }
 .pixel-desk .detail { background: transparent; border: 0; border-top: 2px solid var(--px-line-soft); margin-top: 20px; padding-top: 16px; }
