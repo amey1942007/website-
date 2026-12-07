@@ -23,12 +23,6 @@ const pins: Record<PlanetId, { easy: { x: number; y: number; place: Place }; har
   },
 };
 
-const art: Record<PlanetId, string> = {
-  earth: "/space/04-earth-surface.webp",
-  mars: "/space/05-mars-surface.webp",
-  neptune: "/space/06-neptune-surface.webp",
-};
-
 export function PlanetSurface({ id }: { id: PlanetId }) {
   const planet = planets[id];
   const flight = useFlight();
@@ -41,7 +35,7 @@ export function PlanetSurface({ id }: { id: PlanetId }) {
   return (
     <main className="px-surface" data-world={id}>
       <div className="px-art">
-        <img src={art[id]} alt="" />
+        <img src={planet.surface} alt="" />
         {sites.map((site) => {
           const row = rows.find((item) => item.psSlug === site.slug);
           const mark = !row ? "Open" : row.status === "completed" || row.status === "submitted" ? "Cleared" : "In progress";

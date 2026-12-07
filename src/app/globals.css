@@ -677,26 +677,31 @@ tbody tr[aria-selected="true"] { background: color-mix(in srgb, var(--rule) 25%,
 }
 .px-footer-rule span { flex: 1; }
 .px-flight-veil { position: fixed; inset: 0; z-index: 70; background: #070910; pointer-events: auto; opacity: 0; transition: opacity 240ms linear; }
-.px-flight-veil.is-dim { opacity: 0.35; }
+.px-flight-veil.is-dim { opacity: 0.82; }
 .px-flight-veil.is-solid { opacity: 1; }
+.px-flight-atmosphere {
+  position: fixed; inset: 0; z-index: 71; pointer-events: none;
+  transition: opacity 300ms ease-out;
+}
 .px-flight-rays {
   position: fixed; left: 50%; top: 50%; width: 150vmax; height: 150vmax;
-  transform: translate(-50%, -50%); z-index: 71; pointer-events: none;
+  transform: translate(-50%, -50%); opacity: 0.32; pointer-events: none;
 }
 .px-flight-label {
-  position: fixed; left: 50%; top: 10%; transform: translateX(-50%); z-index: 74;
+  position: fixed; left: 50%; top: max(24px, 8%); transform: translateX(-50%); white-space: nowrap;
   margin: 0; color: #fff; font-family: var(--font-pixel), sans-serif;
   font-size: clamp(16px, 1.7vw, 26px); letter-spacing: 0.18em; text-transform: uppercase;
   text-shadow: 2px 2px 0 #000;
 }
 .px-flight-sprite {
-  position: fixed; z-index: 72; pointer-events: none; object-fit: contain;
+  position: fixed; top: 0; left: 0; transform-origin: top left;
+  z-index: 72; pointer-events: none; object-fit: contain;
   max-width: none; max-height: none;
   image-rendering: pixelated;
-  filter: drop-shadow(0 0 22px rgba(170, 206, 255, 0.45));
 }
 .px-flight-sprite.is-move {
-  transition: left 680ms cubic-bezier(.5, .02, .2, 1), top 680ms cubic-bezier(.5, .02, .2, 1), width 680ms cubic-bezier(.5, .02, .2, 1), height 680ms cubic-bezier(.5, .02, .2, 1), opacity 260ms linear;
+  transition-property: transform, opacity;
+  transition-timing-function: cubic-bezier(.22,.75,.2,1), ease-out;
 }
 html.px-flight-on, html.px-flight-on body { overflow: hidden; }
 html[data-flight="earth"] [data-planet="earth"] img,
@@ -943,6 +948,9 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
 .px-nav:not(:has(.px-nav-back)) .px-crumbs { border-left: 0; padding-left: 4px; }
 @media (max-width: 640px) {
   .px-nav { gap: 6px; padding: 6px 10px; }
+  .px-nav, .px-nav.is-floating {
+    background: var(--px-sky, #070910); border-bottom: 2px solid var(--px-line-soft); padding-bottom: 6px;
+  }
   .px-crumbs { padding-left: 10px; font-size: 14px; }
   .px-crumbs li:not(:last-child) { display: none; }
   .px-crumbs li + li::before { display: none; }
