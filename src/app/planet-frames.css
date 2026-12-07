@@ -228,9 +228,16 @@
 .react-flow .react-flow__controls-button:active:not(:disabled),
 .gw-bar button:active:not(:disabled),
 .px-nav-back:active,
-.px-nav-out:active,
-.px-beacon:active {
+.px-nav-out:active {
   transform: none; border-color: transparent; background: none;
+  translate: 0 2px; scale: 1.03 0.93;
+  transition-duration: 90ms;
+}
+/* Pins are placed with transform (translate(12px, -50%) and the like), so the
+   press must not reset it: the pin would jump from under the pointer on
+   mousedown and the click would land on the art behind it. */
+.px-beacon:active {
+  border-color: transparent; background: none;
   translate: 0 2px; scale: 1.03 0.93;
   transition-duration: 90ms;
 }
@@ -266,8 +273,10 @@
 /* The level list keeps its tick. */
 .gw-levels button.is-done::after { content: "✓"; margin-left: auto; color: #b8f08a; }
 
-/* Pins: small hanging signs. */
-.px-beacon { padding: 0 6px 2px; }
+/* Pins: small hanging signs. They sit on the planet art at their pin point, so
+   they must stay absolutely positioned; the shared button rule above sets
+   position: relative, which dropped them below the art and out of view. */
+.px-beacon { position: absolute; padding: 0 6px 2px; }
 .px-beacon b { color: var(--pf-ink); animation: none; }
 .px-beacon .px-ps { color: var(--pf-ink); text-shadow: 1px 2px 0 var(--pf-shade); }
 .px-beacon em { background: rgba(0, 0, 0, 0.35); border-color: var(--pf-ink); color: var(--pf-ink); }
