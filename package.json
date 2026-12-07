@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node scripts/test-kinematics.mjs && node scripts/test-filter.mjs && node scripts/test-drone.mjs && node scripts/test-levels.mjs && node scripts/test-grade.mjs && node scripts/test-audit-copy.mjs",
+    "test": "node scripts/test-kinematics.mjs && node scripts/test-filter.mjs && node scripts/test-drone.mjs && node scripts/test-levels.mjs && node scripts/test-grade.mjs && node scripts/test-audit-copy.mjs && node --experimental-strip-types --no-warnings scripts/test-register-fields.mjs",
     "prebuild": "node scripts/copy-pyodide.mjs && node scripts/gen-drone-worker.mjs"
   },
   "dependencies": {

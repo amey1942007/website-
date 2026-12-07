@@ -751,9 +751,10 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
 .pixel-gate[data-mode="register"] { background-image: url("/space/01b-register.webp"); }
 .pixel-gate {
   display: grid;
-  place-items: center;
+  place-items: safe center;
   padding: 24px 16px;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: auto;
 }
 .pixel-gate .gate-card {
   margin: 0; width: min(380px, 100%); background: rgba(8, 12, 20, 0.92);
@@ -764,6 +765,8 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
   text-transform: uppercase; font-size: 28px; font-weight: 500;
 }
 .pixel-gate .field span { color: #f4f6f8; }
+.pixel-gate .field textarea { min-height: 96px; resize: vertical; padding: 8px 10px; }
+.pixel-gate .field input[type="date"] { color-scheme: dark; }
 .pixel-gate .gate-switch { text-align: center; margin: 0 0 16px; color: #f4f6f8; }
 .px-work { background: #070b16 url("/space/04-earth-surface.webp") center/cover no-repeat; overflow-x: clip; }
 .px-work[data-world="mars"] { background-image: url("/space/05-mars-surface.webp"); }
@@ -1104,7 +1107,7 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
 }
 
 /* --- Inputs, selects, textareas ------------------------------------------ */
-.pixel-gate .field input, .px-work input:not(.sr-only):not([type="range"]):not([type="file"]),
+.pixel-gate .field input, .pixel-gate .field textarea, .px-work input:not(.sr-only):not([type="range"]):not([type="file"]),
 .px-work textarea, .px-work select, .pixel-desk input, .pixel-desk select, .px-input {
   width: 100%; min-height: 44px; padding: 10px 12px;
   background: var(--px-well); color: #fff;
@@ -1112,9 +1115,9 @@ html[data-flight="neptune"] [data-planet="neptune"] img { visibility: hidden; }
   font-family: var(--font-sans), sans-serif; font-size: 16px;
   transition: border-color 110ms ease-out;
 }
-.pixel-gate .field input:hover, .px-work input:hover, .px-work textarea:hover, .px-work select:hover,
+.pixel-gate .field input:hover, .pixel-gate .field textarea:hover, .px-work input:hover, .px-work textarea:hover, .px-work select:hover,
 .pixel-desk input:hover, .pixel-desk select:hover { border-color: #9aabbd; }
-.pixel-gate .field input:focus, .px-work input:focus, .px-work textarea:focus, .px-work select:focus,
+.pixel-gate .field input:focus, .pixel-gate .field textarea:focus, .px-work input:focus, .px-work textarea:focus, .px-work select:focus,
 .pixel-desk input:focus, .pixel-desk select:focus { border-color: var(--px-amber); }
 ::placeholder { color: #9aa8bb; opacity: 1; }
 .pixel-desk select, .px-work select {
@@ -1469,7 +1472,7 @@ input[type="range"]::-moz-range-progress { height: 8px; background: #7d6230; }
 }
 
 /* Inputs, selects, text areas: sunken wells. */
-.pixel-gate .field input,
+.pixel-gate .field input, .pixel-gate .field textarea,
 .px-work input:not(.sr-only):not([type="range"]):not([type="file"]),
 .px-work textarea,
 .px-work select,
@@ -1481,14 +1484,14 @@ input[type="range"]::-moz-range-progress { height: 8px; background: #7d6230; }
   border-radius: 0; padding: 0 2px; min-height: 48px; box-shadow: none;
 }
 .px-work textarea { padding: 2px; }
-.pixel-gate .field input:hover,
+.pixel-gate .field input:hover, .pixel-gate .field textarea:hover,
 .px-work input:not(.sr-only):not([type="range"]):not([type="file"]):hover,
 .px-work textarea:hover,
 .px-work select:hover,
 .pixel-desk input:hover,
 .pixel-desk select:hover,
 .px-input:hover { border-image-source: var(--pxi-well-h); }
-.pixel-gate .field input:focus,
+.pixel-gate .field input:focus, .pixel-gate .field textarea:focus,
 .px-work input:not(.sr-only):not([type="range"]):not([type="file"]):focus,
 .px-work textarea:focus,
 .px-work select:focus,

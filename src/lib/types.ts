@@ -4,6 +4,13 @@ export type SessionUser = {
   mobile: string;
   entryNumber: string;
   hostel: string;
+  personalGmail?: string | null;
+  previousExperience?: string | null;
+  clubsSocieties?: string | null;
+  joinReason?: string | null;
+  hoursPerWeek?: number | null;
+  projectIdea?: string | null;
+  dateOfBirth?: string | null;
   isAdmin: boolean;
   createdAt?: string;
 };

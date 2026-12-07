@@ -17,6 +17,13 @@ type AuthContextValue = {
     entryNumber: string;
     hostel: string;
     password: string;
+    personalGmail: string;
+    previousExperience?: string | null;
+    clubsSocieties: string;
+    joinReason: string;
+    hoursPerWeek: number;
+    projectIdea?: string | null;
+    dateOfBirth: string;
   }) => Promise<SessionUser>;
   logout: () => Promise<void>;
 };
@@ -103,6 +110,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       entryNumber: string;
       hostel: string;
       password: string;
+      personalGmail: string;
+      previousExperience?: string | null;
+      clubsSocieties: string;
+      joinReason: string;
+      hoursPerWeek: number;
+      projectIdea?: string | null;
+      dateOfBirth: string;
     }) => {
       const next = await registerAccount(input);
       persist(next);

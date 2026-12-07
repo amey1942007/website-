@@ -49,7 +49,7 @@ export function AdminDashboard() {
     const q = query.trim().toLowerCase();
     const rows = users.filter((user) => {
       if (user.isAdmin) return false;
-      const hay = `${user.name} ${user.entryNumber} ${user.mobile} ${user.hostel}`.toLowerCase();
+      const hay = `${user.name} ${user.entryNumber} ${user.mobile} ${user.hostel} ${user.personalGmail ?? ""} ${user.clubsSocieties ?? ""}`.toLowerCase();
       if (q && !hay.includes(q)) return false;
       if (hostel !== "all" && user.hostel !== hostel) return false;
       return true;
@@ -67,13 +67,13 @@ export function AdminDashboard() {
   const active = users.find((user) => user.id === selected) ?? null;
 
   function exportCsv() {
-    const headers = ["name", "entry", "mobile", "hostel", "registered", "admin"];
+    const headers = ["name", "entry", "mobile", "hostel", "personalGmail", "dateOfBirth", "previousExperience", "clubsSocieties", "joinReason", "projectIdea", "hoursPerWeek", "registered", "admin"];
     for (const problem of problemList) {
       headers.push(`${problem.slug} status`, `${problem.slug} score`, `${problem.slug} level`, `${problem.slug} attempts`, `${problem.slug} text`, `${problem.slug} links`, `${problem.slug} files`, `${problem.slug} code`);
     }
     const lines = [headers.join(",")];
     for (const user of visible) {
-      const base: unknown[] = [user.name, user.entryNumber, user.mobile, user.hostel, user.createdAt, user.isAdmin];
+      const base: unknown[] = [user.name, user.entryNumber, user.mobile, user.hostel, user.personalGmail ?? "", user.dateOfBirth ?? "", user.previousExperience ?? "", user.clubsSocieties ?? "", user.joinReason ?? "", user.projectIdea ?? "", user.hoursPerWeek ?? "", user.createdAt, user.isAdmin];
       for (const problem of problemList) {
         const row = user.progress.find((item) => item.psSlug === problem.slug);
         base.push(
@@ -104,7 +104,7 @@ export function AdminDashboard() {
     <main className="pixel-desk page-wrap" style={{ width: "min(1200px, calc(100% - 24px))" }}>
       <h1 className="admin-title">Applicants</h1>
       <div className="admin-tools">
-        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, entry, mobile, hostel" aria-label="Search" />
+        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, entry, mobile, hostel, gmail" aria-label="Search" />
         <select value={hostel} onChange={(event) => setHostel(event.target.value)} aria-label="Hostel">
           <option value="all">All hostels</option>
           {hostels.map((item) => <option key={item}>{item}</option>)}
@@ -126,6 +126,8 @@ export function AdminDashboard() {
               <th>Entry</th>
               <th>Mobile</th>
               <th>Hostel</th>
+              <th>Gmail</th>
+              <th>Hours/week</th>
               {problemList.map((problem) => <th key={problem.slug}>{problem.title}</th>)}
             </tr>
           </thead>
@@ -136,6 +138,8 @@ export function AdminDashboard() {
                 <td>{user.entryNumber}</td>
                 <td>{user.mobile}</td>
                 <td>{user.hostel}</td>
+                <td>{user.personalGmail || "—"}</td>
+                <td>{user.hoursPerWeek ?? "—"}</td>
                 {problemList.map((problem) => (
                   <td key={problem.slug}>{cell(user.progress.find((row) => row.psSlug === problem.slug), problem.slug)}</td>
                 ))}
@@ -148,6 +152,13 @@ export function AdminDashboard() {
         <section className="detail">
           <h2>{active.name}</h2>
           <p>{active.entryNumber} · {active.mobile} · {active.hostel}</p>
+          <p>Gmail: {active.personalGmail || "—"}</p>
+          <p>Date of birth: {active.dateOfBirth || "—"}</p>
+          <p>Hours per week: {active.hoursPerWeek ?? "—"}</p>
+          <p>Clubs or societies: {active.clubsSocieties || "—"}</p>
+          <p>Why they want to join: {active.joinReason || "—"}</p>
+          {active.previousExperience ? <p>Previous experience: {active.previousExperience}</p> : null}
+          {active.projectIdea ? <p>Project idea: {active.projectIdea}</p> : null}
           <p className="muted">Registered {new Date(active.createdAt).toLocaleString()}</p>
           {fileError && <p className="form-error">{fileError}</p>}
           {problemList.map((problem) => {
