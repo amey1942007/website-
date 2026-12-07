@@ -9,6 +9,13 @@ export async function registerAccount(input: {
   entryNumber: string;
   hostel: string;
   password: string;
+  personalGmail: string;
+  previousExperience?: string | null;
+  clubsSocieties: string;
+  joinReason: string;
+  hoursPerWeek: number;
+  projectIdea?: string | null;
+  dateOfBirth: string;
 }): Promise<Session> {
   return rpc<Session>("recruit_register", {
     p_name: input.name,
@@ -16,6 +23,13 @@ export async function registerAccount(input: {
     p_entry_number: input.entryNumber,
     p_hostel: input.hostel,
     p_password: input.password,
+    p_personal_gmail: input.personalGmail,
+    p_previous_experience: input.previousExperience ?? null,
+    p_clubs_societies: input.clubsSocieties,
+    p_join_reason: input.joinReason,
+    p_hours_per_week: input.hoursPerWeek,
+    p_project_idea: input.projectIdea ?? null,
+    p_date_of_birth: input.dateOfBirth,
   });
 }
 

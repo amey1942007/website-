@@ -295,7 +295,7 @@
 /* --------------------------------------------------------------------------
    Wells: carved recesses for inputs, editors, tables and code.
    -------------------------------------------------------------------------- */
-.pixel-gate .field input,
+.pixel-gate .field input, .pixel-gate .field textarea,
 .px-work input:not(.sr-only):not([type="range"]):not([type="file"]),
 .px-work textarea,
 .px-work select,
@@ -313,7 +313,7 @@
   border-image: var(--fr-well) 4 / 8px stretch;
   image-rendering: pixelated; border-radius: 0; background-clip: padding-box;
 }
-.pixel-gate .field input:hover, .pixel-gate .field input:focus,
+.pixel-gate .field input:hover, .pixel-gate .field textarea:hover, .pixel-gate .field input:focus, .pixel-gate .field textarea:focus,
 .px-work input:not(.sr-only):not([type="range"]):not([type="file"]):hover,
 .px-work input:not(.sr-only):not([type="range"]):not([type="file"]):focus,
 .px-work textarea:hover, .px-work textarea:focus, .px-work select:hover, .px-work select:focus,
@@ -321,7 +321,7 @@
 .px-input:hover, .px-input:focus {
   border-image-source: var(--fr-well);
 }
-.pixel-gate .field input:focus,
+.pixel-gate .field input:focus, .pixel-gate .field textarea:focus,
 .px-work input:not(.sr-only):not([type="range"]):not([type="file"]):focus,
 .px-work textarea:focus, .px-work select:focus, .pixel-desk input:focus, .pixel-desk select:focus, .px-input:focus {
   outline: 3px solid #fff; outline-offset: 2px;
