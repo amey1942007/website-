@@ -44,7 +44,8 @@ export function AuthScreen() {
   const [dobLimits, setDobLimits] = useState({ min: "", max: "" });
 
   useEffect(() => {
-    setDobLimits(dobInputLimits(new Date()));
+    const limits = dobInputLimits(new Date());
+    queueMicrotask(() => setDobLimits(limits));
     if (window.sessionStorage.getItem("recruit.session.ended") !== "1") return;
     window.sessionStorage.removeItem("recruit.session.ended");
     queueMicrotask(() => setError("That session ended. Sign in again."));
