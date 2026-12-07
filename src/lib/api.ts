@@ -102,5 +102,6 @@ export async function downloadSubmissionFile(path: string, name: string): Promis
   anchor.href = url;
   anchor.download = name || "submission";
   anchor.click();
-  URL.revokeObjectURL(url);
+  // Revoking straight away can cancel the download in Safari and Firefox.
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
