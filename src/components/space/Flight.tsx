@@ -2,7 +2,7 @@
 
 import { Suspense, createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import type { PlanetId } from "./planets";
+import { planets, type PlanetId } from "./planets";
 
 type Box = { left: number; top: number; width: number; height: number };
 type Mode = "in" | "out";
@@ -34,7 +34,8 @@ export function useFlight() {
   return value;
 }
 
-const MOVE = 680;
+const MOVE = 480;
+const SPRITE_SIZE = 460;
 
 function reduced() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -116,7 +117,6 @@ function SpeedLines() {
   );
   return (
     <svg className="px-flight-rays" viewBox="0 0 100 100" aria-hidden>
-      <rect width="100" height="100" fill="#070910" />
       {stars.map((star, index) => (
         <circle key={`s-${index}`} cx={star.cx} cy={star.cy} r={star.r} fill="#ffffff" />
       ))}
@@ -145,6 +145,7 @@ export function FlightProvider({ children }: { children: ReactNode }) {
   const busy = useRef(false);
   const prev = useRef<string | null>(null);
   const timers = useRef<number[]>([]);
+  const trip = useRef(0);
 
   const later = useCallback((fn: () => void, ms: number) => {
     const id = window.setTimeout(fn, ms);
@@ -152,6 +153,7 @@ export function FlightProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const finish = useCallback(() => {
+    trip.current++;
     timers.current.forEach((id) => window.clearTimeout(id));
     timers.current = [];
     busy.current = false;
@@ -179,17 +181,26 @@ export function FlightProvider({ children }: { children: ReactNode }) {
 
   const depart = useCallback((planet: PlanetId, from: Box) => {
     if (busy.current) return;
-    if (reduced()) {
-      router.push(`/planet/${planet}`);
-      return;
-    }
+    const still = reduced();
+    const currentTrip = ++trip.current;
     busy.current = true;
-    show({ planet, box: from, jump: true, opacity: 1, mode: "in", veil: "dim" });
-    later(() => glide(approachBox()), 40);
-    later(() => {
+    router.prefetch(`/planet/${planet}`);
+    const landscape = new Image();
+    landscape.src = planets[planet].surface;
+    const artReady = Promise.race([
+      landscape.decode().catch(() => {}),
+      new Promise<void>((resolve) => later(resolve, 750)),
+    ]);
+    if (!still) {
+      show({ planet, box: from, jump: true, opacity: 1, mode: "in", veil: "dim" });
+      glide(approachBox());
+    }
+    const approachDone = still ? Promise.resolve() : new Promise<void>((resolve) => later(resolve, MOVE + 30));
+    void Promise.all([artReady, approachDone]).then(() => {
+      if (currentTrip !== trip.current) return;
       window.scrollTo(0, 0);
       router.push(`/planet/${planet}`, { scroll: false });
-    }, MOVE + 460);
+    });
   }, [glide, later, router, show]);
 
   const returning = useCallback((planet: PlanetId) => {
@@ -227,7 +238,7 @@ export function FlightProvider({ children }: { children: ReactNode }) {
         if (live) show({ ...live, veil: "clear" });
         glide(slot);
         later(() => finish(), MOVE + 80);
-      }, 200);
+      }, 40);
     };
     seek();
   }, [finish, glide, later, show]);
@@ -242,6 +253,11 @@ export function FlightProvider({ children }: { children: ReactNode }) {
     prev.current = pathname;
     const current = viewRef.current;
     const left = before.match(/^\/planet\/(earth|mars|neptune)$/);
+
+    if (reduced()) {
+      if (busy.current) finish();
+      return;
+    }
 
     if (current && pathname === `/planet/${current.planet}`) {
       window.scrollTo(0, 0);
@@ -260,7 +276,7 @@ export function FlightProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    if (current && pathname !== "/home" && !pathname.startsWith("/planet/")) finish();
+    if (busy.current) finish();
   }, [finish, land, later, show]);
 
   return (
@@ -272,21 +288,21 @@ export function FlightProvider({ children }: { children: ReactNode }) {
       {view ? (
         <>
           <div className={`px-flight-veil ${view.veil === "solid" ? "is-solid" : ""} ${view.veil === "dim" ? "is-dim" : ""}`} />
-          {view.mode === "in" && view.box.width > 480 ? (
-            <>
+          {view.mode === "in" ? (
+            <div className="px-flight-atmosphere" style={{ opacity: view.opacity }}>
               <SpeedLines />
-              <p className="px-flight-label">Entering {view.planet}</p>
-            </>
+              <p role="status" className="px-flight-label">Entering {view.planet}</p>
+            </div>
           ) : null}
           <img
             className={`px-flight-sprite ${view.jump ? "is-jump" : "is-move"}`}
             src={`/space/planet-${view.planet}.webp`}
             alt=""
             style={{
-              left: view.box.left,
-              top: view.box.top,
-              width: view.box.width,
-              height: view.box.height,
+              width: SPRITE_SIZE,
+              height: SPRITE_SIZE,
+              transform: `translate(${view.box.left}px, ${view.box.top}px) scale(${view.box.width / SPRITE_SIZE}, ${view.box.height / SPRITE_SIZE})`,
+              transitionDuration: view.jump ? undefined : `${MOVE}ms, 300ms`,
               opacity: view.opacity,
             }}
           />

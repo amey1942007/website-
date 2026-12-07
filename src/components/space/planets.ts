@@ -2,6 +2,7 @@ export const planets = {
   earth: {
     id: "earth",
     name: "Earth",
+    surface: "/space/04-earth-surface.webp",
     title: "Coding & Simulation",
     caption: "Fields, code, and motion.",
     easy: "coding-kinematics",
@@ -13,6 +14,7 @@ export const planets = {
   mars: {
     id: "mars",
     name: "Mars",
+    surface: "/space/05-mars-surface.webp",
     title: "Mechanical & Design",
     caption: "Launchers and mechanisms.",
     easy: "mech-basketball",
@@ -24,6 +26,7 @@ export const planets = {
   neptune: {
     id: "neptune",
     name: "Neptune",
+    surface: "/space/06-neptune-surface.webp",
     title: "Electronics & Electrical",
     caption: "Power and filters.",
     easy: "elec-power-board",

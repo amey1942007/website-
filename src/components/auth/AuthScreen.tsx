@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { dobInputLimits, validateRegisterFields } from "@/lib/registerFields";
@@ -26,6 +26,12 @@ export function AuthScreen() {
   const router = useRouter();
   const { login, register } = useAuth();
   const [mode, setMode] = useState<"login" | "register">("login");
+  const heading = useRef<HTMLHeadingElement>(null);
+  const previousMode = useRef(mode);
+  useEffect(() => {
+    if (previousMode.current !== mode) heading.current?.focus();
+    previousMode.current = mode;
+  }, [mode]);
   const [name, setName] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [mobile, setMobile] = useState("");
@@ -98,8 +104,8 @@ export function AuthScreen() {
   return (
     <main className="pixel-gate" data-mode={mode}>
       <section className="gate-card" data-accent="coding">
-        <h1>{mode === "login" ? "Login" : "Register"}</h1>
-        <form className="stack" onSubmit={onSubmit} noValidate={mode === "register"}>
+        <h1 ref={heading} tabIndex={-1}>{mode === "login" ? "Login" : "Register"}</h1>
+        <form className="stack" onSubmit={onSubmit}>
           {mode === "register" && (
             <>
               <label className="field">
