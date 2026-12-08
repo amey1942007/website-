@@ -414,3 +414,71 @@
     animation: none; opacity: 0.7; will-change: auto;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Polish: calm inner fill, hover states, tight padding.
+   -------------------------------------------------------------------------- */
+/* Inner fill: a flat, darker plate in the slab colour, only inside the padding
+   box, so the frame art stays on the border and text sits on a calm surface. */
+.px-work .workbench, .pixel-desk, .pixel-gate .gate-card, .not-found-card, .gw-objective, .gw-doc, .gw-error,
+.px-world b, .px-name h1,
+.px-btn, .btn, .gw-olive, .gw-menu button, .gw-back, .px-sheet a, .px-work .level-tabs button,
+.react-flow .react-flow__controls-button, .gw-bar button, .px-nav-back, .px-nav-out, .px-beacon,
+.px-work .arm-card, .subcard, .gw-item, .px-work .block-node, .gw-badge, .gw-method, .gw-win, .gw-tip, .gw-tip-card,
+.pixel-desk .detail article {
+  background: var(--pf-slab-tex) 0 0 / 256px 256px padding-box, var(--pf-slab) padding-box;
+  background-clip: padding-box;
+}
+[data-world="earth"], :root { --pf-fill: rgba(14, 8, 5, 0.74); }
+[data-world="mars"] { --pf-fill: rgba(22, 4, 5, 0.74); }
+[data-world="neptune"] { --pf-fill: rgba(3, 8, 28, 0.76); }
+.px-work .workbench, .pixel-desk, .pixel-gate .gate-card, .not-found-card, .gw-objective, .gw-doc, .gw-error,
+.px-world b, .px-name h1,
+.px-btn, .btn, .gw-olive, .gw-menu button, .gw-back, .px-sheet a, .px-work .level-tabs button,
+.react-flow .react-flow__controls-button, .gw-bar button, .px-nav-back, .px-nav-out, .px-beacon,
+.px-work .arm-card, .subcard, .gw-item, .px-work .block-node, .gw-badge, .gw-method, .gw-win, .gw-tip, .gw-tip-card,
+.pixel-desk .detail article {
+  background-image: linear-gradient(var(--pf-fill), var(--pf-fill)), var(--pf-slab-tex);
+  background-size: auto, 256px 256px;
+  background-origin: padding-box, padding-box;
+}
+
+/* Hover, press and keyboard focus on every framed control: a soft lift and a
+   brighter slab, drawn with a background overlay so the frame art never swaps. */
+.px-btn, .btn, .gw-olive, .gw-menu button, .gw-back, .px-sheet a, .px-work .level-tabs button,
+.react-flow .react-flow__controls-button, .gw-bar button, .px-nav-back, .px-nav-out, .px-beacon, .gw-item {
+  transition: translate 160ms ease-out, background-color 160ms ease-out;
+}
+.px-btn:hover:not(:disabled), .btn:hover:not(:disabled), .gw-olive:hover:not(:disabled), .gw-menu button:hover:not(:disabled),
+.gw-back:hover:not(:disabled), .px-sheet a:hover, .px-work .level-tabs button:hover:not(:disabled),
+.react-flow .react-flow__controls-button:hover:not(:disabled), .gw-bar button:hover:not(:disabled),
+.px-nav-back:hover, .px-nav-out:hover, .px-beacon:hover, .gw-item:hover,
+.px-btn:focus-visible, .btn:focus-visible, .gw-olive:focus-visible, .gw-menu button:focus-visible, .gw-back:focus-visible,
+.px-sheet a:focus-visible, .px-work .level-tabs button:focus-visible, .px-nav-back:focus-visible, .px-nav-out:focus-visible,
+.px-beacon:focus-visible, .gw-item:focus-visible {
+  border-image-source: var(--pf-sm);
+  background-image: linear-gradient(rgba(255, 236, 190, 0.22), rgba(255, 236, 190, 0.22)), linear-gradient(var(--pf-fill), var(--pf-fill)), var(--pf-slab-tex);
+  background-size: auto, auto, 256px 256px;
+  filter: none;
+  translate: 0 -2px; scale: 1;
+}
+.px-btn:active:not(:disabled), .btn:active:not(:disabled), .gw-olive:active:not(:disabled), .gw-menu button:active:not(:disabled),
+.gw-back:active:not(:disabled), .px-sheet a:active, .px-work .level-tabs button:active:not(:disabled),
+.react-flow .react-flow__controls-button:active:not(:disabled), .gw-bar button:active:not(:disabled),
+.px-nav-back:active, .px-nav-out:active, .px-beacon:active {
+  border-image-source: var(--pf-sm);
+  background-image: linear-gradient(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.22)), linear-gradient(var(--pf-fill), var(--pf-fill)), var(--pf-slab-tex);
+  background-size: auto, auto, 256px 256px;
+  translate: 0 1px; scale: 1;
+}
+.px-btn:focus-visible, .btn:focus-visible, .gw-olive:focus-visible, .gw-menu button:focus-visible, .gw-back:focus-visible,
+.px-sheet a:focus-visible, .px-work .level-tabs button:focus-visible, .px-nav-back:focus-visible, .px-nav-out:focus-visible,
+.px-beacon:focus-visible, .gw-item:focus-visible {
+  outline: 3px solid #fff6d8; outline-offset: 3px;
+}
+
+/* Spacing: drop the reference-sign minimum heights so banners and titles hug their text. */
+.px-world b, .px-name h1 { min-height: 0; }
+.px-name h1 { padding: 8px 33px; }
+.px-btn, .btn, .gw-menu button, .gw-back, .px-work .level-tabs button, .gw-olive:not(.is-icon) { min-height: 48px; }
+.gw-menu button { min-height: 52px; }
