@@ -27,19 +27,19 @@ export const verticals: Record<
 > = {
   coding: {
     id: "coding",
-    name: "Coding & Simulation",
+    name: "Simulation and Coding",
     motif: "Blueprint sim",
     blurb: "Two programming problems.",
   },
   mechanical: {
     id: "mechanical",
-    name: "Mechanical & Design",
+    name: "Mechanical and Design",
     motif: "CAD exploded view",
     blurb: "Two design submissions.",
   },
   electronics: {
     id: "electronics",
-    name: "Electronics & Electrical",
+    name: "Electrical and Electronics",
     motif: "Living PCB",
     blurb: "Two electronics problems.",
   },
