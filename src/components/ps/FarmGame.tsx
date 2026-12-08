@@ -424,7 +424,7 @@ export function FarmGame() {
           floating
           crumbs={[
             { label: "Planets", href: "/home" },
-            { label: "Earth", href: "/planet/earth" },
+            { label: "Simulation and Coding", href: "/planet/earth" },
             ...(mode === "levels" ? [{ label: "Drone farm", onClick: () => setMode("menu") }, { label: "Levels" }] : [{ label: "Drone farm" }]),
           ]}
         />
