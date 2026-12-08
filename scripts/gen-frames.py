@@ -1,5 +1,5 @@
 """Carved input wells for the planet frames (the frames themselves come from
-scripts/gen-frames-v2.py, cut from the reference sign art).
+scripts/gen-frames-v3.py, cut from the reference sign art).
 
 Writes public/frames/<planet>/well.png at native pixel size (12x12, 9-sliced by CSS).
 Run: python3 scripts/gen-frames.py
