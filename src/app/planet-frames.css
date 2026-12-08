@@ -1,15 +1,18 @@
 /* ==========================================================================
-   Planet frames, cut from the reference sign animation.
+   Planet frames, cut from the three reference signs in scripts/art/.
 
    Every panel, window, button and card wears the planet's own sign: Earth's
-   mossy stone with vines and a flower, Mars's red rock, Neptune's ice and
-   crystals. The art is the reference GIF itself, sliced into a 9-slice by
-   scripts/gen-frames-v2.py (geometry in planet-frames-gen.css), so it boils
-   exactly like the reference: three hand-drawn frames, 180 ms each, stepped.
+   mossy dirt slab with fence, beacon and amber lamps, Mars's lava rock with
+   bolted brackets, Neptune's ice slab with crystals and gems. The art is the
+   reference itself, cut into a 9-slice by scripts/gen-frames-v3.py (geometry in
+   planet-frames-gen.css). Corners are the reference's corners; each edge is one
+   long tile with the real edge at its centre, drawn with border-image-repeat:
+   repeat so a lamp or a top gem shows once at any size.
 
-   Two sizes: lg (1/2 of the reference) for signs and panels, sm (1/3, side
-   growth trimmed) for buttons, cards and windows. Hover and press are smooth
-   eased transforms on top; reduced motion shows frame 0 only.
+   Three sizes: xl (planet titles), lg (panels, banners), sm (buttons, cards).
+   The frame itself never animates. Glow layers (lamps, beacon, lava, crystals,
+   sparkles) are two pseudo-elements on the big panels that only fade opacity
+   on the compositor. Reduced motion shows them still.
    ========================================================================== */
 
 :root,
@@ -17,49 +20,38 @@
   --pf-ink: #ecd9bd; --pf-ink-hi: #faf1dd; --pf-ink-lo: #c5a681;
   --pf-rim: #766a56; --pf-shade: #060507; --pf-shade-2: #1d1211;
   --pf-slab: #39291f;
+  --pf-plate-ink: #ffb722; --pf-flick: pf-blink; --pf-flick-dur: 1.6s; --pf-pulse-dur: 2.8s;
   --fr-well: url("/frames/earth/well.png");
 }
 [data-world="mars"] {
   --pf-ink: #f6dcb6; --pf-ink-hi: #faf1dd; --pf-ink-lo: #d5975f;
   --pf-rim: #925b40; --pf-shade: #330e10; --pf-shade-2: #40161a;
   --pf-slab: #5c1d1f;
+  --pf-plate-ink: #ffcf8a; --pf-flick: pf-flicker; --pf-flick-dur: 2.1s; --pf-pulse-dur: 3.2s;
   --fr-well: url("/frames/mars/well.png");
 }
 [data-world="neptune"] {
   --pf-ink: #86d9f6; --pf-ink-hi: #c9f1ff; --pf-ink-lo: #5fb4e0;
   --pf-rim: #275287; --pf-shade: #0a1436; --pf-shade-2: #08102c;
   --pf-slab: #10204f;
+  --pf-plate-ink: #ffc233; --pf-flick: pf-twinkle; --pf-flick-dur: 2.4s; --pf-pulse-dur: 3.6s;
   --fr-well: url("/frames/neptune/well.png");
 }
 
-@keyframes pf-boil-lg {
-  0% { border-image-source: var(--pf-lg-0); }
-  33.333% { border-image-source: var(--pf-lg-1); }
-  66.667%, 100% { border-image-source: var(--pf-lg-2); }
+/* Glow layers: opacity only, so they run on the compositor. */
+@keyframes pf-pulse { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+@keyframes pf-blink { 0%, 46% { opacity: 1; } 52%, 94% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes pf-flicker {
+  0% { opacity: 0.55; } 9% { opacity: 0.95; } 21% { opacity: 0.4; } 34% { opacity: 1; } 47% { opacity: 0.65; }
+  61% { opacity: 0.95; } 77% { opacity: 0.35; } 100% { opacity: 0.55; }
 }
-@keyframes pf-boil-sm {
-  0% { border-image-source: var(--pf-sm-0); }
-  33.333% { border-image-source: var(--pf-sm-1); }
-  66.667%, 100% { border-image-source: var(--pf-sm-2); }
-}
+@keyframes pf-twinkle { 0%, 100% { opacity: 0; } 18% { opacity: 1; } 36% { opacity: 0.15; } 62% { opacity: 1; } 80% { opacity: 0; } }
 
-/* Keeps the other two frames of each planet decoded so the first loop never blinks. */
+/* Frame art is decoded early so a panel never shows its slab bare. */
 .pf-preload {
   position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0.01; pointer-events: none; z-index: -1;
-  background-image:
-    url("/frames2/earth/lg-1.webp"), url("/frames2/earth/lg-2.webp"), url("/frames2/earth/sm-1.webp"), url("/frames2/earth/sm-2.webp"),
-    url("/frames2/mars/lg-0.webp"), url("/frames2/mars/lg-1.webp"), url("/frames2/mars/lg-2.webp"),
-    url("/frames2/mars/sm-0.webp"), url("/frames2/mars/sm-1.webp"), url("/frames2/mars/sm-2.webp"),
-    url("/frames2/neptune/lg-0.webp"), url("/frames2/neptune/lg-1.webp"), url("/frames2/neptune/lg-2.webp"),
-    url("/frames2/neptune/sm-0.webp"), url("/frames2/neptune/sm-1.webp"), url("/frames2/neptune/sm-2.webp");
+  background-image: var(--pf-lg), var(--pf-sm), var(--pf-slab-tex), var(--pf-plate);
   background-size: 1px 1px;
-}
-
-/* Full-size title frames load only on the planet that shows them. */
-.px-name::after {
-  content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 1px;
-  opacity: 0.01; pointer-events: none;
-  background-image: var(--pf-xl-0), var(--pf-xl-1), var(--pf-xl-2); background-size: 1px 1px;
 }
 
 /* --------------------------------------------------------------------------
@@ -77,19 +69,36 @@
   border-style: solid;
   border-color: transparent;
   border-width: var(--pf-lg-bw);
-  border-image-source: var(--pf-lg-0);
+  border-image-source: var(--pf-lg);
   border-image-slice: var(--pf-lg-slice);
   border-image-width: var(--pf-lg-iw);
   border-image-outset: var(--pf-lg-out);
-  border-image-repeat: round;
+  border-image-repeat: repeat;
   border-radius: 0;
-  background: none;
+  background: var(--pf-slab-tex) 0 0 / 256px 256px, var(--pf-slab);
+  background-clip: padding-box;
   box-shadow: none;
   filter: none;
-  image-rendering: auto;
-  animation: pf-boil-lg 540ms steps(1, end) infinite;
+  image-rendering: pixelated;
 }
-.px-work .workbench, .pixel-desk, .pixel-gate .gate-card, .not-found-card { position: relative; }
+
+/* Glow layers on the big panels: two pseudo-elements wearing the same 9-slice,
+   only their opacity moves. (HUD windows scroll, so they keep the still frame.) */
+.px-work .workbench::before, .pixel-desk::before, .pixel-gate .gate-card::before, .not-found-card::before, .px-world b::before, .px-name h1::before,
+.px-work .workbench::after, .pixel-desk::after, .pixel-gate .gate-card::after, .not-found-card::after, .px-world b::after, .px-name h1::after {
+  content: ""; position: absolute; pointer-events: none; z-index: 2;
+  top: calc(var(--pf-lg-bt) * -1); right: calc(var(--pf-lg-br) * -1); bottom: calc(var(--pf-lg-bb) * -1); left: calc(var(--pf-lg-bl) * -1);
+  border-style: solid; border-color: transparent; border-width: var(--pf-lg-bw);
+  border-image-slice: var(--pf-lg-slice); border-image-width: var(--pf-lg-iw); border-image-outset: var(--pf-lg-out); border-image-repeat: repeat;
+  image-rendering: pixelated; will-change: opacity; background: none;
+}
+.px-work .workbench::before, .pixel-desk::before, .pixel-gate .gate-card::before, .not-found-card::before, .px-world b::before, .px-name h1::before {
+  border-image-source: var(--pf-lg-pulse); animation: pf-pulse var(--pf-pulse-dur) ease-in-out infinite;
+}
+.px-work .workbench::after, .pixel-desk::after, .pixel-gate .gate-card::after, .not-found-card::after, .px-world b::after, .px-name h1::after {
+  border-image-source: var(--pf-lg-flick); animation: var(--pf-flick) var(--pf-flick-dur) linear infinite;
+}
+.px-work .workbench, .pixel-desk, .pixel-gate .gate-card, .not-found-card { position: relative; isolation: isolate; }
 .px-work .workbench { padding: 14px 16px 16px; }
 .pixel-desk { padding: 12px 14px 14px; }
 .pixel-gate .gate-card { padding: 10px 8px 8px; }
@@ -161,16 +170,16 @@
   border-style: solid;
   border-color: transparent;
   border-width: var(--pf-sm-bw);
-  border-image-source: var(--pf-sm-0);
+  border-image-source: var(--pf-sm);
   border-image-slice: var(--pf-sm-slice);
   border-image-width: var(--pf-sm-iw);
   border-image-outset: var(--pf-sm-out);
-  border-image-repeat: round;
+  border-image-repeat: repeat;
   border-radius: 0;
-  background: none;
+  background: var(--pf-slab-tex) 0 0 / 256px 256px, var(--pf-slab);
+  background-clip: padding-box;
   box-shadow: none;
-  image-rendering: auto;
-  animation: pf-boil-sm 540ms steps(1, end) infinite;
+  image-rendering: pixelated;
 }
 
 /* Buttons: sign lettering, eased lift on hover, squish on press. */
@@ -279,9 +288,9 @@
 .px-beacon { position: absolute; padding: 0 6px 2px; }
 .px-beacon b { color: var(--pf-ink); animation: none; }
 .px-beacon .px-ps { color: var(--pf-ink); text-shadow: 1px 2px 0 var(--pf-shade); }
-.px-beacon em { background: rgba(0, 0, 0, 0.35); border-color: var(--pf-ink); color: var(--pf-ink); }
+.px-beacon em { color: var(--pf-ink); }
 .px-beacon.done em, .px-beacon.done b { color: #d7f08a; }
-.px-beacon.work em { color: #ffcf7a; border-color: #ffcf7a; }
+.px-beacon.work em { color: #ffcf7a; }
 
 .px-sheet a { justify-content: flex-start; padding: 0 8px; }
 .px-sheet b { color: var(--pf-ink); }
@@ -346,7 +355,10 @@
   min-width: var(--pf-lg-mw); min-height: var(--pf-lg-mh);
   display: inline-flex; align-items: center; justify-content: center;
 }
-.px-world b { font-size: 20px; padding: 10px 22px; }
+.px-world b {
+  width: clamp(196px, 17vw, 250px); min-width: 0; font-size: clamp(12px, 1.1vw, 16px); line-height: 1.4; padding: 8px 8px; margin-top: 14px;
+}
+@media (max-width: 800px) { .px-world b { width: min(76vw, 280px); font-size: 14px; } }
 .px-name h1 { font-size: 24px; padding: 10px 33px; }
 /* keep the hanging growth on screen: the title sits in by its own outset */
 .px-name { --pf-name-ol: var(--pf-lg-ol); --pf-name-ot: var(--pf-lg-ot); }
@@ -354,11 +366,12 @@
 .px-name p { margin-left: max(0px, calc(var(--pf-name-ol) - 22px)); }
 @media (min-width: 801px) {
   .px-name h1 {
-    --pf-lg-0: var(--pf-xl-0); --pf-lg-1: var(--pf-xl-1); --pf-lg-2: var(--pf-xl-2);
+    --pf-lg: var(--pf-xl); --pf-lg-pulse: var(--pf-xl-pulse); --pf-lg-flick: var(--pf-xl-flick);
     --pf-lg-slice: var(--pf-xl-slice); --pf-lg-iw: var(--pf-xl-iw);
     --pf-lg-out: var(--pf-xl-out); --pf-lg-bw: var(--pf-xl-bw);
+    --pf-lg-bt: var(--pf-xl-bt); --pf-lg-br: var(--pf-xl-br); --pf-lg-bb: var(--pf-xl-bb); --pf-lg-bl: var(--pf-xl-bl);
     --pf-lg-mw: var(--pf-xl-mw); --pf-lg-mh: var(--pf-xl-mh);
-    font-size: 49px; padding: 19px 62px;
+    font-size: clamp(26px, 2.6vw, 38px); padding: 14px 44px;
   }
   .px-name { --pf-name-ol: var(--pf-xl-ol); --pf-name-ot: var(--pf-xl-ot); }
 }
@@ -382,3 +395,22 @@
 
 /* Cards: the frame art runs past the border box, so labels sit in from it. */
 .px-work .arm-card, .subcard { padding: 6px 12px 8px; }
+
+/* Status plates: the reference's hazard plate (Earth), stripe plate (Mars) or gold pill (Neptune). */
+.px-beacon em, .px-sheet em {
+  display: inline-block; box-sizing: border-box;
+  border: solid transparent; border-width: var(--pf-plate-iw);
+  border-image: var(--pf-plate) var(--pf-plate-slice) fill / var(--pf-plate-iw) round;
+  border-radius: 0; background: none; box-shadow: none; image-rendering: pixelated;
+  padding: 1px 6px; margin-top: 4px; line-height: 1.25;
+  font-family: var(--font-pixel), sans-serif; font-style: normal; font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--pf-plate-ink); text-shadow: 1px 1px 0 #000;
+}
+.px-sheet em { font-size: 11px; margin-top: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .px-work .workbench::before, .pixel-desk::before, .pixel-gate .gate-card::before, .not-found-card::before, .px-world b::before, .px-name h1::before,
+  .px-work .workbench::after, .pixel-desk::after, .pixel-gate .gate-card::after, .not-found-card::after, .px-world b::after, .px-name h1::after {
+    animation: none; opacity: 0.7; will-change: auto;
+  }
+}

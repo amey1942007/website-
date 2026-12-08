@@ -38,6 +38,9 @@ export function SystemMap() {
 
   return (
     <main className="px-sky">
+      {order.map((id) => (
+        <link key={id} rel="preload" as="image" href={`/frames3/${id}/lg.webp`} />
+      ))}
       <SpaceNav crumbs={[{ label: "Planets" }]} floating />
       <div className="px-stars" aria-hidden>
         {stars.map((star) => (
@@ -69,7 +72,6 @@ export function SystemMap() {
           <button key={id} type="button" data-planet={id} data-world={id} className="px-world" onClick={(event) => pick(id, event)}>
             <img src={`/space/planet-${id}.webp`} alt="" width={460} height={460} />
             <b><span className="pf-letters">{planets[id].name}</span></b>
-            <small>{planets[id].title}</small>
           </button>
         ))}
       </div>
