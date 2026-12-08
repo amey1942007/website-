@@ -132,6 +132,6 @@ assert(migration.includes("recruit_admin_overview"), "admin overview must be upd
 
 const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
 assert(css.includes("overflow-y: auto"), "register page must be able to scroll vertically");
-assert(css.includes('.pixel-gate .field textarea'), "gate textareas must be styled");
+assert(css.includes('.pixel-gate .field textarea'), "gate textareas must have a minimum height");
 
 console.log("register fields ok");

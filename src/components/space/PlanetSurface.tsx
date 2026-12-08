@@ -34,8 +34,8 @@ export function PlanetSurface({ id }: { id: PlanetId }) {
   const flight = useFlight();
   const { rows } = useMyProgress();
   const sites = [
-    { kind: "EASY", slug: planet.easy, name: planet.easyName, pin: pins[id].easy },
-    { kind: "HARD", slug: planet.hard, name: planet.hardName, pin: pins[id].hard },
+    { slug: planet.easy, name: planet.easyName, pin: pins[id].easy },
+    { slug: planet.hard, name: planet.hardName, pin: pins[id].hard },
   ];
 
   return (
@@ -53,8 +53,7 @@ export function PlanetSurface({ id }: { id: PlanetId }) {
               className={`px-beacon ${site.pin.place} ${tone}`}
               style={{ left: `${site.pin.x}%`, top: `${site.pin.y}%` }}
             >
-              <b>{site.kind}</b>
-              <span className="px-ps">{site.name}</span>
+              <b>{site.name}</b>
               {mark === "Open" ? null : <em>{mark}</em>}
             </Link>
           );
@@ -71,8 +70,7 @@ export function PlanetSurface({ id }: { id: PlanetId }) {
           const mark = !row ? "Open" : row.status === "completed" || row.status === "submitted" ? "Cleared" : "In progress";
           return (
             <Link key={site.slug} href={`/ps/${site.slug}`}>
-              <b>{site.kind}</b>
-              <span>{site.name}</span>
+              <b>{site.name}</b>
               <em>{mark}</em>
             </Link>
           );

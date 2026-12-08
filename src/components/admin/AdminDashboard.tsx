@@ -110,7 +110,7 @@ export function AdminDashboard() {
   return (
     <div className="admin-shell">
     <SpaceNav crumbs={[{ label: "Admin" }]} />
-    <main className="pixel-desk page-wrap" style={{ width: "min(1200px, calc(100% - 24px))" }}>
+    <main className="pixel-desk page-wrap" id="main-content">
       <h1 className="admin-title">Applicants</h1>
       <div className="admin-tools">
         <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, entry, mobile, hostel, gmail" aria-label="Search" />

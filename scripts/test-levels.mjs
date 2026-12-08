@@ -1,12 +1,13 @@
 // Runs every drone level in real Python (Pyodide in Node) through the same runProgram the worker uses.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { loadPyodide } from "pyodide";
 import { LEVELS, METHODS, createLevel, runProgram } from "../src/lib/drone/levels.mjs";
 import { FARM_HIDDEN, FARM_LEVELS, gradeFarmOutcomes, hiddenFarmCases } from "../src/lib/grade/farm-checks.mjs";
 import { SOLUTIONS } from "./drone-solutions.mjs";
 
-execFileSync(process.execPath, [new URL("./gen-drone-worker.mjs", import.meta.url).pathname, "--check"], { stdio: "inherit" });
+execFileSync(process.execPath, [fileURLToPath(new URL("./gen-drone-worker.mjs", import.meta.url)), "--check"], { stdio: "inherit" });
 
 assert.equal(LEVELS.length, 10);
 assert.equal(FARM_LEVELS, 10);

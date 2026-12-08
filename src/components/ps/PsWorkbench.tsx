@@ -17,7 +17,7 @@ export function PsWorkbench({ slug }: { slug: string }) {
     return (
       <div className="theme-root px-work">
         <SpaceNav crumbs={[{ label: "Planets", href: "/home" }, { label: "Not found" }]} />
-        <main className="page-wrap">
+        <main className="page-wrap" id="main-content">
           <section className="workbench">
             <h1>That problem isn&apos;t here</h1>
             <p className="lead">Pick a planet to see its two problems.</p>
@@ -31,7 +31,7 @@ export function PsWorkbench({ slug }: { slug: string }) {
   return (
     <div className="theme-root px-work" data-accent={problem.vertical} data-world={world} style={themeStyle(problem.vertical)}>
       <SpaceNav crumbs={[{ label: "Planets", href: "/home" }, { label: planets[world].name, href: `/planet/${world}` }, { label: problem.title }]} />
-      <main className="page-wrap">
+      <main className="page-wrap" id="main-content">
         <section className="workbench">
           {problem.slug === "coding-kinematics" && <KinematicsLab />}
           {problem.slug === "elec-filter" && <FilterLab />}
@@ -44,7 +44,6 @@ export function PsWorkbench({ slug }: { slug: string }) {
                 textLabel="Short explanation"
                 slots={[
                   { key: "pdf", label: "Solution PDF", accept: "application/pdf,.pdf", kind: "pdf", required: true },
-                  { key: "video", label: "Short video", accept: "video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov", kind: "video", required: true },
                 ]}
               />
             </>

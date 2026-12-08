@@ -115,7 +115,7 @@ function Plots({ input, output, sampleRate }: { input: number[]; output: number[
     const w = canvas.width;
     const h = canvas.height;
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = "#080f1d";
     ctx.fillRect(0, 0, w, h);
     if (mode === "wave") {
       const peak = Math.max(1e-6, ...input.map(Math.abs), ...output.map(Math.abs));
@@ -141,8 +141,8 @@ function Plots({ input, output, sampleRate }: { input: number[]; output: number[
   };
   return (
     <div className="stack">
-      <canvas className="wave" width={640} height={120} ref={(node) => paint(node, "wave")} />
-      <canvas className="wave" width={640} height={100} ref={(node) => paint(node, "spec")} />
+      <canvas className="wave" width={640} height={120} ref={(node) => paint(node, "wave")} role="img" aria-label="Input and output waveform. Grey is input; green is filtered output." />
+      <canvas className="wave" width={640} height={100} ref={(node) => paint(node, "spec")} role="img" aria-label="Input and output spectrum. Grey is input; green is filtered output." />
       <p className="muted">Grey is the input, green is your filter. Top: waveform. Bottom: spectrum.</p>
     </div>
   );
@@ -158,6 +158,7 @@ function play(samples: number[], sampleRate: number) {
   const source = audio.createBufferSource();
   source.buffer = buffer;
   source.connect(audio.destination);
+  source.onended = () => void audio.close();
   source.start();
 }
 
@@ -293,9 +294,14 @@ export function FilterLab() {
   const sampleRate = spec.sampleRate;
 
   return (
-    <div>
+    <div className="filter-lab">
       <h1>{ps.title}</h1>
       <p className="lead">{ps.body}</p>
+      <ol className="filter-instructions">
+        <li>Add a component from the palette.</li>
+        <li>Drag between its connection points to wire the circuit.</li>
+        <li>Select a component to set its value, then simulate.</li>
+      </ol>
       <div className="toolbar">
         <div className="level-tabs">
           {ps.levels.map((item) => (
@@ -315,12 +321,13 @@ export function FilterLab() {
         </div>
       </div>
       <p className="lead">{brief}</p>
+      <h2 className="filter-section-title">Component palette</h2>
       <div className="palette">
         {(["R", "C", "L", "OPAMP", "VIN", "VOUT", "GND"] as Kind[]).map((kind) => (
-          <button key={kind} type="button" className="btn secondary" onClick={() => addBlock(kind)}>{labels[kind]}</button>
+          <button key={kind} type="button" className="btn secondary" onClick={() => addBlock(kind)}>Add {labels[kind]}</button>
         ))}
-        <button type="button" className="btn secondary" onClick={removeSelected}>Remove</button>
-        <button type="button" className="btn is-green" onClick={simulate}>Simulate</button>
+        <button type="button" className="btn secondary" onClick={removeSelected} disabled={!selected}>Remove selected</button>
+        <button type="button" className="btn is-green" onClick={simulate}>Simulate circuit</button>
       </div>
       {selected && ["R", "C", "L", "OPAMP"].includes(selected.data.kind) && (
         <label className="field">
@@ -346,6 +353,7 @@ export function FilterLab() {
           />
         </label>
       )}
+      <h2 className="filter-section-title">Circuit board</h2>
       <div className="flow-wrap">
         <ReactFlow
           key={`${level}-${booted ? "saved" : "starter"}`}
@@ -365,10 +373,13 @@ export function FilterLab() {
           <Controls />
         </ReactFlow>
       </div>
-      {note && <p className={result?.pass ? "form-ok" : "lead"}>{note}</p>}
-      {error && <p className="form-error">{error}</p>}
+      <div aria-live="polite">
+        {note && <p className={result?.pass ? "form-ok" : "lead"}>{note}</p>}
+        {error && <p className="form-error">{error}</p>}
+      </div>
       {result && !result.error && result.input && result.output && (
         <>
+          <h2 className="filter-section-title">Signal analysis</h2>
           <Plots input={result.input} output={result.output} sampleRate={sampleRate} />
           <div className="toolbar">
             <button type="button" className="btn secondary" onClick={() => play(result.input as number[], sampleRate)}>Play input</button>

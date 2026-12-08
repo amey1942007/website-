@@ -96,7 +96,7 @@ export function AuthScreen() {
   }
 
   return (
-    <main className="pixel-gate" data-mode={mode}>
+    <main className="pixel-gate" data-mode={mode} id="main-content">
       <section className="gate-card" data-accent="coding">
         <h1>{mode === "login" ? "Login" : "Register"}</h1>
         <form className="stack" onSubmit={onSubmit} noValidate={mode === "register"}>

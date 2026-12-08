@@ -27,19 +27,19 @@ export const verticals: Record<
 > = {
   coding: {
     id: "coding",
-    name: "Coding & Simulation",
+    name: "Simulation and Coding",
     motif: "Blueprint sim",
     blurb: "Two programming problems.",
   },
   mechanical: {
     id: "mechanical",
-    name: "Mechanical & Design",
+    name: "Mechanical and Design",
     motif: "CAD exploded view",
     blurb: "Two design submissions.",
   },
   electronics: {
     id: "electronics",
-    name: "Electronics & Electrical",
+    name: "Electrical and Electronics",
     motif: "Living PCB",
     blurb: "Two electronics problems.",
   },
@@ -120,7 +120,7 @@ export const problems = {
     difficulty: "easy" as const,
     title: "Basketball launcher",
     lead: "Three rotating discs launch a ball.",
-    body: "PLACEHOLDER — replace this paragraph with the official problem statement. Three discs spin and throw a basketball. Submit the written solution, a short explanation, and a very short video of your reasoning or demo.",
+    body: "PLACEHOLDER — replace this paragraph with the official problem statement. Three discs spin and throw a basketball. Submit the written solution and a short explanation.",
   },
   "mech-cad": {
     slug: "mech-cad",
