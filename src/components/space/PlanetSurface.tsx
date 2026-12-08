@@ -57,7 +57,6 @@ export function PlanetSurface({ id }: { id: PlanetId }) {
       <SpaceNav crumbs={[{ label: "Planets", onClick: () => flight.returning(id) }, { label: planet.name }]} floating />
       <header className="px-name">
         <h1><span className="pf-letters">{planet.name}</span></h1>
-        <p>{planet.title}</p>
       </header>
       <nav className="px-sheet" aria-label="Problems on this planet">
         {sites.map((site) => {
