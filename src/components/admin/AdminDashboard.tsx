@@ -127,6 +127,7 @@ export function AdminDashboard() {
         <button type="button" className="btn" onClick={exportCsv}>Export CSV</button>
       </div>
       {error && <p className="form-error">{error}</p>}
+      <div className={active ? "admin-split is-open" : "admin-split"}>
       <div className="table-wrap table-scroll" tabIndex={0} role="region" aria-label="Applicant progress">
         <table>
           <thead>
@@ -225,6 +226,7 @@ export function AdminDashboard() {
           })}
         </section>
       )}
+      </div>
     </main>
     </div>
   );

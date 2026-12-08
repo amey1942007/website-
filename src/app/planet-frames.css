@@ -482,3 +482,118 @@
 .px-name h1 { padding: 8px 33px; }
 .px-btn, .btn, .gw-menu button, .gw-back, .px-work .level-tabs button, .gw-olive:not(.is-icon) { min-height: 48px; }
 .gw-menu button { min-height: 52px; }
+
+/* --------------------------------------------------------------------------
+   Inner clearance: content sits at least 24px inside the visible frame art.
+   The 9-slice art is drawn border-image-width wide, which is wider than the
+   layout border, so padding makes up the difference.
+   -------------------------------------------------------------------------- */
+[data-world="earth"], :root {
+  --pf-lg-pt: 40px; --pf-lg-pr: 36px; --pf-lg-pb: 36px; --pf-lg-pl: 36px;
+  --pf-sm-pt: 34px; --pf-sm-pr: 46px; --pf-sm-pb: 41px; --pf-sm-pl: 46px;
+}
+[data-world="mars"] {
+  --pf-lg-pt: 36px; --pf-lg-pr: 36px; --pf-lg-pb: 36px; --pf-lg-pl: 36px;
+  --pf-sm-pt: 29px; --pf-sm-pr: 30px; --pf-sm-pb: 28px; --pf-sm-pl: 33px;
+}
+[data-world="neptune"] {
+  --pf-lg-pt: 40px; --pf-lg-pr: 36px; --pf-lg-pb: 36px; --pf-lg-pl: 36px;
+  --pf-sm-pt: 33px; --pf-sm-pr: 27px; --pf-sm-pb: 31px; --pf-sm-pl: 28px;
+}
+.px-work .workbench, .pixel-desk, .pixel-gate .gate-card, .not-found-card, .gw-objective, .gw-doc, .gw-error {
+  padding: var(--pf-lg-pt) var(--pf-lg-pr) var(--pf-lg-pb) var(--pf-lg-pl);
+}
+.gw-method, .px-work .arm-card, .subcard, .pixel-desk .detail article {
+  padding: calc(var(--pf-sm-pt) - 6px) calc(var(--pf-sm-pr) - 8px) calc(var(--pf-sm-pb) - 6px) calc(var(--pf-sm-pl) - 8px);
+}
+.px-beacon {
+  padding: max(calc(var(--pf-sm-pt) - 16px), 2px) max(calc(var(--pf-sm-pr) - 24px), 4px) max(calc(var(--pf-sm-pb) - 16px), 2px) max(calc(var(--pf-sm-pl) - 24px), 4px);
+}
+@media (max-width: 800px) {
+  [data-world] {
+    --pf-lg-pt: 34px; --pf-lg-pr: 30px; --pf-lg-pb: 34px; --pf-lg-pl: 30px;
+  }
+}
+
+/* Methods panel and its cards: dark, mostly opaque plate behind the text. */
+[data-world="earth"] .gw-methods, [data-world="mars"] .gw-methods, [data-world="neptune"] .gw-methods,
+.gw-methods .gw-method {
+  background-image: linear-gradient(rgba(8, 6, 5, 0.9), rgba(8, 6, 5, 0.9)), var(--pf-slab-tex);
+}
+[data-world="mars"] .gw-methods, [data-world="mars"] .gw-methods .gw-method { background-image: linear-gradient(rgba(16, 3, 4, 0.9), rgba(16, 3, 4, 0.9)), var(--pf-slab-tex); }
+[data-world="neptune"] .gw-methods, [data-world="neptune"] .gw-methods .gw-method { background-image: linear-gradient(rgba(3, 7, 24, 0.9), rgba(3, 7, 24, 0.9)), var(--pf-slab-tex); }
+.gw-methods, .gw-methods p, .gw-methods li, .gw-methods figcaption, .gw-method p, .gw-method figcaption { color: #f3ead8; }
+
+/* --------------------------------------------------------------------------
+   Browser-review fixes
+   -------------------------------------------------------------------------- */
+/* Problem pages: hide the planet scene (EASY/HARD beams and orbs) behind the frames. */
+.px-work { background-image: none !important; background-color: #070b16; }
+.px-work[data-world="mars"] { background-color: #120a0c; }
+.px-work[data-world="neptune"] { background-color: #050a1c; }
+
+/* Register: wide card, two-column grid for the short fields, one column on phones. */
+@media (min-width: 801px) {
+  .pixel-gate[data-mode="register"] .gate-card { width: min(840px, 100%); }
+  .pixel-gate .stack.is-register { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; row-gap: 12px; }
+  .pixel-gate .stack.is-register > .field:has(textarea),
+  .pixel-gate .stack.is-register > .btn,
+  .pixel-gate .stack.is-register > .form-error,
+  .pixel-gate .stack.is-register > .gate-switch { grid-column: 1 / -1; }
+}
+.pixel-gate .field select, .px-work select {
+  appearance: none; -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, #f4f6f8 50%), linear-gradient(135deg, #f4f6f8 50%, transparent 50%) !important;
+  background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50% !important;
+  background-size: 6px 6px, 6px 6px !important;
+  background-repeat: no-repeat !important;
+  padding-right: 34px;
+}
+
+/* Login: smaller gap under the button, above "New here? Register". */
+.pixel-gate .gate-switch { margin: 4px 0 14px; }
+.pixel-gate .btn.row { margin-bottom: 0; }
+
+/* Submit on mechanical pages: keep it clear of the bottom frame. */
+.px-work .workbench form.stack { padding-bottom: 6px; }
+
+/* HARD/EASY signs on the planet surfaces: bigger, readable labels. */
+.px-beacon .px-ps { font-size: 17px; line-height: 1.25; }
+.px-beacon em { font-size: 12px; }
+.px-beacon { cursor: pointer; }
+
+/* Filter page: bottom spacing. */
+.px-work .page-wrap { padding-bottom: 56px; }
+
+/* Map: gap between the planet and its banner so a hovered planet does not cover it. */
+.px-world b { margin-top: 34px; }
+.px-world { gap: 10px; }
+
+/* Admin: side-by-side table and detail on wide screens, obvious horizontal scroll. */
+.admin-split { display: block; }
+@media (min-width: 1100px) {
+  .admin-split.is-open { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); gap: 20px; align-items: start; }
+  .admin-split.is-open .detail { margin-top: 0; border-top: 0; }
+}
+.admin-shell .table-scroll {
+  overflow-x: auto;
+  background:
+    linear-gradient(90deg, #0b1222 30%, rgba(11, 18, 34, 0)) left / 40px 100% no-repeat local,
+    linear-gradient(270deg, #0b1222 30%, rgba(11, 18, 34, 0)) right / 40px 100% no-repeat local,
+    linear-gradient(90deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0)) left / 14px 100% no-repeat scroll,
+    linear-gradient(270deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0)) right / 14px 100% no-repeat scroll;
+  scrollbar-width: thin;
+}
+.pixel-gate .field select { background-color: #0b1222; color: #f4f6f8; color-scheme: dark; min-height: 40px; width: 100%; }
+.pixel-gate .field select option { background: #0b1222; color: #f4f6f8; }
+
+/* Farm HUD panels are narrow: lighter clearance, wider objective panel. */
+.gw-objective, .gw-doc, .gw-error { padding: 22px 20px 20px; }
+.gw-methods .gw-method { padding: 12px 14px; }
+@media (min-width: 801px) { .gw-objective { width: min(330px, 30vw); } }
+.pixel-gate .field select.pixel-gate-select, .pixel-gate .field select[name="hostel"] {
+  background-color: #0b1222 !important; color: #f4f6f8 !important;
+  background-image: linear-gradient(45deg, transparent 50%, #f4f6f8 50%), linear-gradient(135deg, #f4f6f8 50%, transparent 50%) !important;
+  background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50% !important;
+  background-size: 6px 6px, 6px 6px !important; background-repeat: no-repeat !important;
+}

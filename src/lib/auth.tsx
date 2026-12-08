@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { fetchMe, loginAccount, logoutAccount, registerAccount } from "@/lib/api";
 import type { Session, SessionUser } from "@/lib/types";
@@ -40,6 +40,23 @@ function readStored(): Session | null {
     return parsed;
   } catch {
     return null;
+  }
+}
+
+const STORED_EVENT = "recruit.session.changed";
+function subscribeStored(cb: () => void) {
+  window.addEventListener("storage", cb);
+  window.addEventListener(STORED_EVENT, cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener(STORED_EVENT, cb);
+  };
+}
+function readHasStored() {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) != null;
+  } catch {
+    return false;
   }
 }
 
@@ -162,6 +179,7 @@ export function RequireUser({
 }) {
   const { ready, session } = useAuth();
   const router = useRouter();
+  const hasStored = useSyncExternalStore(subscribeStored, readHasStored, () => false);
 
   useEffect(() => {
     if (!ready) return;
@@ -174,7 +192,10 @@ export function RequireUser({
   }, [ready, session, admin, router]);
 
   if (!ready || !session) {
-    return <p className="gate-status">Checking session…</p>;
+    // Stored session: render the page straight away (no blank "Checking session"
+    // screen) while it is confirmed. No stored session still redirects above.
+    if (hasStored) return children;
+    return null;
   }
   if (admin && !session.user.isAdmin) return null;
   if (!admin && session.user.isAdmin) return null;
