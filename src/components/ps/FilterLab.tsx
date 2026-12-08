@@ -358,6 +358,9 @@ export function FilterLab() {
           connectionMode={ConnectionMode.Loose}
           fitView
           fitViewOptions={{ padding: 0.25 }}
+          zoomOnScroll={false}
+          preventScrolling={false}
+          zoomActivationKeyCode={["Control", "Meta"]}
           deleteKeyCode={["Backspace", "Delete"]}
           isValidConnection={(connection) => !(connection.source === connection.target && connection.sourceHandle === connection.targetHandle)}
         >

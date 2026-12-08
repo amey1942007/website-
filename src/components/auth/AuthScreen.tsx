@@ -105,7 +105,7 @@ export function AuthScreen() {
     <main className="pixel-gate" data-mode={mode}>
       <section className="gate-card" data-accent="coding">
         <h1 ref={heading} tabIndex={-1}>{mode === "login" ? "Login" : "Register"}</h1>
-        <form className="stack" onSubmit={onSubmit}>
+        <form className={mode === "register" ? "stack is-register" : "stack"} onSubmit={onSubmit}>
           {mode === "register" && (
             <>
               <label className="field">
@@ -143,8 +143,10 @@ export function AuthScreen() {
               </label>
               <label className="field">
                 <span>Hostel</span>
-                <input name="hostel" value={hostel} onChange={(event) => setHostel(event.target.value)} list="hostels" required />
-                <datalist id="hostels">{hostels.map((item) => <option key={item} value={item} />)}</datalist>
+                <select name="hostel" value={hostel} onChange={(event) => setHostel(event.target.value)} required>
+                  <option value="" disabled>Choose your hostel</option>
+                  {hostels.map((item) => <option key={item} value={item}>{item}</option>)}
+                </select>
               </label>
             </>
           )}
