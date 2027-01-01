@@ -1,5 +1,5 @@
 import { rpc, getSupabase } from "@/lib/supabase";
-import type { AdminUser, ProgressRow, SaveProgressInput, Session, SessionUser, StoredFile } from "@/lib/types";
+import type { AdminUser, ManualGrade, ParticipantTag, ProgressRow, SaveProgressInput, Session, SessionUser, StoredFile } from "@/lib/types";
 
 const MAX_BYTES = 50 * 1024 * 1024;
 
@@ -74,6 +74,72 @@ export async function saveProgress(token: string, input: SaveProgressInput): Pro
 export async function fetchAdminOverview(token: string): Promise<AdminUser[]> {
   const data = await rpc<{ users: AdminUser[] }>("recruit_admin_overview", { p_token: token });
   return data?.users ?? [];
+}
+
+export class GradesUnavailableError extends Error {
+  constructor(message = "Manual grades are not available yet.") {
+    super(message);
+    this.name = "GradesUnavailableError";
+  }
+}
+
+export async function fetchAdminGrades(token: string): Promise<ManualGrade[]> {
+  try {
+    const data = await rpc<{ grades: ManualGrade[] }>("recruit_admin_grades", { p_token: token });
+    return data?.grades ?? [];
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Could not load grades";
+    if (/could not find the function|schema cache|recruit_admin_grades/i.test(message)) {
+      throw new GradesUnavailableError(message);
+    }
+    throw err;
+  }
+}
+
+export class TagsUnavailableError extends Error {
+  constructor(message = "Participant tags are not available yet.") {
+    super(message);
+    this.name = "TagsUnavailableError";
+  }
+}
+
+function tagsMissing(message: string) {
+  return /could not find the function|schema cache|recruit_admin_tags|recruit_admin_set_interview_shortlist|recruit_admin_sync_trainees/i.test(message);
+}
+
+export async function fetchAdminTags(token: string): Promise<ParticipantTag[]> {
+  try {
+    const data = await rpc<{ tags: ParticipantTag[] }>("recruit_admin_tags", { p_token: token });
+    return data?.tags ?? [];
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Could not load tags";
+    if (tagsMissing(message)) throw new TagsUnavailableError(message);
+    throw err;
+  }
+}
+
+export async function syncTraineeTags(token: string): Promise<{ matched: number; unmatched: string[]; ambiguous: string[] }> {
+  try {
+    return await rpc("recruit_admin_sync_trainees", { p_token: token });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Could not tag trainees";
+    if (tagsMissing(message)) throw new TagsUnavailableError(message);
+    throw err;
+  }
+}
+
+export async function setInterviewShortlist(token: string, userIds: string[]): Promise<ParticipantTag[]> {
+  try {
+    const data = await rpc<{ tags: ParticipantTag[] }>("recruit_admin_set_interview_shortlist", {
+      p_token: token,
+      p_user_ids: userIds,
+    });
+    return data?.tags ?? [];
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Could not save the interview shortlist";
+    if (tagsMissing(message)) throw new TagsUnavailableError(message);
+    throw err;
+  }
 }
 
 export async function uploadSubmissionFile(userId: string, psSlug: string, file: File): Promise<StoredFile> {

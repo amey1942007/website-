@@ -63,3 +63,20 @@ export type AdminUser = SessionUser & {
   createdAt: string;
   progress: ProgressRow[];
 };
+
+export type ManualGrade = {
+  userId: string;
+  psSlug: string;
+  score: number;
+  note: string | null;
+  gradedBy: string | null;
+  gradedAt: string;
+  gradedByName?: string | null;
+  gradedByEntry?: string | null;
+};
+
+export type ParticipantTag = {
+  userId: string;
+  tag: "trainee" | "interview_shortlist";
+  createdAt?: string;
+};

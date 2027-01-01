@@ -34,6 +34,7 @@ Run these files **in order** in the Supabase SQL editor (or `supabase db query` 
 4. `supabase/migrations/20261202190300_recruit_storage.sql`
 5. `supabase/migrations/20261202190400_recruit_admin_seed.sql`
 6. `supabase/migrations/20261207153000_recruit_register_extra_fields.sql`
+7. `supabase/migrations/20270101160000_recruit_tags.sql` — trainee and interview-shortlist tags. Do not apply this to production until the owner approves.
 
 `pgcrypto` is expected in the `extensions` schema, which is the Supabase default. The last file creates the admin account if it is missing. It does **not** reset the password on later runs.
 
@@ -79,6 +80,6 @@ No service-role key is required at runtime. The browser talks to Supabase with t
 - `/home` — three section buttons only.
 - `/vertical/coding`, `/vertical/mechanical`, `/vertical/electronics` — section intro plus the easy and hard problems.
 - `/ps/...` — the six problems.
-- `/admin` — search, hostel filter, sort, per-problem progress, submission detail, file download, CSV export.
+- `/admin` — search, hostel filter, sort, per-problem progress, submission detail, file download, CSV export, Compile Results, Trainee tags, and an interview shortlist of the top N compiled results.
 
 Coding easy grades `forward_kinematics` in the browser with Pyodide (2 visible arms, 50 hidden cases, tolerance `1e-3`). Angles are degrees from the +x axis, not joint-relative. Coding hard is a five-level drone farm, also in Pyodide. Electronics hard simulates the wired filter in the browser. Uploads go straight to the storage bucket; the RPC stores the path.
